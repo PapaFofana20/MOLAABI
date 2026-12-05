@@ -1,0 +1,120 @@
+import type { OrderStatus, PaymentMethod, PaymentStatus } from "@/types/order";
+import type { ProductStatus } from "@/types/product";
+
+export const BRAND_NAME = "MOLAABI";
+export const LOW_STOCK_THRESHOLD = 5;
+export const PAGE_SIZE = 9;
+
+export const ROUTES = {
+  home: "/",
+  shop: "/boutique",
+  about: "/a-propos",
+  contact: "/contact",
+  cart: "/panier",
+  checkout: "/commande",
+  privacy: "/politique-de-confidentialite",
+  terms: "/conditions-generales-de-vente",
+  product: (slug: string) => `/produit/${slug}`,
+  confirmation: (number: string) => `/commande/confirmation/${number}`,
+  admin: {
+    login: "/admin/login",
+    dashboard: "/admin",
+    products: "/admin/produits",
+    categories: "/admin/categories",
+    newProduct: "/admin/produits/nouveau",
+    editProduct: (id: string) => `/admin/produits/${id}`,
+    orders: "/admin/commandes",
+    order: (id: string) => `/admin/commandes/${id}`,
+    customers: "/admin/clients",
+    inventory: "/admin/stocks",
+    analytics: "/admin/statistiques",
+    settings: "/admin/parametres",
+  },
+} as const;
+
+export const STORAGE_KEYS = {
+  products: "molaabi:products:v2",
+  categories: "molaabi:categories:v2",
+  orders: "molaabi:orders:v2",
+  cart: "molaabi:cart:v2",
+  settings: "molaabi:settings:v2",
+  session: "molaabi:admin-session:v2",
+} as const;
+
+export const REGIONS = [
+  "Dakar",
+  "Thiès",
+  "Diourbel",
+  "Saint-Louis",
+  "Louga",
+  "Fatick",
+  "Kaolack",
+  "Kaffrine",
+  "Ziguinchor",
+  "Sédhiou",
+  "Kolda",
+  "Tambacounda",
+  "Kédougou",
+  "Matam",
+] as const;
+
+export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
+  draft: "Brouillon",
+  published: "Publié",
+  archived: "Archivé",
+};
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  new: "Nouvelle",
+  pending: "En attente",
+  confirmed: "Confirmée",
+  preparing: "En préparation",
+  shipping: "En livraison",
+  delivered: "Livrée",
+  cancelled: "Annulée",
+};
+
+export const ORDER_STATUS_ICONS: Record<OrderStatus, string> = {
+  new: "fiber_new",
+  pending: "schedule",
+  confirmed: "task_alt",
+  preparing: "inventory_2",
+  shipping: "local_shipping",
+  delivered: "check_circle",
+  cancelled: "block",
+};
+
+export const ORDER_STATUS_FLOW: OrderStatus[] = [
+  "new",
+  "pending",
+  "confirmed",
+  "preparing",
+  "shipping",
+  "delivered",
+];
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  paid: "Payé",
+  pending: "En attente",
+  failed: "Échoué",
+  refunded: "Remboursé",
+};
+
+export const PAYMENT_STATUS_ICONS: Record<PaymentStatus, string> = {
+  paid: "check_circle",
+  pending: "hourglass_top",
+  failed: "cancel",
+  refunded: "undo",
+};
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  wave: "Wave",
+  orange_money: "Orange Money",
+  cash_on_delivery: "Paiement à la livraison",
+};
+
+export const PAYMENT_METHOD_ICONS: Record<PaymentMethod, string> = {
+  wave: "waves",
+  orange_money: "smartphone",
+  cash_on_delivery: "payments",
+};

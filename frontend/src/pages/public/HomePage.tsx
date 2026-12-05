@@ -1,0 +1,25 @@
+import { BenefitsBar } from "@/components/home/BenefitsBar";
+import { CategoryArches } from "@/components/home/CategoryArches";
+import { EditorialBanner } from "@/components/home/EditorialBanner";
+import { FeaturedProducts } from "@/components/home/FeaturedProducts";
+import { HeroSection } from "@/components/home/HeroSection";
+import { NewsletterSection } from "@/components/home/NewsletterSection";
+import { PromoCards } from "@/components/home/PromoCards";
+import { SplashScreen } from "@/components/home/SplashScreen";
+import { Testimonials } from "@/components/home/Testimonials";
+
+export default function HomePage() {
+  return (
+    <>
+      <SplashScreen />
+      <HeroSection />
+      <BenefitsBar />
+      <CategoryArches />
+      <PromoCards />
+      <FeaturedProducts />
+      <EditorialBanner />
+      <Testimonials />
+      <NewsletterSection />
+    </>
+  );
+}

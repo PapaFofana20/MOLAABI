@@ -1,0 +1,97 @@
+import { useParams } from "react-router-dom";
+import { CheckoutSteps } from "@/components/checkout/CheckoutSteps";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Icon } from "@/components/ui/Icon";
+import { useOrders } from "@/hooks/useOrders";
+import { PAYMENT_METHOD_LABELS, ROUTES } from "@/utils/constants";
+import { formatCurrency } from "@/utils/formatCurrency";
+import { formatDateTime } from "@/utils/formatDate";
+
+export default function OrderConfirmationPage() {
+  const { orderNumber = "" } = useParams();
+  const { getByNumber } = useOrders();
+  const order = getByNumber(orderNumber);
+
+  if (!order) {
+    return (
+      <Container className="py-24">
+        <EmptyState
+          icon="receipt_long"
+          title="Commande introuvable"
+          description="Nous ne retrouvons pas cette commande. Vérifiez le numéro ou contactez notre service client."
+          action={<Button to={ROUTES.contact}>Contacter la maison</Button>}
+        />
+      </Container>
+    );
+  }
+
+  return (
+    <section className="bg-ivory py-14 sm:py-20">
+      <Container className="max-w-4xl">
+        <div className="flex flex-col items-center text-center">
+          <div className="flex size-24 animate-pop items-center justify-center rounded-full border border-gold bg-champagne">
+            <Icon name="check" className="text-[48px] text-gold-deep" weight={300} />
+          </div>
+          <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">Commande confirmée</p>
+          <h1 className="mt-3 font-serif text-5xl text-brown sm:text-6xl">Merci, {order.customer.firstName}</h1>
+          <p className="mt-4 max-w-lg text-brown/75">
+            Votre commande a bien été enregistrée. Notre équipe vous contactera très bientôt au {order.customer.phone} pour confirmer la livraison.
+          </p>
+          <div className="mt-8 border border-gold-deep/60 bg-champagne/70 px-8 py-5">
+            <p className="text-[11px] uppercase tracking-[0.26em] text-brown/60">Numéro de commande</p>
+            <p className="mt-1 font-serif text-3xl tracking-wider text-brown">{order.number}</p>
+          </div>
+          <div className="mt-10 w-full"><div className="flex justify-center"><CheckoutSteps current={2} /></div></div>
+        </div>
+
+        <div className="mt-14 grid gap-6 md:grid-cols-2">
+          <div className="border border-gold/40 bg-champagne/50 p-7">
+            <h2 className="mb-4 flex items-center gap-2 font-serif text-2xl text-brown"><Icon name="local_shipping" className="text-gold-deep" />Livraison</h2>
+            <p className="text-[15px] leading-relaxed text-brown/85">
+              {order.customer.firstName} {order.customer.lastName}<br />
+              {order.delivery.address}<br />
+              {order.delivery.city}, {order.delivery.region}
+            </p>
+            {order.delivery.instructions && <p className="mt-3 text-sm italic text-brown/65">« {order.delivery.instructions} »</p>}
+          </div>
+          <div className="border border-gold/40 bg-champagne/50 p-7">
+            <h2 className="mb-4 flex items-center gap-2 font-serif text-2xl text-brown"><Icon name="payments" className="text-gold-deep" />Paiement</h2>
+            <p className="text-[15px] text-brown/85">{PAYMENT_METHOD_LABELS[order.paymentMethod]}</p>
+            <p className="mt-1 text-sm text-brown/65">
+              {order.paymentStatus === "paid" ? "Paiement simulé : reçu" : "À régler à la livraison"}
+            </p>
+            <p className="mt-3 text-xs text-brown/55">Passée le {formatDateTime(order.createdAt)}</p>
+          </div>
+        </div>
+
+        <div className="mt-6 border border-gold/40 p-7">
+          <h2 className="mb-2 font-serif text-2xl text-brown">Récapitulatif</h2>
+          <ul className="divide-y divide-gold/25">
+            {order.items.map((it) => (
+              <li key={it.productId} className="flex items-center gap-4 py-4">
+                <img src={it.image} alt="" className="size-16 bg-champagne object-cover" />
+                <div className="flex-1">
+                  <p className="font-serif text-xl text-brown">{it.name}</p>
+                  <p className="text-sm text-brown/60">{it.quantity} × {formatCurrency(it.unitPrice)}</p>
+                </div>
+                <p className="tabular-nums text-brown">{formatCurrency(it.unitPrice * it.quantity)}</p>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-3 space-y-2 border-t border-gold/40 pt-4 text-[15px]">
+            <div className="flex justify-between"><dt className="text-brown/70">Sous-total</dt><dd className="tabular-nums">{formatCurrency(order.subtotal)}</dd></div>
+            <div className="flex justify-between"><dt className="text-brown/70">Livraison</dt><dd className="tabular-nums">{order.shippingFee === 0 ? "Offerte" : formatCurrency(order.shippingFee)}</dd></div>
+            <div className="flex items-baseline justify-between pt-2"><dt className="font-serif text-2xl">Total</dt><dd className="text-xl font-medium tabular-nums text-gold-deep">{formatCurrency(order.total)}</dd></div>
+          </dl>
+        </div>
+
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <Button to={ROUTES.shop} size="lg" iconRight="arrow_forward">Continuer mes achats</Button>
+          <Button to={ROUTES.home} variant="secondary" size="lg">Retour à l'accueil</Button>
+        </div>
+      </Container>
+    </section>
+  );
+}
