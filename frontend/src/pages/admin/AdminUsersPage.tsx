@@ -1,5 +1,5 @@
 import { useCallback, useState, useEffect } from "react";
-import { navigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -11,6 +11,7 @@ const API_BASE = import.meta.env.VITE_API_URL || "";
 export default function AdminUsersPage() {
   const { session, isAuthenticated } = useAuth();
   const token = session?.token ?? "";
+  const navigate = useNavigate();
   const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
