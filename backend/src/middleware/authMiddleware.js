@@ -1,4 +1,6 @@
-import { verify } from "jsonwebtoken";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { verify } = require("jsonwebtoken");
 import { env } from "../config/env.js";
 
 /**
