@@ -49,6 +49,17 @@ export const orderSchema = z.object({
     instructions: z.string().optional().nullable(),
   }),
   paymentMethod: z.enum(["wave", "orange_money", "cash_on_delivery"]),
+  items: z
+    .array(
+      z.object({
+        productId: z.string(),
+        name: z.string(),
+        quantity: z.number().positive(),
+        unitPrice: z.number().nonnegative(),
+        image: z.string().optional().nullable(),
+      })
+    )
+    .optional(),
 });
 
 /** Schéma de mise à jour des paramètres. */

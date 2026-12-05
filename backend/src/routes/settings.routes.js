@@ -1,19 +1,19 @@
 import { Router } from "express";
-import { readDb, writeDb } from "../data/store.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { validate, settingsSchema } from "../middleware/validateMiddleware.js";
+import { readDb, writeDb } from "../data/store.js";
 
 const router = Router();
 
-router.get("/", authenticateToken, (_req, res) => {
-  const db = readDb();
+router.get("/", authenticateToken, async (_req, res) => {
+  const db = await readDb();
   res.json(db.settings);
 });
 
-router.put("/", authenticateToken, validate(settingsSchema), (req, res) => {
-  const db = readDb();
+router.put("/", authenticateToken, validate(settingsSchema), async (req, res) => {
+  const db = await readDb();
   db.settings = { ...db.settings, ...req.body };
-  writeDb(db);
+  await writeDb(db);
   res.json(db.settings);
 });
 
