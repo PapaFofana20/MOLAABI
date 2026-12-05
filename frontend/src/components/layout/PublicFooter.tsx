@@ -7,7 +7,6 @@ import { useSettings } from "@/hooks/useSettings";
 import { type InfoModalKey } from "@/locales/fr";
 import { ROUTES } from "@/utils/constants";
 import { InfoModal } from "./InfoModal";
-import { NewsletterForm } from "./NewsletterForm";
 
 const headingClass = "mb-5 text-[11px] font-medium uppercase tracking-[0.28em] text-gold";
 const linkClass = "text-sm text-ivory/75 transition-colors hover:text-gold";
@@ -64,14 +63,6 @@ export function PublicFooter() {
               </ul>
             </div>
           </div>
-        </div>
-
-        <div className="mt-14 grid gap-6 border-y border-gold/25 py-8 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-16">
-          <div>
-            <h3 className="font-serif text-2xl text-ivory">Lettre de la maison</h3>
-            <p className="mt-1 text-sm text-ivory/65">Offres privées, nouveautés et conseils olfactifs.</p>
-          </div>
-          <NewsletterForm tone="dark" />
         </div>
 
         <div className="mt-8 flex justify-start text-left text-xs text-ivory/60">

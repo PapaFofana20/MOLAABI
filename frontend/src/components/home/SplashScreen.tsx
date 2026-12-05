@@ -3,26 +3,35 @@ import { Logo } from "@/components/ui/Logo";
 
 export function SplashScreen() {
   const [visible, setVisible] = useState(true);
-  const [mounted, setMounted] = useState(false);
   const [finished, setFinished] = useState(false);
 
+  // Le scroll reste bloqué jusqu'au retrait complet du splash (3 s + 1 s de fondu).
   useEffect(() => {
-    setMounted(true);
-    const timer = window.setTimeout(() => {
-      setVisible(false);
-    }, 3000);
+    if (finished) return;
 
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, [finished]);
+
+  useEffect(() => {
+    if (!visible) return;
+    const timer = window.setTimeout(() => setVisible(false), 3000);
     return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!visible) {
-      const t = window.setTimeout(() => setFinished(true), 1000);
-      return () => window.clearTimeout(t);
-    }
   }, [visible]);
 
-  if (!mounted) return null;
+  useEffect(() => {
+    if (visible || finished) return;
+    const timer = window.setTimeout(() => setFinished(true), 1000);
+    return () => window.clearTimeout(timer);
+  }, [visible, finished]);
+
   if (finished) return null;
 
   return (
@@ -30,13 +39,13 @@ export function SplashScreen() {
       role="status"
       aria-label="Chargement"
       aria-hidden={!visible}
-      className={`fixed inset-0 z-50 bg-ivory flex items-center justify-center transition-opacity duration-1000 ease-in-out ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-ivory transition-opacity duration-1000 ease-in-out ${
         visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
       <div
-        className={`transition-all duration-1000 ease-out ${
-          visible ? "opacity-100 scale-150 origin-center" : "opacity-0 scale-130 origin-center"
+        className={`origin-center transition-all duration-1000 ease-out ${
+          visible ? "scale-150 opacity-100" : "scale-130 opacity-0"
         }`}
       >
         <Logo tone="dark" size="lg" to={null} className="mx-auto" />

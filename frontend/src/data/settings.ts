@@ -14,9 +14,9 @@ export const defaultSettings: ShopSettings = {
   facebook: "https://facebook.com/molaabi.parfums",
   tiktok: "https://tiktok.com/@molaabi.parfums",
   deliveryFee: 2500,
-  freeDeliveryThreshold: 150000,
+  freeDeliveryThreshold: 50000,
   deliveryInfo:
-    "Livraison à Dakar sous 24 à 48 h. Expédition vers les autres régions sous 3 à 5 jours ouvrés. Livraison offerte dès 150 000 FCFA d'achat.",
+    "Livraison à Dakar sous 24 à 48 h. Expédition vers les autres régions sous 3 à 5 jours ouvrés. Livraison offerte dès 50 000 FCFA d'achat.",
   paymentMethods: {
     wave: false,
     orange_money: false,
