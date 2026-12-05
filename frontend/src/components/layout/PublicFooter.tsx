@@ -60,8 +60,7 @@ export function PublicFooter() {
               <h3 className={headingClass}>Nos Politiques</h3>
               <ul className="space-y-3">
                 <li><Link to={ROUTES.privacy} className={linkClass}>Politique de Confidentialité</Link></li>
-                <li><Link to={ROUTES.terms} className={linkClass}>Conditions Générales de Vente</Link></li>
-                <li><Link to={ROUTES.admin.login} className={linkClass}>Espace administrateur</Link></li>
+              <li><Link to={ROUTES.terms} className={linkClass}>Conditions Générales de Vente</Link></li>
               </ul>
             </div>
           </div>
