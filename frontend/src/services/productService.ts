@@ -4,10 +4,18 @@ import type { Category, Product, ProductCollection, ProductInput, ProductSort, P
 import { STORAGE_KEYS } from "@/utils/constants";
 import { slugify, uid, wait } from "@/utils/helpers";
 import { createPersistedStore } from "./storage";
+import { authService } from "./authService";
 
 const store = createPersistedStore<Product[]>(STORAGE_KEYS.products, () => seedProducts);
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
+
+/** Récupère les headers d'authentification depuis la session admin stockée. */
+function authHeaders(): Record<string, string> {
+  const session = authService.store.get();
+  const token = session?.token;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 const nowIso = () => new Date().toISOString();
 
@@ -125,7 +133,7 @@ export const productService = {
     try {
       await fetch(`${API_BASE}/api/categories`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify({
           name: category.name,
           slug: category.id,
@@ -150,7 +158,10 @@ export const productService = {
 
     // Synchronise avec l'API backend (Supabase)
     try {
-      await fetch(`${API_BASE}/api/categories/${id}`, { method: "DELETE" });
+      await fetch(`${API_BASE}/api/categories/${id}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
     } catch {
       // API indisponible : on garde le store local uniquement
     }
