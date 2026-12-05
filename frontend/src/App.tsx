@@ -1,4 +1,4 @@
-import { HashRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { DocumentTitle } from "@/components/layout/DocumentTitle";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -27,12 +27,12 @@ import ShopPage from "@/pages/public/ShopPage";
 import TermsOfSalePage from "@/pages/public/TermsOfSalePage";
 
 /**
- * HashRouter : l'application fonctionne depuis n'importe quel hébergement statique.
- * Remplacer par BrowserRouter lors du déploiement avec un serveur configuré.
+ * BrowserRouter : nécessite des règles de rewrite sur le serveur statique
+ * (toutes les routes redirigées vers index.html) pour fonctionner en production.
  */
 export default function App() {
   return (
-    <HashRouter>
+    <BrowserRouter>
       <DocumentTitle />
       <ToastProvider>
         <Routes>
@@ -66,6 +66,6 @@ export default function App() {
           </Route>
         </Routes>
       </ToastProvider>
-    </HashRouter>
+    </BrowserRouter>
   );
 }
