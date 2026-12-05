@@ -110,11 +110,6 @@ export default function AdminLoginPage() {
                 Se connecter
               </Button>
             </div>
-
-            <div className="mt-8 rounded-xl border border-dashed border-gold bg-champagne/40 p-5 text-[12px]">
-              <p className="font-bold text-brown">Accès de démonstration</p>
-              <p className="mt-1 text-brown/60">Identifiants de test configurés côté serveur.</p>
-            </div>
           </form>
 
           <p className="text-center text-[12px] text-brown/60">
