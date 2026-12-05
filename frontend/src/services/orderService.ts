@@ -152,5 +152,15 @@ export const orderService = {
   async updatePaymentStatus(id: string, paymentStatus: PaymentStatus): Promise<void> {
     await wait(250);
     store.set((prev) => prev.map((o) => (o.id === id ? { ...o, paymentStatus, updatedAt: nowIso() } : o)));
+
+    try {
+      await fetch(`${API_BASE}/api/orders/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ paymentStatus }),
+      });
+    } catch {
+      // API indisponible
+    }
   },
 };
