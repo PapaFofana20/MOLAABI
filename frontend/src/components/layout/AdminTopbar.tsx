@@ -1,7 +1,8 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { useOrders } from "@/hooks/useOrders";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
 
@@ -19,7 +20,14 @@ const navItems = [
 
 export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
   const { orders } = useOrders();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const pending = orders.filter((o) => o.status === "new" || o.status === "pending").length;
+
+  const handleLogout = () => {
+    logout();
+    navigate(ROUTES.admin.login, { replace: true });
+  };
 
   return (
     <header className="px-4 py-5 sm:px-8 sm:py-6">
@@ -53,6 +61,13 @@ export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
             <Icon name="notifications" />
             <span className="rounded-full bg-gold-deep px-2 py-0.5 text-xs font-bold text-ivory">{pending}</span>
           </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex size-12 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-ivory text-brown transition-colors hover:bg-champagne"
+          >
+            <Icon name="logout" className="text-[18px]" />
+          </button>
         </div>
       </div>
 
