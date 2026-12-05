@@ -10,22 +10,21 @@ const store = createPersistedStore<Product[]>(STORAGE_KEYS.products, () => seedP
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
 
-/** Récupère les headers d'authentification depuis la session admin stockée. */
+const nowIso = () => new Date().toISOString();
+
 function authHeaders(): Record<string, string> {
   const session = authService.store.get();
   const token = session?.token;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-const nowIso = () => new Date().toISOString();
-
 function uniqueSlug(name: string, ignoreId?: string): string {
   const base = slugify(name) || "produit";
   const taken = new Set(store.get().filter((p) => p.id !== ignoreId).map((p) => p.slug));
   if (!taken.has(base)) return base;
   let i = 2;
-    while (taken.has(`${base}-${i}`)) i++;
-    return `${base}-${i}`;
+  while (taken.has(`${base}-${i}`)) i++;
+  return `${base}-${i}`;
 }
 
 /** Charge les produits et catégories depuis l'API backend (Supabase) et les met dans le store local.
@@ -33,7 +32,6 @@ function uniqueSlug(name: string, ignoreId?: string): string {
  * (synchronisation identique sur mobile, tablette et ordinateur).
  */
 export async function loadProducts(): Promise<void> {
-  // Réinitialise le stockage local pour supprimer toute donnée obsolète spécifique à l'appareil
   store.set(() => []);
   categoryStore.set(() => []);
 
@@ -58,13 +56,11 @@ export async function loadProducts(): Promise<void> {
 const patchProduct = (id: string, patch: Partial<Product>) =>
   store.set((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch, updatedAt: nowIso() } : p)));
 
-/** Prix effectivement payé (promotionnel si défini et inférieur au prix normal). */
 export const effectivePrice = (p: Pick<Product, "price" | "salePrice">): number =>
   p.salePrice && p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price;
 
 export const isOnSale = (p: Pick<Product, "price" | "salePrice">): boolean => effectivePrice(p) < p.price;
 
-/** Sélecteurs purs, réutilisables côté hooks. */
 export const productSelectors = {
   published: (products: Product[]) => products.filter((p) => p.status === "published"),
   byId: (products: Product[], id: string) => products.find((p) => p.id === id),
@@ -129,7 +125,6 @@ export const productService = {
       image: seedCategories[0].image,
     };
 
-    // Synchronise avec l'API backend (Supabase)
     try {
       await fetch(`${API_BASE}/api/categories`, {
         method: "POST",
@@ -156,7 +151,6 @@ export const productService = {
   async deleteCategory(id: string): Promise<void> {
     await wait(200);
 
-    // Synchronise avec l'API backend (Supabase)
     try {
       await fetch(`${API_BASE}/api/categories/${id}`, {
         method: "DELETE",
@@ -180,7 +174,6 @@ export const productService = {
     };
     store.set((prev) => [product, ...prev]);
 
-    // Synchronise avec l'API backend (Supabase)
     try {
       await fetch(`${API_BASE}/api/products`, {
         method: "POST",
@@ -215,7 +208,6 @@ export const productService = {
     const extra: Partial<Product> = patch.name ? { slug: uniqueSlug(patch.name, id) } : {};
     patchProduct(id, { ...patch, ...extra });
 
-    // Synchronise avec l'API backend (Supabase)
     try {
       await fetch(`${API_BASE}/api/products/${id}`, {
         method: "PUT",
@@ -230,7 +222,6 @@ export const productService = {
   async remove(id: string): Promise<void> {
     await wait(250);
 
-    // Synchronise avec l'API backend (Supabase)
     try {
       await fetch(`${API_BASE}/api/products/${id}`, {
         method: "DELETE",
@@ -260,17 +251,64 @@ export const productService = {
       updatedAt: nowIso(),
     };
     store.set((prev) => [copy, ...prev]);
+
+    try {
+      await fetch(`${API_BASE}/api/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({
+          name: copy.name,
+          slug: copy.slug,
+          shortDescription: copy.shortDescription,
+          description: copy.description,
+          price: copy.price,
+          salePrice: copy.salePrice || null,
+          categoryId: copy.categoryId,
+          stock: copy.stock,
+          sku: copy.sku,
+          images: copy.images,
+          status: copy.status,
+          isNew: copy.isNew || false,
+          isBestSeller: copy.isBestSeller || false,
+          volume: copy.volume || null,
+          notes: copy.notes || [],
+        }),
+      });
+    } catch {
+      // API indisponible : on garde le store local uniquement
+    }
+
     return copy;
   },
 
   async setStatus(id: string, status: ProductStatus): Promise<void> {
     await wait(200);
     patchProduct(id, { status });
+
+    try {
+      await fetch(`${API_BASE}/api/products/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ status }),
+      });
+    } catch {
+      // API indisponible
+    }
   },
 
   async setStock(id: string, stock: number): Promise<void> {
     await wait(150);
     patchProduct(id, { stock: Math.max(0, Math.floor(stock)) });
+
+    try {
+      await fetch(`${API_BASE}/api/products/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ stock: Math.max(0, Math.floor(stock)) }),
+      });
+    } catch {
+      // API indisponible
+    }
   },
 
   /** Ajustement synchrone utilisé par le tunnel de commande. */
