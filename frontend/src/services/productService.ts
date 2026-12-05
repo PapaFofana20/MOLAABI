@@ -20,14 +20,20 @@ let i = 2;
     return `${base}-${i}`;
 }
 
-/** Charge les catégories depuis l'API backend (Supabase) et les met dans le store local. */
-export async function loadCategories(): Promise<void> {
+/** Charge les produits et catégories depuis l'API backend (Supabase) et les met dans le store local. */
+export async function loadProducts(): Promise<void> {
   try {
-    const res = await fetch(`${API_BASE}/api/categories`);
-    if (!res.ok) return;
-    const data = await res.json();
-    if (Array.isArray(data)) {
-      categoryStore.set(() => data);
+    const [pRes, cRes] = await Promise.all([
+      fetch(`${API_BASE}/api/products`),
+      fetch(`${API_BASE}/api/categories`),
+    ]);
+    if (pRes.ok) {
+      const products = await pRes.json();
+      if (Array.isArray(products)) store.set(() => products);
+    }
+    if (cRes.ok) {
+      const categories = await cRes.json();
+      if (Array.isArray(categories)) categoryStore.set(() => categories);
     }
   } catch {
     // API indisponible : on garde le store local (seed)
@@ -94,7 +100,8 @@ export const productService = {
   store,
   categoryStore,
   categories: seedCategories as Category[],
-  loadCategories,
+  loadProducts,
+  loadCategories: loadProducts,
 
   async createCategory(input: { name: string; tagline?: string; description?: string }): Promise<Category> {
     await wait(250);
@@ -154,6 +161,34 @@ export const productService = {
       updatedAt: nowIso(),
     };
     store.set((prev) => [product, ...prev]);
+
+    // Synchronise avec l'API backend (Supabase)
+    try {
+      await fetch(`${API_BASE}/api/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: product.name,
+          slug: product.slug,
+          shortDescription: product.shortDescription,
+          description: product.description,
+          price: product.price,
+          salePrice: product.salePrice || null,
+          categoryId: product.categoryId,
+          stock: product.stock,
+          sku: product.sku,
+          images: product.images,
+          status: product.status,
+          isNew: product.isNew || false,
+          isBestSeller: product.isBestSeller || false,
+          volume: product.volume || null,
+          notes: product.notes || [],
+        }),
+      });
+    } catch {
+      // API indisponible : on garde le store local uniquement
+    }
+
     return product;
   },
 
@@ -161,10 +196,29 @@ export const productService = {
     await wait(450);
     const extra: Partial<Product> = patch.name ? { slug: uniqueSlug(patch.name, id) } : {};
     patchProduct(id, { ...patch, ...extra });
+
+    // Synchronise avec l'API backend (Supabase)
+    try {
+      await fetch(`${API_BASE}/api/products/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+    } catch {
+      // API indisponible
+    }
   },
 
   async remove(id: string): Promise<void> {
     await wait(250);
+
+    // Synchronise avec l'API backend (Supabase)
+    try {
+      await fetch(`${API_BASE}/api/products/${id}`, { method: "DELETE" });
+    } catch {
+      // API indisponible
+    }
+
     store.set((prev) => prev.filter((p) => p.id !== id));
   },
 
