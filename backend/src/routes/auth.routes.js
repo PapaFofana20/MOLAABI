@@ -1,5 +1,7 @@
 import { Router } from "express";
-import { sign } from "jsonwebtoken";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { sign } = require("jsonwebtoken");
 import { compare } from "bcryptjs";
 import rateLimit from "express-rate-limit";
 import { env } from "../config/env.js";
