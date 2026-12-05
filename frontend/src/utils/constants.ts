@@ -29,6 +29,7 @@ export const ROUTES = {
     inventory: "/admin/stocks",
     analytics: "/admin/statistiques",
     settings: "/admin/parametres",
+    administrateurs: "/admin/administrateurs",
   },
 } as const;
 

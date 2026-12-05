@@ -4,6 +4,7 @@ import { DocumentTitle } from "@/components/layout/DocumentTitle";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { ToastProvider } from "@/components/ui/Toast";
 import AdminLoginPage from "@/pages/admin/AdminLoginPage";
+import AdminUsersPage from "@/pages/admin/AdminUsersPage";
 import AnalyticsPage from "@/pages/admin/AnalyticsPage";
 import CategoriesPage from "@/pages/admin/CategoriesPage";
 import CustomersPage from "@/pages/admin/CustomersPage";
@@ -63,6 +64,7 @@ export default function App() {
             <Route path="stocks" element={<InventoryPage />} />
             <Route path="statistiques" element={<AnalyticsPage />} />
             <Route path="parametres" element={<SettingsPage />} />
+            <Route path="administrateurs" element={<AdminUsersPage />} />
           </Route>
         </Routes>
       </ToastProvider>
