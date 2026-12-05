@@ -4,6 +4,7 @@ import { EditorialBanner } from "@/components/home/EditorialBanner";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { HeroSection } from "@/components/home/HeroSection";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
+import { PartnerLogos } from "@/components/home/PartnerLogos";
 import { PromoCards } from "@/components/home/PromoCards";
 import { SplashScreen } from "@/components/home/SplashScreen";
 import { Testimonials } from "@/components/home/Testimonials";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <PromoCards />
       <FeaturedProducts />
       <EditorialBanner />
+      <PartnerLogos />
       <Testimonials />
       <NewsletterSection />
     </>

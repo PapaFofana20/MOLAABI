@@ -94,7 +94,7 @@ export default function TermsOfSalePage() {
             <ul className="list-disc space-y-1.5 pl-5">
               <li><strong>Dakar :</strong> délai indicatif de 24 à 48 heures ouvrées.</li>
               <li><strong>Autres régions du Sénégal :</strong> délai indicatif de 3 à 5 jours ouvrés.</li>
-              <li><strong>Frais de livraison :</strong> 2 500 FCFA (livraison offerte à partir de 150 000 FCFA d'achat).</li>
+              <li><strong>Frais de livraison :</strong> 2 500 FCFA (livraison offerte à partir de 50 000 FCFA d'achat).</li>
             </ul>
             <p>
               À la réception, le client est invité à vérifier l'état du colis et la conformité des produits livrés.

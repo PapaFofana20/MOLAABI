@@ -1,11 +1,32 @@
 import { Link } from "react-router-dom";
+import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
-import { useCategories } from "@/hooks/useProducts";
 import { ROUTES } from "@/utils/constants";
 
+// Sélections éditoriales fixes de la maison : elles ne dépendent pas des
+// catégories créées dans l'administration.
+const selections = [
+  {
+    title: "Senteurs",
+    tagline: "Parfums & encens",
+    image: IMAGES.collections.senteurs,
+    category: "encens",
+  },
+  {
+    title: "Accessoires",
+    tagline: "Encensoirs & objets",
+    image: IMAGES.collections.accessoires,
+    category: "encensoirs",
+  },
+  {
+    title: "Coffrets",
+    tagline: "À offrir",
+    image: IMAGES.collections.coffrets,
+    category: "coffrets",
+  },
+];
+
 export function CategoryArches() {
-  // La vitrine n'affiche que les trois premiers univers (tous restent en boutique).
-  const categories = useCategories().slice(0, 3);
   return (
     <section className="bg-ivory py-20 sm:py-28" aria-labelledby="categories-title">
       <Container>
@@ -22,20 +43,20 @@ export function CategoryArches() {
           </div>
         </div>
         <ul className="mt-14 grid grid-cols-1 gap-y-14 sm:grid-cols-3 sm:gap-x-8 lg:gap-x-14">
-          {categories.map((c) => (
-            <li key={c.id}>
-              <Link to={`${ROUTES.shop}?categorie=${c.id}`} className="group block text-center">
+          {selections.map((selection) => (
+            <li key={selection.title}>
+              <Link to={`${ROUTES.shop}?categorie=${selection.category}`} className="group block text-center">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-champagne ring-1 ring-gold/40 transition-shadow duration-500 group-hover:shadow-lift">
                   <img
-                    src={c.image}
+                    src={selection.image}
                     alt=""
                     loading="lazy"
                     className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-brown/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                 </div>
-                <h3 className="mt-6 font-serif text-3xl leading-tight text-brown sm:text-4xl group-hover:text-gold-deep">{c.name}</h3>
-                <p className="mt-2 text-sm uppercase tracking-[0.2em] text-gold-deep">{c.tagline}</p>
+                <h3 className="mt-6 font-serif text-3xl leading-tight text-brown sm:text-4xl group-hover:text-gold-deep">{selection.title}</h3>
+                <p className="mt-2 text-sm uppercase tracking-[0.2em] text-gold-deep">{selection.tagline}</p>
               </Link>
             </li>
           ))}

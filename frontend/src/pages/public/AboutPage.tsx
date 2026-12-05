@@ -43,7 +43,7 @@ export default function AboutPage() {
     <>
       {/* Introduction */}
       <section className="relative isolate overflow-hidden bg-brown text-ivory">
-        <img src={IMAGES.about} alt="Matières premières d'un atelier de parfumerie : oud, résine et fleurs séchées" className="absolute inset-0 -z-10 size-full object-cover opacity-70" fetchPriority="high" />
+        <img src={IMAGES.aboutHero} alt="Flacons MOLAABI et encens sur des dalles de pierre baignées de lumière" className="absolute inset-0 -z-10 size-full object-cover opacity-70" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brown via-brown/50 to-brown/20" />
         <Container className="flex min-h-[560px] flex-col justify-end pb-16 pt-40 sm:min-h-[680px] sm:pb-24">
           <p className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold">
@@ -58,7 +58,7 @@ export default function AboutPage() {
       {/* Marque */}
       <section className="bg-ivory py-20 sm:py-28">
         <Container>
-          <Split eyebrow="La maison" title="Le luxe, dans ce qu'il a de plus discret" image={IMAGES.incense} imageAlt="Encensoir artisanal en laiton et fumée d'encens">
+          <Split eyebrow="La maison" title="Le luxe, dans ce qu'il a de plus discret" image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin">
             <p>
               MOLAABI est née à Dakar d'une conviction simple : un parfum ou un encens ne doit pas s'annoncer, il doit se ressentir. Un sillage qui s'installe, une fumée qui apaise, un objet qui raconte quelque chose de celui qui le choisit.
             </p>
@@ -91,7 +91,7 @@ export default function AboutPage() {
       {/* Univers */}
       <section className="bg-champagne/55 py-20 sm:py-28">
         <Container className="space-y-24 sm:space-y-32">
-          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace" image={IMAGES.perfumeB} imageAlt="Flacon de parfum brun et or sur un piédestal beige">
+          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace" image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche">
             <p>
               Eaux de parfum et extraits sont composés autour d'un accord central, travaillé comme une pièce d'orfèvrerie. Floraux lumineux, boisés profonds, ambrés enveloppants : chaque famille a son caractère.
             </p>
@@ -101,7 +101,7 @@ export default function AboutPage() {
               ))}
             </ul>
           </Split>
-          <Split reverse eyebrow="L'art de l'encens" title="Un rituel pour ralentir" image={IMAGES.resin} imageAlt="Résines d'oliban et bâtonnets d'encens sur du lin" >
+          <Split reverse eyebrow="L'art de l'encens" title="Un rituel pour ralentir" image={IMAGES.aboutEncens} imageAlt="Encensoir en céramique sombre sur un socle en marbre, entouré de fleurs séchées">
             <p>
               Résines brutes, bâtonnets roulés main, encensoirs en laiton ou en céramique : l'encens est un art du temps long. Nous le proposons dans sa forme la plus pure, pour transformer chaque pièce en refuge.
             </p>
@@ -137,7 +137,7 @@ export default function AboutPage() {
 
       {/* Citation */}
       <section className="relative isolate overflow-hidden bg-brown py-24 text-center text-ivory sm:py-32">
-        <img src={IMAGES.editorial} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-30" />
+        <img src={IMAGES.aboutQuote} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-30" />
         <Container className="max-w-3xl">
           <Icon name="format_quote" filled className="text-[48px] text-gold" />
           <p className="mt-4 font-serif text-3xl italic leading-snug sm:text-5xl">« Le plus beau des parfums est celui dont on se souvient sans qu'il ait besoin de s'annoncer. »</p>

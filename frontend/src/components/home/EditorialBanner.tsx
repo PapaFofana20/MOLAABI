@@ -14,7 +14,7 @@ export function EditorialBanner() {
   return (
     <section className="relative isolate overflow-hidden bg-brown text-ivory" aria-labelledby="editorial-title">
       <img
-        src={IMAGES.editorial}
+        src={IMAGES.editorialHome}
         alt=""
         loading="lazy"
         className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover object-[70%_center] opacity-60 lg:w-[68%] lg:opacity-100"
