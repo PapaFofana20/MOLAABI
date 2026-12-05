@@ -1,0 +1,184 @@
+import { useEffect, useMemo, useState } from "react";
+import { PageHero } from "@/components/layout/PageHero";
+import { ProductGrid } from "@/components/products/ProductGrid";
+import { ShopFilters } from "@/components/shop/ShopFilters";
+import { PRICE_RANGES, SORT_OPTIONS } from "@/components/shop/shopConfig";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Icon } from "@/components/ui/Icon";
+import { Modal } from "@/components/ui/Modal";
+import { ProductCardSkeleton } from "@/components/ui/Skeleton";
+import { useProducts, useSimulatedLoading } from "@/hooks/useProducts";
+import { useShopFilters } from "@/hooks/useShopFilters";
+import { productSelectors } from "@/services/productService";
+import { PAGE_SIZE } from "@/utils/constants";
+
+export default function ShopPage() {
+  const { published, categories } = useProducts();
+  const { state, setFilter, reset, activeCount } = useShopFilters();
+  const loading = useSimulatedLoading(450);
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const range = PRICE_RANGES.find((r) => r.id === state.price);
+
+  const filtered = useMemo(
+    () =>
+      productSelectors.filter(published, {
+        query: state.query,
+        categoryId: state.category,
+        collection: state.collection,
+        sort: state.sort,
+        min: range?.min,
+        max: range?.max,
+      }),
+    [published, state.query, state.category, state.collection, state.sort, range],
+  );
+
+  const counts = useMemo(() => {
+    const map: Record<string, number> = {};
+    published.forEach((p) => (map[p.categoryId] = (map[p.categoryId] ?? 0) + 1));
+    return map;
+  }, [published]);
+
+  useEffect(() => setVisible(PAGE_SIZE), [state.query, state.category, state.collection, state.sort, state.price]);
+
+  const shown = filtered.slice(0, visible);
+  const activeCategory = categories.find((c) => c.id === state.category);
+
+  const filtersPanel = (
+    <ShopFilters
+      state={state}
+      categories={categories}
+      counts={counts}
+      total={published.length}
+      onChange={setFilter}
+      onReset={reset}
+      hasActive={activeCount > 0}
+    />
+  );
+
+  return (
+    <>
+      <PageHero
+        crumb="Boutique"
+        eyebrow={activeCategory ? activeCategory.tagline : "La collection"}
+        title={activeCategory ? activeCategory.name : <>Parfums &amp; encens <em className="font-light text-gold-deep">d'exception</em></>}
+        description={
+          activeCategory
+            ? activeCategory.description
+            : "Explorez nos créations olfactives, nos encens naturels et nos objets de rituel, sélectionnés pour leur élégance et leur caractère."
+        }
+      />
+
+      <section className="bg-ivory py-10 sm:py-14">
+        <Container>
+          {/* Catégories rapides */}
+          <div className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Catégories rapides">
+            {[{ id: "all", name: "Tout" }, ...categories].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setFilter({ categorie: c.id })}
+                aria-pressed={state.category === c.id}
+                className={`shrink-0 border px-4 py-2 text-[13px] transition-colors ${
+                  state.category === c.id ? "border-brown bg-brown text-ivory" : "border-gold/60 text-brown hover:border-gold-deep hover:bg-champagne/60"
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+
+          {/* Barre d'outils */}
+          <div className="mb-10 grid gap-4 border-y border-gold/30 py-4 sm:grid-cols-[1fr_auto] sm:items-center lg:grid-cols-[auto_1fr_auto] lg:gap-8">
+            <p className="text-sm text-brown/80" aria-live="polite">
+              <span className="font-medium text-brown">{filtered.length}</span> produit{filtered.length > 1 ? "s" : ""}
+              {state.query && <> pour « {state.query} »</>}
+            </p>
+            <div className="relative order-first sm:order-none lg:max-w-md lg:justify-self-center lg:w-full">
+              <label htmlFor="shop-search" className="sr-only">Rechercher un produit</label>
+              <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-gold-deep" />
+              <input
+                id="shop-search"
+                type="search"
+                value={state.query}
+                onChange={(e) => setFilter({ q: e.target.value })}
+                placeholder="Rechercher un parfum, une note…"
+                className="w-full border border-gold/60 bg-ivory py-3 pl-12 pr-4 text-sm text-brown outline-none transition-colors focus:border-gold-deep"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <Button variant="secondary" size="sm" icon="tune" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
+                Filtres{activeCount > 0 && ` (${activeCount})`}
+              </Button>
+              <div className="relative flex-1 sm:flex-none">
+                <label htmlFor="shop-sort" className="sr-only">Trier par</label>
+                <select
+                  id="shop-sort"
+                  value={state.sort}
+                  onChange={(e) => setFilter({ tri: e.target.value })}
+                  className="w-full appearance-none border border-gold/60 bg-ivory py-3 pl-4 pr-10 text-sm text-brown outline-none focus:border-gold-deep sm:w-52"
+                >
+                  {SORT_OPTIONS.map((o) => (
+                    <option key={o.id} value={o.id}>{o.label}</option>
+                  ))}
+                </select>
+                <Icon name="expand_more" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gold-deep" />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-12 lg:grid-cols-[250px_1fr] xl:grid-cols-[270px_1fr]">
+            <aside className="hidden lg:block" aria-label="Filtres">
+              <div className="sticky top-28">{filtersPanel}</div>
+            </aside>
+
+            <div>
+              {loading ? (
+                <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-8">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <ProductCardSkeleton key={i} />
+                  ))}
+                </div>
+              ) : filtered.length === 0 ? (
+                <EmptyState
+                  title="Aucun produit ne correspond"
+                  description="Essayez d'élargir votre recherche ou de modifier vos filtres pour découvrir d'autres créations."
+                  action={<Button onClick={reset}>Réinitialiser les filtres</Button>}
+                />
+              ) : (
+                <>
+                  <ProductGrid products={shown} columns={3} />
+                  <div className="mt-16 text-center">
+                    <p className="mb-4 text-sm text-brown/65">
+                      {shown.length} sur {filtered.length} produits affichés
+                    </p>
+                    <div className="mx-auto mb-6 h-px w-48 bg-gold/40">
+                      <div className="h-px bg-gold-deep transition-all duration-500" style={{ width: `${(shown.length / filtered.length) * 100}%` }} />
+                    </div>
+                    {shown.length < filtered.length && (
+                      <Button variant="secondary" size="lg" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+                        Voir plus
+                      </Button>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <Modal
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        title="Filtres"
+        footer={<Button onClick={() => setFiltersOpen(false)} fullWidth>Voir {filtered.length} produit{filtered.length > 1 ? "s" : ""}</Button>}
+      >
+        {filtersPanel}
+      </Modal>
+    </>
+  );
+}

@@ -1,0 +1,85 @@
+import type { ReactNode } from "react";
+import { SelectInput, TextArea, TextInput } from "@/components/ui/FormField";
+import type { PaymentMethod } from "@/types/order";
+import { REGIONS } from "@/utils/constants";
+import { PaymentMethodPicker } from "./PaymentMethodPicker";
+
+export interface CheckoutFormValues {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  region: string;
+  city: string;
+  address: string;
+  instructions: string;
+  paymentMethod: PaymentMethod;
+}
+
+export type CheckoutErrors = Partial<Record<keyof CheckoutFormValues, string>>;
+
+interface CheckoutFormProps {
+  id: string;
+  values: CheckoutFormValues;
+  errors: CheckoutErrors;
+  availableMethods: PaymentMethod[];
+  onChange: <K extends keyof CheckoutFormValues>(key: K, value: CheckoutFormValues[K]) => void;
+  onSubmit: () => void;
+}
+
+function Section({ number, title, children }: { number: string; title: string; children: ReactNode }) {
+  return (
+    <section className="border-b border-gold/30 pb-10 last:border-0">
+      <h2 className="mb-7 flex items-baseline gap-4 font-serif text-3xl text-brown sm:text-4xl">
+        <span className="text-lg text-gold-deep">{number}</span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export function CheckoutForm({ id, values, errors, availableMethods, onChange, onSubmit }: CheckoutFormProps) {
+  return (
+    <form
+      id={id}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+      className="space-y-10"
+    >
+      <Section number="01" title="Vos coordonnées">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextInput label="Prénom" name="firstName" autoComplete="given-name" value={values.firstName} error={errors.firstName} onChange={(e) => onChange("firstName", e.target.value)} />
+          <TextInput label="Nom" name="lastName" autoComplete="family-name" value={values.lastName} error={errors.lastName} onChange={(e) => onChange("lastName", e.target.value)} />
+          <TextInput label="Téléphone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+221 77 000 00 00" value={values.phone} error={errors.phone} onChange={(e) => onChange("phone", e.target.value)} />
+          <TextInput label="Adresse e-mail" name="email" type="email" autoComplete="email" optional placeholder="vous@exemple.com" value={values.email} error={errors.email} onChange={(e) => onChange("email", e.target.value)} />
+        </div>
+      </Section>
+
+      <Section number="02" title="Livraison">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <SelectInput label="Région" name="region" value={values.region} error={errors.region} onChange={(e) => onChange("region", e.target.value)}>
+            <option value="">Sélectionner une région</option>
+            {REGIONS.map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </SelectInput>
+          <TextInput label="Ville ou commune" name="city" autoComplete="address-level2" value={values.city} error={errors.city} onChange={(e) => onChange("city", e.target.value)} />
+          <TextInput fieldClassName="sm:col-span-2" label="Adresse de livraison" name="address" autoComplete="street-address" placeholder="Quartier, rue, repère…" value={values.address} error={errors.address} onChange={(e) => onChange("address", e.target.value)} />
+          <TextArea fieldClassName="sm:col-span-2" label="Instructions de livraison" name="instructions" optional rows={3} className="min-h-24" placeholder="Étage, code d'accès, horaire souhaité…" value={values.instructions} onChange={(e) => onChange("instructions", e.target.value)} />
+        </div>
+      </Section>
+
+      <Section number="03" title="Paiement">
+        <PaymentMethodPicker value={values.paymentMethod} available={availableMethods} onChange={(m) => onChange("paymentMethod", m)} />
+        {errors.paymentMethod && <p role="alert" className="mt-3 text-xs font-semibold text-brown">{errors.paymentMethod}</p>}
+        <p className="mt-4 text-[13px] leading-relaxed text-brown/60">
+          Démonstration : le paiement est simulé, aucune transaction réelle n'est déclenchée.
+        </p>
+      </Section>
+    </form>
+  );
+}

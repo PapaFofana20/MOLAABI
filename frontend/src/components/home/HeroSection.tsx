@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+import { IMAGES } from "@/assets/images";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { ROUTES } from "@/utils/constants";
+
+const HERO_SLIDE_INTERVAL_MS = 5000;
+
+export function HeroSection() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const slides = IMAGES.heroSlides;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, HERO_SLIDE_INTERVAL_MS);
+
+    return () => window.clearInterval(timer);
+  }, [slides.length]);
+
+  return (
+    <section className="relative isolate overflow-hidden bg-ivory lg:bg-champagne" aria-labelledby="hero-title">
+      <div className="absolute inset-x-0 top-0 -z-10 h-[500px] lg:inset-0 lg:h-auto" aria-hidden="true">
+        {slides.map((src, index) => (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            fetchPriority={index === 0 ? "high" : "auto"}
+            className={`absolute inset-0 size-full object-cover object-[74%_center] transition-opacity duration-1000 ease-in-out lg:object-center ${
+              index === activeIndex ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-t from-ivory via-ivory/10 to-transparent lg:bg-gradient-to-r lg:from-ivory/85 lg:via-ivory/30 lg:to-transparent" />
+      </div>
+
+      <Container className="relative flex min-h-[700px] flex-col justify-end pb-14 pt-[380px] lg:min-h-[720px] lg:justify-center lg:py-24">
+        <div className="max-w-[50rem] animate-fade-up">
+          <p className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
+            <span className="h-px w-10 bg-gold-deep/70" />
+            Parfums &amp; encens
+          </p>
+          <h1 id="hero-title" className="font-serif text-[2.5rem] font-normal leading-[0.98] text-brown sm:text-[4rem] lg:text-[5rem]">
+            Là où la douceur <br />
+            devient senteur
+          </h1>
+          <p className="mt-6 max-w-md text-base leading-relaxed text-brown/80 sm:text-lg">
+            Des fragrances intemporelles et des encens d'exception, composés avec intention, pensés pour être ressentis — jamais annoncés.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <Button to={ROUTES.shop} size="lg" iconRight="arrow_forward">
+              Découvrir la collection
+            </Button>
+            <Button to={ROUTES.about} variant="ghost" size="lg" className="!px-4 underline-offset-8 hover:underline">
+              Notre histoire
+            </Button>
+          </div>
+        </div>
+
+        <ul className="absolute bottom-8 left-12 hidden items-center gap-14 text-[11px] font-light uppercase tracking-[0.3em] text-brown/70 lg:flex" aria-label="Valeurs">
+          <li>Élégance</li>
+          <li>Intention</li>
+          <li>Essence</li>
+        </ul>
+      </Container>
+    </section>
+  );
+}

@@ -1,0 +1,80 @@
+import { Link, NavLink } from "react-router-dom";
+import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/ui/Logo";
+import { useOrders } from "@/hooks/useOrders";
+import { cn } from "@/utils/cn";
+import { ROUTES } from "@/utils/constants";
+
+const navItems = [
+  { label: "Tableau de bord", to: ROUTES.admin.dashboard, end: true },
+  { label: "Produits", to: ROUTES.admin.products },
+  { label: "Catégories", to: ROUTES.admin.categories },
+  { label: "Commandes", to: ROUTES.admin.orders },
+  { label: "Clients", to: ROUTES.admin.customers },
+  { label: "Stocks", to: ROUTES.admin.inventory },
+  { label: "Statistiques", to: ROUTES.admin.analytics },
+  { label: "Paramètres", to: ROUTES.admin.settings },
+];
+
+export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
+  const { orders } = useOrders();
+  const pending = orders.filter((o) => o.status === "new" || o.status === "pending").length;
+
+  return (
+    <header className="px-4 py-5 sm:px-8 sm:py-6">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onMenu}
+            aria-label="Ouvrir la navigation"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-ivory text-brown lg:hidden"
+          >
+            <Icon name="menu" />
+          </button>
+          <Logo to={ROUTES.admin.dashboard} />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2.5">
+          <Link
+            to={ROUTES.home}
+            target="_blank"
+            aria-label="Voir la boutique"
+            className="hidden size-12 items-center justify-center rounded-full border border-gold/30 bg-ivory text-brown transition-colors hover:bg-champagne sm:flex"
+          >
+            <Icon name="storefront" />
+          </Link>
+          <Link
+            to={`${ROUTES.admin.orders}`}
+            aria-label={`${pending} commande(s) à traiter`}
+            className="relative flex h-12 items-center gap-2 rounded-full border border-gold/30 bg-ivory px-4 text-brown transition-colors hover:bg-champagne"
+          >
+            <Icon name="notifications" />
+            <span className="rounded-full bg-gold-deep px-2 py-0.5 text-xs font-bold text-ivory">{pending}</span>
+          </Link>
+        </div>
+      </div>
+
+      <nav
+        aria-label="Navigation administration"
+        className="mt-5 hidden items-center gap-2 overflow-x-auto border-y border-gold/20 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex lg:justify-center"
+      >
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              cn(
+                "shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+                isActive ? "bg-gold text-brown shadow-soft" : "text-brown/70 hover:bg-ivory/80 hover:text-brown",
+              )
+            }
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+    </header>
+  );
+}
