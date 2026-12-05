@@ -14,6 +14,7 @@ const navItems = [
   { label: "Stocks", to: ROUTES.admin.inventory },
   { label: "Statistiques", to: ROUTES.admin.analytics },
   { label: "Paramètres", to: ROUTES.admin.settings },
+  { label: "Administrateurs", to: ROUTES.admin.administrateurs },
 ];
 
 export function AdminTopbar({ onMenu }: { onMenu: () => void }) {

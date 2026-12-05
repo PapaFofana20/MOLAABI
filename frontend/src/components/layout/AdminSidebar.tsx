@@ -15,6 +15,7 @@ const items = [
   { label: "Stocks", icon: "warehouse", to: ROUTES.admin.inventory },
   { label: "Statistiques", icon: "monitoring", to: ROUTES.admin.analytics },
   { label: "Paramètres", icon: "settings", to: ROUTES.admin.settings },
+  { label: "Administrateurs", icon: "person_add", to: ROUTES.admin.administrateurs },
 ];
 
 interface AdminSidebarProps {
