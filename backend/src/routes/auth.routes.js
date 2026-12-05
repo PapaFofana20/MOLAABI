@@ -5,6 +5,7 @@ const { sign } = require("jsonwebtoken");
 import { compare } from "bcryptjs";
 import rateLimit from "express-rate-limit";
 import { env } from "../config/env.js";
+import { supabase } from "../data/store.js";
 
 const router = Router();
 
@@ -20,6 +21,10 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+/**
+ * Connexion administrateur : vérifie les identifiants dans la table admin_users (Supabase).
+ * Plus de credentials en dur dans les variables d'environnement.
+ */
 router.post("/login", loginLimiter, async (req, res) => {
   const { email, password } = req.body ?? {};
 
@@ -27,23 +32,33 @@ router.post("/login", loginLimiter, async (req, res) => {
     return res.status(400).json({ error: "E-mail et mot de passe requis." });
   }
 
-  const isValid =
-    email === env.adminEmail && (await compare(password, env.adminPasswordHash));
+  const { data: admin, error } = await supabase
+    .from("admin_users")
+    .select("id, email, password_hash, name, role")
+    .eq("email", email)
+    .single();
+
+  if (error || !admin) {
+    return res.status(401).json({ error: "Identifiants invalides" });
+  }
+
+  const isValid = await compare(password, admin.password_hash);
 
   if (!isValid) {
     return res.status(401).json({ error: "Identifiants invalides" });
   }
 
   const token = sign(
-    { email: env.adminEmail, role: "admin" },
+    { email: admin.email, role: admin.role, adminId: admin.id },
     env.jwtSecret,
     { expiresIn: "24h" }
   );
 
   return res.json({
     authenticated: true,
-    email: env.adminEmail,
-    name: "Aminata",
+    email: admin.email,
+    name: admin.name,
+    role: admin.role,
     token,
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
   });
