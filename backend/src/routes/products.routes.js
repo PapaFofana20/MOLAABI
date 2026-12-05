@@ -1,50 +1,66 @@
 import { Router } from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { validate, productSchema } from "../middleware/validateMiddleware.js";
-import { readDb, writeDb } from "../data/store.js";
+import { supabase } from "../data/store.js";
 
 const router = Router();
 
+/** Liste publique des produits publiés. */
 router.get("/", authenticateToken, async (_req, res) => {
-  const db = await readDb();
-  res.json(db.products);
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) return res.status(500).json({ error: "Impossible de charger les produits." });
+  res.json(data || []);
 });
 
+/** Détail d'un produit. */
 router.get("/:id", authenticateToken, async (req, res) => {
-  const db = await readDb();
-  const product = db.products.find((p) => p.id === req.params.id || p.slug === req.params.id);
-  if (!product) return res.status(404).json({ error: "Produit introuvable" });
-  res.json(product);
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .or(`id.eq.${req.params.id},slug.eq.${req.params.id}`)
+    .single();
+
+  if (error || !data) return res.status(404).json({ error: "Produit introuvable" });
+  res.json(data);
 });
 
+/** Créer un produit. */
 router.post("/", authenticateToken, validate(productSchema), async (req, res) => {
-  const db = await readDb();
-  const product = {
-    ...req.body,
-    id: req.body.id || `prod_${Date.now()}`,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-  db.products.unshift(product);
-  await writeDb(db);
-  res.status(201).json(product);
+  const { data, error } = await supabase
+    .from("products")
+    .insert({
+      ...req.body,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: "Impossible de créer le produit." });
+  res.status(201).json(data);
 });
 
+/** Mettre à jour un produit. */
 router.put("/:id", authenticateToken, validate(productSchema.partial()), async (req, res) => {
-  const db = await readDb();
-  const index = db.products.findIndex((p) => p.id === req.params.id);
-  if (index === -1) return res.status(404).json({ error: "Produit introuvable" });
-  db.products[index] = { ...db.products[index], ...req.body, updatedAt: new Date().toISOString() };
-  await writeDb(db);
-  res.json(db.products[index]);
+  const { data, error } = await supabase
+    .from("products")
+    .update({ ...req.body, updated_at: new Date().toISOString() })
+    .eq("id", req.params.id)
+    .select()
+    .single();
+
+  if (error || !data) return res.status(404).json({ error: "Produit introuvable" });
+  res.json(data);
 });
 
+/** Supprimer un produit. */
 router.delete("/:id", authenticateToken, async (req, res) => {
-  const db = await readDb();
-  const next = db.products.filter((p) => p.id !== req.params.id);
-  if (next.length === db.products.length) return res.status(404).json({ error: "Produit introuvable" });
-  db.products = next;
-  await writeDb(db);
+  const { error } = await supabase.from("products").delete().eq("id", req.params.id);
+  if (error) return res.status(404).json({ error: "Produit introuvable" });
   res.status(204).end();
 });
 

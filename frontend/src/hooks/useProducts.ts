@@ -23,7 +23,7 @@ export function useProducts() {
   const published = useMemo(() => productSelectors.published(products), [products]);
 
   useEffect(() => {
-    productService.loadCategories();
+    productService.loadProducts();
   }, []);
 
   const getById = useCallback((id: string): Product | undefined => productSelectors.byId(products, id), [products]);

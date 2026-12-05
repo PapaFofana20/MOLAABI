@@ -7,6 +7,8 @@ import { createPersistedStore } from "./storage";
 
 const store = createPersistedStore<Order[]>(STORAGE_KEYS.orders, () => seedOrders);
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 const nowIso = () => new Date().toISOString();
 
 function nextNumber(): string {
@@ -24,8 +26,21 @@ export const orderSelectors = {
   byNumber: (orders: Order[], number: string) => orders.find((o) => o.number === number),
 };
 
+/** Charge les commandes depuis l'API backend (Supabase) et les met dans le store local. */
+export async function loadOrders(): Promise<void> {
+  try {
+    const res = await fetch(`${API_BASE}/api/orders`);
+    if (!res.ok) return;
+    const orders = await res.json();
+    if (Array.isArray(orders)) store.set(() => orders);
+  } catch {
+    // API indisponible : on garde le store local (seed)
+  }
+}
+
 export const orderService = {
   store,
+  loadOrders,
 
   /** Crée une commande (paiement simulé — aucune transaction réelle). */
   async create(input: CheckoutInput, items: OrderItem[], shippingFee: number): Promise<Order> {
@@ -50,6 +65,39 @@ export const orderService = {
     };
     items.forEach((it) => productService.applyStockDelta(it.productId, -it.quantity));
     store.set((prev) => [order, ...prev]);
+
+    // Synchronise avec l'API backend (Supabase)
+    try {
+      await fetch(`${API_BASE}/api/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer: {
+            firstName: input.customer.firstName,
+            lastName: input.customer.lastName,
+            phone: input.customer.phone,
+            email: input.customer.email || undefined,
+          },
+          delivery: {
+            region: input.delivery.region,
+            city: input.delivery.city,
+            address: input.delivery.address,
+            instructions: input.delivery.instructions || undefined,
+          },
+          paymentMethod: input.paymentMethod,
+          items: items.map((it) => ({
+            productId: it.productId,
+            name: it.name,
+            quantity: it.quantity,
+            unitPrice: it.unitPrice,
+            image: it.image || undefined,
+          })),
+        }),
+      });
+    } catch {
+      // API indisponible : on garde le store local uniquement
+    }
+
     return order;
   },
 
@@ -77,6 +125,17 @@ export const orderService = {
         o.id === id ? { ...o, status, paymentStatus, history: [...o.history, { status, at }], updatedAt: at } : o,
       ),
     );
+
+    // Synchronise avec l'API backend (Supabase)
+    try {
+      await fetch(`${API_BASE}/api/orders/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+    } catch {
+      // API indisponible
+    }
   },
 
   async updatePaymentStatus(id: string, paymentStatus: PaymentStatus): Promise<void> {
