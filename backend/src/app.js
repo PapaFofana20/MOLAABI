@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { authenticateToken } from "./middleware/authMiddleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import adminUsersRoutes from "./routes/admin-users.routes.js";
+import categoriesRoutes from "./routes/categories.routes.js";
 import healthRoutes from "./routes/health.routes.js";
 import ordersRoutes from "./routes/orders.routes.js";
 import productsRoutes from "./routes/products.routes.js";
@@ -36,6 +37,7 @@ app.use(express.json());
 // Routes publiques
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/categories", categoriesRoutes);
 
 // Création d'un administrateur secondaire (protégée)
 app.use("/api/auth/admin", authenticateToken, adminUsersRoutes);

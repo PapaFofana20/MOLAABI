@@ -7,15 +7,31 @@ import { createPersistedStore } from "./storage";
 
 const store = createPersistedStore<Product[]>(STORAGE_KEYS.products, () => seedProducts);
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 const nowIso = () => new Date().toISOString();
 
 function uniqueSlug(name: string, ignoreId?: string): string {
   const base = slugify(name) || "produit";
   const taken = new Set(store.get().filter((p) => p.id !== ignoreId).map((p) => p.slug));
   if (!taken.has(base)) return base;
-  let i = 2;
-  while (taken.has(`${base}-${i}`)) i++;
-  return `${base}-${i}`;
+let i = 2;
+    while (taken.has(`${base}-${i}`)) i++;
+    return `${base}-${i}`;
+}
+
+/** Charge les catégories depuis l'API backend (Supabase) et les met dans le store local. */
+export async function loadCategories(): Promise<void> {
+  try {
+    const res = await fetch(`${API_BASE}/api/categories`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      categoryStore.set(() => data);
+    }
+  } catch {
+    // API indisponible : on garde le store local (seed)
+  }
 }
 
 const patchProduct = (id: string, patch: Partial<Product>) =>
@@ -78,6 +94,7 @@ export const productService = {
   store,
   categoryStore,
   categories: seedCategories as Category[],
+  loadCategories,
 
   async createCategory(input: { name: string; tagline?: string; description?: string }): Promise<Category> {
     await wait(250);
@@ -89,6 +106,24 @@ export const productService = {
       description: input.description?.trim() || "",
       image: seedCategories[0].image,
     };
+
+    // Synchronise avec l'API backend (Supabase)
+    try {
+      await fetch(`${API_BASE}/api/categories`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: category.name,
+          slug: category.id,
+          tagline: category.tagline,
+          description: category.description,
+          image: category.image,
+        }),
+      });
+    } catch {
+      // API indisponible : on garde le store local uniquement
+    }
+
     categoryStore.set((prev) => {
       if (prev.some((c) => c.id === id)) return prev;
       return [...prev, category];
@@ -98,6 +133,14 @@ export const productService = {
 
   async deleteCategory(id: string): Promise<void> {
     await wait(200);
+
+    // Synchronise avec l'API backend (Supabase)
+    try {
+      await fetch(`${API_BASE}/api/categories/${id}`, { method: "DELETE" });
+    } catch {
+      // API indisponible : on garde le store local uniquement
+    }
+
     categoryStore.set((prev) => prev.filter((c) => c.id !== id));
   },
 

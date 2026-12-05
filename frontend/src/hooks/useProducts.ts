@@ -22,6 +22,10 @@ export function useProducts() {
   const categories = useStore(productService.categoryStore);
   const published = useMemo(() => productSelectors.published(products), [products]);
 
+  useEffect(() => {
+    productService.loadCategories();
+  }, []);
+
   const getById = useCallback((id: string): Product | undefined => productSelectors.byId(products, id), [products]);
   const getBySlug = useCallback((slug: string): Product | undefined => productSelectors.bySlug(products, slug), [products]);
 
