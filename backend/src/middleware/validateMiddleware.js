@@ -62,6 +62,15 @@ export const orderSchema = z.object({
     .optional(),
 });
 
+/** Schéma de création d'une catégorie. */
+export const categorySchema = z.object({
+  name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  slug: z.string().min(2, "Le slug doit contenir au moins 2 caractères"),
+  tagline: z.string().optional().nullable(),
+  description: z.string().optional().nullable(),
+  image: z.string().optional().nullable(),
+});
+
 /** Schéma de mise à jour des paramètres. */
 export const settingsSchema = z.object({
   shopName: z.string().min(2).optional(),
