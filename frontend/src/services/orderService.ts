@@ -26,15 +26,19 @@ export const orderSelectors = {
   byNumber: (orders: Order[], number: string) => orders.find((o) => o.number === number),
 };
 
-/** Charge les commandes depuis l'API backend (Supabase) et les met dans le store local. */
+/** Charge les commandes depuis l'API backend (Supabase) et les met dans le store local.
+ * Vide d'abord le stockage local pour que l'API soit la source de vérité unique.
+ */
 export async function loadOrders(): Promise<void> {
+  store.set(() => []);
+
   try {
     const res = await fetch(`${API_BASE}/api/orders`);
     if (!res.ok) return;
     const orders = await res.json();
     if (Array.isArray(orders)) store.set(() => orders);
   } catch {
-    // API indisponible : on garde le store local (seed)
+    // API indisponible : le store reste vide jusqu'à prochaine tentative
   }
 }
 
