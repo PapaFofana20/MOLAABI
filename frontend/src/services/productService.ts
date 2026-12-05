@@ -15,13 +15,20 @@ function uniqueSlug(name: string, ignoreId?: string): string {
   const base = slugify(name) || "produit";
   const taken = new Set(store.get().filter((p) => p.id !== ignoreId).map((p) => p.slug));
   if (!taken.has(base)) return base;
-let i = 2;
+  let i = 2;
     while (taken.has(`${base}-${i}`)) i++;
     return `${base}-${i}`;
 }
 
-/** Charge les produits et catégories depuis l'API backend (Supabase) et les met dans le store local. */
+/** Charge les produits et catégories depuis l'API backend (Supabase) et les met dans le store local.
+ * Vide d'abord le stockage local pour que l'API soit la source de vérité unique
+ * (synchronisation identique sur mobile, tablette et ordinateur).
+ */
 export async function loadProducts(): Promise<void> {
+  // Réinitialise le stockage local pour supprimer toute donnée obsolète spécifique à l'appareil
+  store.set(() => []);
+  categoryStore.set(() => []);
+
   try {
     const [pRes, cRes] = await Promise.all([
       fetch(`${API_BASE}/api/products`),
@@ -36,7 +43,7 @@ export async function loadProducts(): Promise<void> {
       if (Array.isArray(categories)) categoryStore.set(() => categories);
     }
   } catch {
-    // API indisponible : on garde le store local (seed)
+    // API indisponible : les stores restent vides jusqu'à prochaine tentative
   }
 }
 

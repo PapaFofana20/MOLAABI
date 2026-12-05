@@ -8,8 +8,12 @@ const store = createPersistedStore<ShopSettings>(STORAGE_KEYS.settings, () => de
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
 
-/** Charge les paramètres depuis l'API backend (Supabase) et les met dans le store local. */
+/** Charge les paramètres depuis l'API backend (Supabase) et les met dans le store local.
+ * Vide d'abord le stockage local pour que l'API soit la source de vérité unique.
+ */
 export async function loadSettings(): Promise<void> {
+  store.set(() => defaultSettings);
+
   try {
     const res = await fetch(`${API_BASE}/api/settings`);
     if (!res.ok) return;
@@ -18,7 +22,7 @@ export async function loadSettings(): Promise<void> {
       store.set(data as ShopSettings);
     }
   } catch {
-    // API indisponible : on garde le store local
+    // API indisponible : le store reste aux valeurs par défaut jusqu'à prochaine tentative
   }
 }
 
