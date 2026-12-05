@@ -108,11 +108,11 @@ export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
       {/* Pop-up de confirmation de déconnexion */}
       {confirmLogout && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-brown/70 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brown/90 backdrop-blur-sm"
           onClick={closeConfirmLogout}
         >
           <div
-            className="bg-white rounded-3xl p-8 w-full max-w-md shadow-lift"
+            className="bg-ivory rounded-3xl p-8 w-full max-w-md shadow-lift"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="mb-2 font-serif text-2xl text-brown">Déconnexion</h2>
