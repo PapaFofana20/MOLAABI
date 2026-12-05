@@ -39,8 +39,8 @@ export async function loadProducts(): Promise<void> {
 
   try {
     const [pRes, cRes] = await Promise.all([
-      fetch(`${API_BASE}/api/products`),
-      fetch(`${API_BASE}/api/categories`),
+      fetch(`${API_BASE}/api/products`, { headers: authHeaders() }),
+      fetch(`${API_BASE}/api/categories`, { headers: authHeaders() }),
     ]);
     if (pRes.ok) {
       const products = await pRes.json();
@@ -184,7 +184,7 @@ export const productService = {
     try {
       await fetch(`${API_BASE}/api/products`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify({
           name: product.name,
           slug: product.slug,
@@ -219,7 +219,7 @@ export const productService = {
     try {
       await fetch(`${API_BASE}/api/products/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify(patch),
       });
     } catch {
@@ -232,7 +232,10 @@ export const productService = {
 
     // Synchronise avec l'API backend (Supabase)
     try {
-      await fetch(`${API_BASE}/api/products/${id}`, { method: "DELETE" });
+      await fetch(`${API_BASE}/api/products/${id}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
     } catch {
       // API indisponible
     }

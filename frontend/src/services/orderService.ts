@@ -4,10 +4,17 @@ import { STORAGE_KEYS } from "@/utils/constants";
 import { wait } from "@/utils/helpers";
 import { productService } from "./productService";
 import { createPersistedStore } from "./storage";
+import { authService } from "./authService";
 
 const store = createPersistedStore<Order[]>(STORAGE_KEYS.orders, () => seedOrders);
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
+
+function authHeaders(): Record<string, string> {
+  const session = authService.store.get();
+  const token = session?.token;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 const nowIso = () => new Date().toISOString();
 
@@ -33,7 +40,7 @@ export async function loadOrders(): Promise<void> {
   store.set(() => []);
 
   try {
-    const res = await fetch(`${API_BASE}/api/orders`);
+    const res = await fetch(`${API_BASE}/api/orders`, { headers: authHeaders() });
     if (!res.ok) return;
     const orders = await res.json();
     if (Array.isArray(orders)) store.set(() => orders);
@@ -74,7 +81,7 @@ export const orderService = {
     try {
       await fetch(`${API_BASE}/api/orders`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify({
           customer: {
             firstName: input.customer.firstName,
@@ -134,7 +141,7 @@ export const orderService = {
     try {
       await fetch(`${API_BASE}/api/orders/${id}/status`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify({ status }),
       });
     } catch {
