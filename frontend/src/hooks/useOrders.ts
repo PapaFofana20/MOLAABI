@@ -1,19 +1,26 @@
 import { useCallback, useEffect, useMemo } from "react";
+import { authService } from "@/services/authService";
 import { customerService } from "@/services/customerService";
+import { orderLoad } from "@/services/loadingState";
 import { orderSelectors, orderService } from "@/services/orderService";
 import { useStore } from "./useStore";
 
 export function useOrders() {
   const orders = useStore(orderService.store);
+  const load = useStore(orderLoad);
   const getById = useCallback((id: string) => orderSelectors.byId(orders, id), [orders]);
   const getByNumber = useCallback((n: string) => orderSelectors.byNumber(orders, n), [orders]);
 
   useEffect(() => {
-    orderService.loadOrders();
+    // Les commandes privées ne sont accessibles qu'à une session admin.
+    if (authService.store.get()) void orderService.loadOrders();
   }, []);
 
   return {
     orders,
+    loading: load.loading || !load.loaded,
+    error: load.error,
+    reload: orderService.reloadOrders,
     getById,
     getByNumber,
     create: orderService.create,

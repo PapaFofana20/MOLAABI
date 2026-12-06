@@ -1,3 +1,4 @@
+import { COLLECTION_OPTIONS, PRICE_RANGES } from "@/components/shop/shopConfig";
 import type { ShopFilterState } from "@/hooks/useShopFilters";
 import type { Category } from "@/types/product";
 import { cn } from "@/utils/cn";
@@ -54,6 +55,26 @@ export function ShopFilters({ state, categories, counts, total, onChange, onRese
         <Option active={state.category === "all"} onClick={() => onChange({ categorie: "all" })} label="Toutes" count={total} />
         {visibleCategories.map((c) => (
           <Option key={c.id} active={state.category === c.id} onClick={() => onChange({ categorie: c.id })} label={c.name} count={counts[c.id] ?? 0} />
+        ))}
+      </Group>
+      <Group title="Collection">
+        {COLLECTION_OPTIONS.map((option) => (
+          <Option
+            key={option.id}
+            active={state.collection === option.id}
+            onClick={() => onChange({ collection: option.id })}
+            label={option.label}
+          />
+        ))}
+      </Group>
+      <Group title="Prix">
+        {PRICE_RANGES.map((range) => (
+          <Option
+            key={range.id}
+            active={state.price === range.id}
+            onClick={() => onChange({ prix: range.id })}
+            label={range.label}
+          />
         ))}
       </Group>
       {hasActive && (

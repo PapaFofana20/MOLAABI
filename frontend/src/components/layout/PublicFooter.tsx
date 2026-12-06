@@ -42,27 +42,25 @@ export function PublicFooter() {
             <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
               <h3 className={headingClass}>Showroom &amp; Contact</h3>
               <ul className="space-y-3 text-sm text-ivory/75">
-                <li className="flex gap-2.5"><Icon name="location_on" className="shrink-0 text-[20px] text-gold" />Showroom - Liberté 6 Extension</li>
-                <li className="flex gap-2.5"><Icon name="call" className="shrink-0 text-[20px] text-gold" /><a href="tel:+221775923876" className="transition-colors hover:text-gold">Tel : (+221) 77 592 38 76</a></li>
-                <li className="flex gap-2.5"><Icon name="mail" className="shrink-0 text-[20px] text-gold" /><a href="mailto:contact@molaabi.com" className="transition-colors hover:text-gold">contact@molaabi.com</a></li>
+                <li className="flex gap-2.5"><Icon name="location_on" className="shrink-0 text-[20px] text-gold" />{settings.address}, {settings.city}</li>
+                <li className="flex gap-2.5"><Icon name="call" className="shrink-0 text-[20px] text-gold" /><a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="transition-colors hover:text-gold">Tel : {settings.phone}</a></li>
+                <li className="flex gap-2.5"><Icon name="mail" className="shrink-0 text-[20px] text-gold" /><a href={`mailto:${settings.email}`} className="transition-colors hover:text-gold">{settings.email}</a></li>
               </ul>
             </div>
 
             <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
               <h3 className={headingClass}>Horaires</h3>
-              <ul className="space-y-2.5 text-sm text-ivory/75">
-                <li>Dimanche et Lundi fermé</li>
-                <li>Mardi au Jeudi 11h - 18h</li>
-                <li>Vendredi 15h - 18h</li>
-                <li>Samedi 11h - 18h</li>
-              </ul>
+              <p className="text-sm leading-relaxed text-ivory/75">{settings.openingHours}</p>
             </div>
 
             <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
               <h3 className={headingClass}>Nos Politiques</h3>
               <ul className="space-y-3">
                 <li><Link to={ROUTES.privacy} className={linkClass}>Politique de Confidentialité</Link></li>
-              <li><Link to={ROUTES.terms} className={linkClass}>Conditions Générales de Vente</Link></li>
+                <li><Link to={ROUTES.terms} className={linkClass}>Conditions Générales de Vente</Link></li>
+                <li><button type="button" onClick={() => setModal("delivery")} className={`${linkClass} text-left`}>Livraison &amp; retours</button></li>
+                <li><button type="button" onClick={() => setModal("payment")} className={`${linkClass} text-left`}>Moyens de paiement</button></li>
+                <li><button type="button" onClick={() => setModal("legal")} className={`${linkClass} text-left`}>Mentions légales</button></li>
               </ul>
             </div>
           </div>

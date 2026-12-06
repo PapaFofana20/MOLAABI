@@ -1,82 +1,122 @@
 import { z } from "zod";
 
-/**
- * Middleware de validation du corps de requête avec un schéma Zod.
- * Sanitise et rejette les entrées non conformes avant qu'elles n'atteignent les contrôleurs.
- */
+/** Valide et remplace le corps par la version parsée (les clés inconnues sont supprimées). */
 export function validate(schema) {
   return (req, res, next) => {
-    try {
-      req.body = schema.parse(req.body);
-      next();
-    } catch (err) {
-      return res.status(400).json({ error: "Données invalides", details: err.errors });
+    const result = schema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({
+        error: "Données invalides",
+        details: result.error.issues.map((issue) => ({
+          field: issue.path.join(".") || "(corps)",
+          message: issue.message,
+        })),
+      });
     }
+    req.body = result.data;
+    return next();
   };
 }
 
-/** Schéma de création/mise à jour d'un produit. */
+const phone = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9\s().-]{9,20}$/, "Numéro de téléphone invalide")
+  .refine((v) => v.replace(/\D/g, "").length >= 9 && v.replace(/\D/g, "").length <= 15, "Numéro de téléphone invalide");
+
 export const productSchema = z.object({
-  name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-  slug: z.string().min(2, "Le slug doit contenir au moins 2 caractères"),
-  shortDescription: z.string().min(5),
-  description: z.string().min(20),
-  price: z.number().positive(),
-  salePrice: z.number().nonnegative().optional().nullable(),
+  name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(160),
+  slug: z.string().trim().min(2).max(160),
+  shortDescription: z.string().trim().min(5).max(400),
+  description: z.string().trim().min(20).max(20000),
+  price: z.number().positive().finite(),
+  salePrice: z.number().nonnegative().finite().nullable().optional(),
   categoryId: z.string().min(1),
   stock: z.number().int().nonnegative(),
-  sku: z.string().min(3),
-  images: z.array(z.string().url()).min(1, "Au moins une image requise"),
+  sku: z.string().min(3).max(80),
+  images: z.array(z.string().url()).min(1, "Au moins une image requise").max(12),
   status: z.enum(["draft", "published", "archived"]),
   isNew: z.boolean().optional(),
   isBestSeller: z.boolean().optional(),
-  volume: z.string().optional().nullable(),
-  notes: z.array(z.string()).optional(),
+  volume: z.string().max(40).nullable().optional(),
+  notes: z.array(z.string().max(160)).max(20).optional(),
 });
 
-/** Schéma de création de commande. */
+/** Schéma de création de commande (les prix sont recalculés côté serveur). */
 export const orderSchema = z.object({
   customer: z.object({
-    firstName: z.string().min(2),
-    lastName: z.string().min(2),
-    phone: z.string().min(9),
-    email: z.string().email().optional().nullable(),
+    firstName: z.string().trim().min(2).max(80),
+    lastName: z.string().trim().min(2).max(80),
+    phone,
+    email: z.string().email().nullable().optional(),
   }),
   delivery: z.object({
-    region: z.string().min(1),
-    city: z.string().min(2),
-    address: z.string().min(5),
-    instructions: z.string().optional().nullable(),
+    region: z.string().min(1).max(80),
+    city: z.string().trim().min(2).max(80),
+    address: z.string().trim().min(5).max(300),
+    instructions: z.string().max(500).nullable().optional(),
   }),
   paymentMethod: z.enum(["wave", "orange_money", "cash_on_delivery"]),
   items: z
     .array(
       z.object({
-        productId: z.string(),
-        name: z.string(),
-        quantity: z.number().positive(),
-        unitPrice: z.number().nonnegative(),
-        image: z.string().optional().nullable(),
-      })
+        productId: z.string().min(1).max(80),
+        quantity: z.number().int().positive().max(99),
+      }),
     )
+    .min(1, "Au moins un article est requis")
+    .max(50),
+});
+
+export const orderStatusSchema = z
+  .object({
+    status: z.enum(["new", "pending", "confirmed", "preparing", "shipping", "delivered", "cancelled"]).optional(),
+    paymentStatus: z.enum(["paid", "pending", "failed", "refunded"]).optional(),
+  })
+  .strict()
+  .refine((value) => value.status !== undefined || value.paymentStatus !== undefined, "Aucune mise à jour fournie");
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  slug: z.string().trim().min(2).max(120),
+  tagline: z.string().max(200).nullable().optional(),
+  description: z.string().max(4000).nullable().optional(),
+  image: z.string().max(500).nullable().optional(),
+});
+
+export const adminUserSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(160),
+  password: z.string().min(10, "Le mot de passe doit contenir au moins 10 caractères").max(128),
+  name: z.string().trim().min(2).max(100),
+  role: z.enum(["admin", "adg", "manager"]).default("admin"),
+});
+
+export const settingsSchema = z.object({
+  shopName: z.string().trim().min(2).max(120).optional(),
+  tagline: z.string().max(200).optional(),
+  logoUrl: z.string().max(500).optional(),
+  email: z.string().email().optional(),
+  phone: z.string().max(60).optional(),
+  whatsapp: z.string().max(40).optional(),
+  address: z.string().max(200).optional(),
+  city: z.string().max(120).optional(),
+  openingHours: z.string().max(300).optional(),
+  instagram: z.string().max(300).optional(),
+  facebook: z.string().max(300).optional(),
+  tiktok: z.string().max(300).optional(),
+  deliveryFee: z.number().nonnegative().finite().optional(),
+  freeDeliveryThreshold: z.number().nonnegative().finite().optional(),
+  deliveryInfo: z.string().max(1000).optional(),
+  paymentMethods: z
+    .object({
+      wave: z.boolean(),
+      orange_money: z.boolean(),
+      cash_on_delivery: z.boolean(),
+    })
+    .refine((methods) => Object.values(methods).some(Boolean), "Au moins un moyen de paiement doit rester actif")
     .optional(),
 });
 
-/** Schéma de création d'une catégorie. */
-export const categorySchema = z.object({
-  name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-  slug: z.string().min(2, "Le slug doit contenir au moins 2 caractères"),
-  tagline: z.string().optional().nullable(),
-  description: z.string().optional().nullable(),
-  image: z.string().optional().nullable(),
-});
-
-/** Schéma de mise à jour des paramètres. */
-export const settingsSchema = z.object({
-  shopName: z.string().min(2).optional(),
-  email: z.string().email().optional(),
-  phone: z.string().min(9).optional(),
-  deliveryFee: z.number().nonnegative().optional(),
-  freeDeliveryThreshold: z.number().nonnegative().optional(),
-  paymentMethods: z.record(z.boolean()).optional(),
+export const refreshSchema = z.object({
+  refreshToken: z.string().min(10),
 });

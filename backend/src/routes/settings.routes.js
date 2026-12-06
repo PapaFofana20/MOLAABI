@@ -1,29 +1,40 @@
 import { Router } from "express";
-import { authenticateToken } from "../middleware/authMiddleware.js";
-import { validate, settingsSchema } from "../middleware/validateMiddleware.js";
 import { supabase } from "../data/store.js";
+import { mapSettings, toSettingsRow } from "../mappers/index.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
+import { authenticateToken, requireAdminRole } from "../middleware/authMiddleware.js";
+import { validate, settingsSchema } from "../middleware/validateMiddleware.js";
 
 const router = Router();
 
-/** Lecture des paramètres (singleton id = 1). */
-router.get("/", authenticateToken, async (_req, res) => {
-  const { data, error } = await supabase.from("settings").select("*").eq("id", 1).single();
+/** Lecture publique des paramètres (informations boutique, sans secret). */
+router.get(
+  "/",
+  asyncHandler(async (_req, res) => {
+    const { data, error } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
+    if (error) return res.status(500).json({ error: "Impossible de charger les paramètres." });
+    // Valeurs par défaut si la ligne singleton n'existe pas encore.
+    res.json(mapSettings(data || {}));
+  }),
+);
 
-  if (error || !data) return res.status(404).json({ error: "Paramètres introuvables" });
-  res.json(data);
-});
-
-/** Mise à jour des paramètres. */
-router.put("/", authenticateToken, validate(settingsSchema), async (req, res) => {
-  const { data, error } = await supabase
-    .from("settings")
-    .update({ ...req.body, updated_at: new Date().toISOString() })
-    .eq("id", 1)
-    .select()
-    .single();
-
-  if (error || !data) return res.status(404).json({ error: "Paramètres introuvables" });
-  res.json(data);
-});
+/** Mise à jour réservée aux administrateurs. */
+router.put(
+  "/",
+  authenticateToken,
+  requireAdminRole,
+  validate(settingsSchema),
+  asyncHandler(async (req, res) => {
+    const row = { ...toSettingsRow(req.body, true), updated_at: new Date().toISOString() };
+    const { data, error } = await supabase
+      .from("settings")
+      .update(row)
+      .eq("id", 1)
+      .select()
+      .maybeSingle();
+    if (error || !data) return res.status(404).json({ error: "Paramètres introuvables" });
+    res.json(mapSettings(data));
+  }),
+);
 
 export default router;

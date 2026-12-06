@@ -53,7 +53,8 @@ export function DocumentTitle() {
   const isNoIndex =
     normalizedPath.startsWith("/admin") ||
     normalizedPath === ROUTES.cart ||
-    normalizedPath.startsWith(ROUTES.checkout);
+    normalizedPath.startsWith(ROUTES.checkout) ||
+    (product !== undefined && product.status !== "published");
 
   useEffect(() => {
     document.title = title;

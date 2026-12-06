@@ -1,50 +1,61 @@
+import bcrypt from "bcryptjs";
 import { Router } from "express";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-const { hash } = require("bcryptjs");
-import { authenticateToken } from "../middleware/authMiddleware.js";
 import { supabase } from "../data/store.js";
+import { mapAdmin } from "../mappers/index.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
+import { validate, adminUserSchema } from "../middleware/validateMiddleware.js";
 
 const router = Router();
+const { hash } = bcrypt;
 
-/**
- * Créer un nouvel administrateur secondaire (ADG, gérant, etc.).
- * Protégé : seul un admin authentifié peut créer un autre accès.
- */
-router.post("/", authenticateToken, async (req, res) => {
-  const { email, password, name, role = "admin" } = req.body ?? {};
+/** Liste des administrateurs secondaires (protégée dans app.js par requireSuperAdmin). */
+router.get(
+  "/",
+  asyncHandler(async (_req, res) => {
+    const { data, error } = await supabase
+      .from("admin_users")
+      .select("id, email, name, role, created_at")
+      .order("created_at", { ascending: false });
+    if (error) return res.status(500).json({ error: "Impossible de charger les administrateurs." });
+    res.json((data || []).map(mapAdmin));
+  }),
+);
 
-  if (!email || !password || !name) {
-    return res.status(400).json({ error: "E-mail, mot de passe et nom requis." });
-  }
+router.post(
+  "/",
+  validate(adminUserSchema),
+  asyncHandler(async (req, res) => {
+    const { email, password, name, role } = req.body;
 
-  if (password.length < 6) {
-    return res.status(400).json({ error: "Le mot de passe doit contenir au moins 6 caractères." });
-  }
+    const { data: existing } = await supabase
+      .from("admin_users")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
+    if (existing) return res.status(409).json({ error: "Cet e-mail est déjà utilisé." });
 
-  const { data: existing } = await supabase
-    .from("admin_users")
-    .select("id")
-    .eq("email", email)
-    .single();
+    const passwordHash = await hash(password, 12);
+    const { data, error } = await supabase
+      .from("admin_users")
+      .insert({ email, password_hash: passwordHash, name, role })
+      .select("id, email, name, role, created_at")
+      .single();
+    if (error) return res.status(500).json({ error: "Erreur lors de la création du compte." });
+    res.status(201).json(mapAdmin(data));
+  }),
+);
 
-  if (existing) {
-    return res.status(409).json({ error: "Cet e-mail est déjà utilisé." });
-  }
-
-  const passwordHash = await hash(password, 10);
-
-  const { data, error } = await supabase
-    .from("admin_users")
-    .insert({ email, password_hash: passwordHash, name, role })
-    .select("id, email, name, role, created_at")
-    .single();
-
-  if (error) {
-    return res.status(500).json({ error: "Erreur lors de la création du compte." });
-  }
-
-  res.status(201).json(data);
-});
+/** Révocation d'un accès administratif. */
+router.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    if (req.params.id === req.user?.adminId) {
+      return res.status(400).json({ error: "Impossible de supprimer son propre compte." });
+    }
+    const { error } = await supabase.from("admin_users").delete().eq("id", req.params.id);
+    if (error) return res.status(500).json({ error: "Impossible de supprimer le compte." });
+    res.status(204).end();
+  }),
+);
 
 export default router;

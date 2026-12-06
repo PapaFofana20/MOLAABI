@@ -1,57 +1,91 @@
 import { defaultSettings } from "@/data/settings";
 import type { ShopSettings } from "@/types/dashboard";
 import { STORAGE_KEYS } from "@/utils/constants";
-import { wait } from "@/utils/helpers";
+import { apiJson } from "./api";
+import { settingsLoad } from "./loadingState";
 import { createPersistedStore } from "./storage";
-import { authService } from "./authService";
 
 const store = createPersistedStore<ShopSettings>(STORAGE_KEYS.settings, () => defaultSettings);
 
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const stringOr = (value: unknown, fallback: string): string => (typeof value === "string" ? value : fallback);
+const numberOr = (value: unknown, fallback: number): number => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+};
 
-function authHeaders(): Record<string, string> {
-  const session = authService.store.get();
-  const token = session?.token;
-  return token ? { Authorization: `Bearer ${token}` } : {};
+/** Fusionne la réponse API avec les valeurs par défaut : jamais de remplacement aveugle. */
+export function normalizeSettings(raw: unknown): ShopSettings {
+  const row = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const methods = row.paymentMethods && typeof row.paymentMethods === "object"
+    ? (row.paymentMethods as Record<string, unknown>)
+    : {};
+  const paymentMethods: ShopSettings["paymentMethods"] = {
+    wave: methods.wave === true,
+    orange_money: methods.orange_money === true,
+    cash_on_delivery: methods.cash_on_delivery === true,
+  };
+  if (!Object.values(paymentMethods).some(Boolean)) paymentMethods.cash_on_delivery = true;
+
+  return {
+    shopName: stringOr(row.shopName, defaultSettings.shopName),
+    tagline: stringOr(row.tagline, defaultSettings.tagline),
+    logoUrl: stringOr(row.logoUrl, defaultSettings.logoUrl),
+    email: stringOr(row.email, defaultSettings.email),
+    phone: stringOr(row.phone, defaultSettings.phone),
+    whatsapp: stringOr(row.whatsapp, defaultSettings.whatsapp),
+    address: stringOr(row.address, defaultSettings.address),
+    city: stringOr(row.city, defaultSettings.city),
+    openingHours: stringOr(row.openingHours, defaultSettings.openingHours),
+    instagram: stringOr(row.instagram, defaultSettings.instagram),
+    facebook: stringOr(row.facebook, defaultSettings.facebook),
+    tiktok: stringOr(row.tiktok, defaultSettings.tiktok),
+    deliveryFee: numberOr(row.deliveryFee, defaultSettings.deliveryFee),
+    freeDeliveryThreshold: numberOr(row.freeDeliveryThreshold, defaultSettings.freeDeliveryThreshold),
+    deliveryInfo: stringOr(row.deliveryInfo, defaultSettings.deliveryInfo),
+    paymentMethods,
+  };
 }
 
-/** Charge les paramètres depuis l'API backend (Supabase) et les met dans le store local.
- * Vide d'abord le stockage local pour que l'API soit la source de vérité unique.
- */
-export async function loadSettings(): Promise<void> {
-  store.set(() => defaultSettings);
+let loadPromise: Promise<void> | null = null;
 
-  try {
-    const res = await fetch(`${API_BASE}/api/settings`, { headers: authHeaders() });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data && typeof data === "object") {
-      store.set(data as ShopSettings);
+export function loadSettings(force = false): Promise<void> {
+  if (!force && settingsLoad.get().loaded) return Promise.resolve();
+  if (!force && loadPromise) return loadPromise;
+
+  settingsLoad.set({ loading: true, loaded: false, error: null });
+  loadPromise = (async () => {
+    try {
+      const data = await apiJson<unknown>("/api/settings", { auth: false });
+      store.set(normalizeSettings(data));
+      settingsLoad.set({ loading: false, loaded: true, error: null });
+    } catch (error) {
+      // Valeurs par défaut conservées ; l'erreur est exposée à l'UI.
+      settingsLoad.set({
+        loading: false,
+        loaded: true,
+        error: error instanceof Error ? error.message : "Impossible de charger les paramètres",
+      });
+    } finally {
+      loadPromise = null;
     }
-  } catch {
-    // API indisponible : le store reste aux valeurs par défaut jusqu'à prochaine tentative
-  }
+  })();
+  return loadPromise;
 }
+
+export const reloadSettings = () => loadSettings(true);
 
 export const settingsService = {
   store,
   loadSettings,
+  reloadSettings,
   async update(next: ShopSettings): Promise<void> {
-    await wait(500);
-    store.set(next);
-    // Synchronise avec l'API
-    try {
-      await fetch(`${API_BASE}/api/settings`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify(next),
-      });
-    } catch {
-      // API indisponible
-    }
+    const updated = await apiJson<unknown>("/api/settings", {
+      method: "PUT",
+      body: JSON.stringify(next),
+    });
+    store.set(normalizeSettings(updated));
   },
   async reset(): Promise<void> {
-    await wait(300);
-    store.reset();
+    store.set(defaultSettings);
   },
 };

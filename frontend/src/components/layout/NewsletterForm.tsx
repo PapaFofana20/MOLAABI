@@ -27,7 +27,7 @@ export function NewsletterForm({ tone = "light", className }: NewsletterFormProp
     return (
       <div className={cn("flex items-center gap-3 border px-5 py-4", dark ? "border-gold/50 text-ivory" : "border-gold-deep/50 text-brown", className)} role="status">
         <Icon name="check_circle" filled className="text-gold" />
-        <p className="text-sm">Merci ! Vous recevrez bientôt nos nouveautés et offres privées.</p>
+        <p className="text-sm">Démonstration : aucune adresse n'a été enregistrée et aucun e-mail ne sera envoyé.</p>
       </div>
     );
   }

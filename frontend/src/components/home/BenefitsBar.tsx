@@ -7,7 +7,7 @@ export function BenefitsBar() {
     <section aria-label="Nos engagements" className="border-y border-gold/30 bg-champagne">
       <Container>
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 gap-6 lg:divide lg:divide-gold/40">
-          {benefits.map((b, i) => (
+          {benefits.map((b) => (
             <li
               key={b.title}
               className={`flex flex-col items-center gap-4 px-4 py-8 text-center sm:flex-row sm:text-left`}

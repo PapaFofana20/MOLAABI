@@ -8,7 +8,7 @@ import { AdminSidebar } from "./AdminSidebar";
 import { AdminTopbar } from "./AdminTopbar";
 
 export function AdminLayout() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, checking } = useAuth();
   const location = useLocation();
   const [drawer, setDrawer] = useState(false);
 
@@ -24,7 +24,8 @@ export function AdminLayout() {
     };
   }, [drawer]);
 
-  // Authentification de démonstration — le contrôle réel sera assuré par le backend
+  // Validation réelle du jeton (expiration + révocation) avant tout accès à l'UI.
+  if (checking) return null;
   if (!isAuthenticated) return <Navigate to={ROUTES.admin.login} replace state={{ from: location.pathname }} />;
 
   return (

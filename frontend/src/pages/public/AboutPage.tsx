@@ -58,7 +58,7 @@ export default function AboutPage() {
       {/* Marque */}
       <section className="bg-ivory py-20 sm:py-28">
         <Container>
-          <Split eyebrow="La maison" title="Laissez la douceur s'inviter chez vous." image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin" tone="dark" reverse>
+          <Split eyebrow="La maison" title="Laissez la douceur s'inviter chez vous." image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin" reverse>
             <p className="text-gold-deep">
               NOTRE IDENTITÉ
             </p>
@@ -77,7 +77,7 @@ export default function AboutPage() {
       <section className="bg-brown py-20 text-ivory sm:py-28" aria-labelledby="philosophy-title">
         <Container>
           <div id="philosophy-title">
-            <SectionHeading tone="dark" eyebrow="Notre philosophie" title="Trois promesses, un seul sillage." />
+            <SectionHeading eyebrow="Notre philosophie" title="Trois promesses, un seul sillage." />
           </div>
           <ul className="mt-16 grid gap-px bg-gold/30 md:grid-cols-3">
             {about.pillars.map((p) => (
@@ -110,7 +110,7 @@ export default function AboutPage() {
       {/* Univers */}
       <section className="bg-champagne/55 py-20 sm:py-28">
         <Container className="space-y-24 sm:space-y-32">
-          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace." image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche" tone="dark" reverse>
+          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace." image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche" reverse>
             <p className="text-gold-deep">
               L'ART DES SENTEURS
             </p>
@@ -126,7 +126,7 @@ export default function AboutPage() {
               ))}
             </ul>
           </Split>
-          <Split eyebrow="L'art de l'encens" title="Un rituel pour ralentir." image={IMAGES.aboutEncens} imageAlt="Encensoir en céramique sombre sur un socle en marbre, entouré de fleurs séchées" tone="dark">
+          <Split eyebrow="L'art de l'encens" title="Un rituel pour ralentir." image={IMAGES.aboutEncens} imageAlt="Encensoir en céramique sombre sur un socle en marbre, entouré de fleurs séchées">
             <p className="text-gold-deep">
               L'AUTHENTICITÉ ET LE RAFFINEMENT
             </p>

@@ -9,7 +9,6 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useOrders } from "@/hooks/useOrders";
-import { useSimulatedLoading } from "@/hooks/useProducts";
 import type { Order, OrderStatus } from "@/types/order";
 import { cn } from "@/utils/cn";
 import { ORDER_STATUS_LABELS, ROUTES } from "@/utils/constants";
@@ -33,8 +32,7 @@ const PAGE = 15;
 
 export default function OrdersPage() {
   const navigate = useNavigate();
-  const loading = useSimulatedLoading(450);
-  const { orders } = useOrders();
+  const { orders, loading, error: loadError } = useOrders();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE);
@@ -93,6 +91,9 @@ export default function OrdersPage() {
     <>
       <PageHeader title="Commandes" description="Suivez, confirmez et expédiez les commandes de vos clients." />
       <AdminCard>
+        {loadError && (
+          <p role="alert" className="mb-5 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>
+        )}
         <div className="mb-6 space-y-4">
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {FILTERS.map((f) => (

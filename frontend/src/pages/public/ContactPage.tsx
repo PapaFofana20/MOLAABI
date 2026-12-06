@@ -5,11 +5,21 @@ import { Icon } from "@/components/ui/Icon";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { useSettings } from "@/hooks/useSettings";
 
+/** N'autorise que des URL http(s) bien formées ; empêche javascript:/data: et les domaines arbitraires injectés. */
+function safeHttpUrl(value: string): string | undefined {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function ContactPage() {
   const { settings } = useSettings();
   const infos = [
-    { icon: "call", label: "Téléphone", value: settings.phone, href: `tel:${settings.phone.replace(/\s/g, "")}` },
-    { icon: "mail", label: "E-mail", value: settings.email, href: `mailto:${settings.email}` },
+    { icon: "call", label: "Téléphone", value: settings.phone, href: `tel:${settings.phone.replace(/[^\d+]/g, "")}` },
+    { icon: "mail", label: "E-mail", value: settings.email, href: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(settings.email) ? `mailto:${settings.email}` : undefined },
     { icon: "location_on", label: "Boutique", value: `${settings.address}, ${settings.city}` },
     { icon: "schedule", label: "Horaires", value: settings.openingHours },
   ];
@@ -58,12 +68,14 @@ export default function ContactPage() {
               <p className="mt-7 text-[11px] uppercase tracking-[0.26em] text-gold">Suivez-nous</p>
               <div className="mt-3 flex gap-3">
                 {[
-                  { n: "instagram" as const, href: settings.instagram, l: "Instagram" },
-                  { n: "facebook" as const, href: settings.facebook, l: "Facebook" },
-                  { n: "tiktok" as const, href: settings.tiktok, l: "TikTok" },
-                  { n: "whatsapp" as const, href: `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`, l: "WhatsApp" },
-                ].map((s) => (
-                  <a key={s.l} href={s.href} target="_blank" rel="noreferrer" aria-label={s.l} className="flex size-11 items-center justify-center rounded-full border border-gold/60 text-gold transition-colors hover:bg-gold hover:text-brown">
+                  { n: "instagram" as const, href: safeHttpUrl(settings.instagram), l: "Instagram" },
+                  { n: "facebook" as const, href: safeHttpUrl(settings.facebook), l: "Facebook" },
+                  { n: "tiktok" as const, href: safeHttpUrl(settings.tiktok), l: "TikTok" },
+                  { n: "whatsapp" as const, href: safeHttpUrl(`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`), l: "WhatsApp" },
+                ]
+                  .filter((s): s is { n: "instagram" | "facebook" | "tiktok" | "whatsapp"; href: string; l: string } => Boolean(s.href))
+                  .map((s) => (
+                  <a key={s.l} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.l} className="flex size-11 items-center justify-center rounded-full border border-gold/60 text-gold transition-colors hover:bg-gold hover:text-brown">
                     <SocialIcon network={s.n} />
                   </a>
                 ))}

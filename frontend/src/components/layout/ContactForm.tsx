@@ -46,8 +46,10 @@ export function ContactForm() {
         <div className="flex size-20 items-center justify-center rounded-full border border-gold bg-ivory">
           <Icon name="mark_email_read" className="text-[38px] text-gold-deep" />
         </div>
-        <h3 className="mt-6 font-serif text-4xl text-brown">Message envoyé</h3>
-        <p className="mt-3 max-w-sm text-brown/75">Merci pour votre message. Notre équipe vous répondra sous 24 heures ouvrées.</p>
+        <h3 className="mt-6 font-serif text-4xl text-brown">Formulaire de démonstration</h3>
+        <p className="mt-3 max-w-sm text-brown/75">
+          Démonstration : ce formulaire n'a transmis aucune donnée. Écrivez-nous directement à l'adresse indiquée en pied de page.
+        </p>
         <Button variant="secondary" className="mt-8" onClick={() => setStatus("idle")}>Envoyer un autre message</Button>
       </div>
     );

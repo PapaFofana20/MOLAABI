@@ -62,6 +62,11 @@ export default function CheckoutPage() {
   };
 
   const handleSubmit = async () => {
+    if (submitting) return;
+    if (!method || available.length === 0) {
+      toast({ title: "Paiement indisponible", description: "Contactez la maison pour finaliser votre commande.", icon: "error" });
+      return;
+    }
     const current = { ...values, paymentMethod: method };
     const found = validate(current, available);
     setErrors(found);
@@ -129,7 +134,19 @@ export default function CheckoutPage() {
       <section className="bg-ivory py-12 sm:py-16">
         <Container className="grid gap-12 lg:grid-cols-[1fr_420px] lg:gap-16">
           <div>
-            <CheckoutForm id={FORM_ID} values={{ ...values, paymentMethod: method }} errors={errors} availableMethods={available} onChange={handleChange} onSubmit={handleSubmit} />
+            {available.length === 0 && (
+              <p role="alert" className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                Aucun moyen de paiement n'est actuellement disponible. Contactez la maison pour passer commande.
+              </p>
+            )}
+            <CheckoutForm
+              id={FORM_ID}
+              values={{ ...values, paymentMethod: method ?? "cash_on_delivery" }}
+              errors={errors}
+              availableMethods={available}
+              onChange={handleChange}
+              onSubmit={handleSubmit}
+            />
           </div>
           <div className="lg:sticky lg:top-28 lg:self-start">
             <OrderSummary
