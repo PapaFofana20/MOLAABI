@@ -20,7 +20,7 @@ function LogoTrack({ clone = false }: { clone?: boolean }) {
           src={partner.logo}
           alt={clone ? "" : partner.name}
           decoding="async"
-          className={`w-auto max-w-96 object-contain mix-blend-multiply opacity-70 transition-opacity duration-300 hover:opacity-100 ${partner.size}`}
+          className={`w-auto object-contain opacity-70 transition-opacity duration-300 ${partner.size}`}
         />
       ))}
     </div>
@@ -46,7 +46,7 @@ export function PartnerLogos() {
       </Container>
 
       <div className="relative mt-12 overflow-hidden" role="group" aria-label="Logos de nos partenaires">
-        <div className="flex w-max animate-marquee items-center">
+        <div className="flex w-full animate-marquee items-center">
           <LogoTrack />
           <LogoTrack clone />
         </div>
