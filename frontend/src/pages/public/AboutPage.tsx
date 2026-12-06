@@ -60,10 +60,13 @@ export default function AboutPage() {
         <Container>
           <Split eyebrow="La maison" title="Le luxe, dans ce qu'il a de plus discret" image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin">
             <p>
-              MOLAABI est née à Dakar d'une conviction simple : un parfum ou un encens ne doit pas s'annoncer, il doit se ressentir. Un sillage qui s'installe, une fumée qui apaise, un objet qui raconte quelque chose de celui qui le choisit.
+              NOTRE IDENTITÉ
             </p>
             <p>
-              Nous réunissons les plus belles matières — oud, oliban, santal, rose — et les confions à des parfumeurs et à des artisans qui partagent notre exigence du détail.
+              MOLAABI est née d'une envie : faire de chaque intérieur un espace où l'élégance, la douceur et les belles sensations se rencontrent. Nous croyons que l'atmosphère d'un lieu se construit autant par sa décoration que par les senteurs et les émotions qu'il procure.
+            </p>
+            <p>
+              À travers notre univers, nous célébrons l'art de parfumer et de sublimer les espaces. Notre ambition est d'offrir bien plus que des produits : une véritable expérience sensorielle, pensée pour transformer les gestes du quotidien en instants précieux.
             </p>
             <Button to={ROUTES.shop} variant="secondary" iconRight="arrow_forward">Explorer la collection</Button>
           </Split>
@@ -93,7 +96,13 @@ export default function AboutPage() {
         <Container className="space-y-24 sm:space-y-32">
           <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace" image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche">
             <p>
-              Eaux de parfum et extraits sont composés autour d'un accord central, travaillé comme une pièce d'orfèvrerie. Floraux lumineux, boisés profonds, ambrés enveloppants : chaque famille a son caractère.
+              L'ART DES SENTEURS
+            </p>
+            <p>
+              Une senteur a ce pouvoir unique de transformer une pièce, de créer une ambiance et de faire naître des émotions. Chez MOLAABI, nous faisons de cette dimension sensorielle le cœur de notre univers, notamment à travers nos MOLAABI Snow Flakes.
+            </p>
+            <p>
+              Nous imaginons des expériences parfumées qui accompagnent vos moments de détente, vos instants de convivialité et votre quotidien. Parce qu'un intérieur ne se contente pas d'être beau : il doit aussi être agréable à vivre et à ressentir.
             </p>
             <ul className="space-y-3">
               {["Concentrations élevées pour une tenue durable", "Flacons en verre épais, finitions or", "Éditions en petites séries"].map((t) => (
@@ -103,7 +112,13 @@ export default function AboutPage() {
           </Split>
           <Split reverse eyebrow="L'art de l'encens" title="Un rituel pour ralentir" image={IMAGES.aboutEncens} imageAlt="Encensoir en céramique sombre sur un socle en marbre, entouré de fleurs séchées">
             <p>
-              Résines brutes, bâtonnets roulés main, encensoirs en laiton ou en céramique : l'encens est un art du temps long. Nous le proposons dans sa forme la plus pure, pour transformer chaque pièce en refuge.
+              L'AUTHENTICITÉ ET LE RAFFINEMENT
+            </p>
+            <p>
+              Chez MOLAABI, nous accordons une importance particulière aux matières, aux formes et à l'esthétique de chaque objet. Notre encensoir artisanal en terre cuite illustre cette volonté d'associer authenticité, caractère et raffinement dans un même univers.
+            </p>
+            <p>
+              Nous aimons les objets qui racontent quelque chose et les détails qui font toute la différence. Notre vision est de faire coexister l'artisanat, l'élégance contemporaine et le plaisir des sens pour créer une expérience qui porte pleinement la signature MOLAABI.
             </p>
             <ul className="space-y-3">
               {["Résines naturelles, sans additifs", "Encensoirs façonnés par des artisans", "Coffrets rituels prêts à offrir"].map((t) => (
@@ -112,6 +127,15 @@ export default function AboutPage() {
             </ul>
             <Button to={`${ROUTES.shop}?categorie=encens`} variant="secondary" iconRight="arrow_forward">Découvrir les encens</Button>
           </Split>
+        </Container>
+      </section>
+
+      {/* Signature de marque */}
+      <section className="bg-ivory py-20 sm:py-28" aria-labelledby="signature-title">
+        <Container className="text-center">
+          <p className="mt-16 text-3xl font-serif text-brown leading-none sm:text-4xl">
+            MOLAABI — L'art de sublimer vos instants.
+          </p>
         </Container>
       </section>
 
