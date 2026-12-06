@@ -11,6 +11,10 @@ const partners = [
   { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, size: "h-18 sm:h-20 md:h-24" },
 ];
 
+// Duplique les partenaires pour créer un défilement infini sans point de rupture visible.
+// Plus il y a de logos, plus l'animation est fluide et le point de raccord est imperceptible.
+const partnersCount = 8; // Nombre de répétitions par séquence
+
 export function PartnerLogos() {
   return (
     <section className="border-y border-gold/25 bg-ivory py-16 sm:py-20" aria-labelledby="partners-title">
@@ -31,24 +35,30 @@ export function PartnerLogos() {
 
       <div className="relative mt-12 overflow-hidden" role="group" aria-label="Logos de nos partenaires">
         <div className="flex w-full animate-marquee items-center gap-10 sm:gap-16 md:gap-20">
-          {partners.map((partner) => (
-            <img
-              key={partner.name}
-              src={partner.logo}
-              alt={partner.name}
-              decoding="async"
-              className={`w-auto object-contain opacity-70 ${partner.size}`}
-            />
-          ))}
-          {partners.map((partner) => (
-            <img
-              key={`${partner.name}-clone`}
-              src={partner.logo}
-              alt=""
-              decoding="async"
-              className={`w-auto object-contain opacity-70 ${partner.size}`}
-            />
-          ))}
+          {/* Première séquence : logos répétés pour un défilement infini */}
+          {Array.from({ length: partnersCount }, (_, i) =>
+            partners.map((partner) => (
+              <img
+                key={`${partner.name}-${i}`}
+                src={partner.logo}
+                alt={partner.name}
+                decoding="async"
+                className={`w-auto object-contain opacity-70 ${partner.size}`}
+              />
+            ))
+          )}
+          {/* Deuxième séquence : même chose, crée la boucle fluide */}
+          {Array.from({ length: partnersCount }, (_, i) =>
+            partners.map((partner) => (
+              <img
+                key={`${partner.name}-clone-${i}`}
+                src={partner.logo}
+                alt=""
+                decoding="async"
+                className={`w-auto object-contain opacity-70 ${partner.size}`}
+              />
+            ))
+          )}
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ivory to-transparent sm:w-32" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ivory to-transparent sm:w-32" aria-hidden="true" />
