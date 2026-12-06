@@ -1,6 +1,6 @@
 import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 // Hauteurs ajustées par logo : leur densité visuelle diffère (lettrage large,
 // monogramme compact, etc.), l'objectif est une impression de taille homogène.
@@ -21,15 +21,18 @@ export function PartnerLogos() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Mesure la largeur d'une séquence de logos après le premier rendu
-    const measureSequenceWidth = () => {
+    // Mesure la largeur d'une séquence de logos après un court délai
+    // pour laisser le temps aux images de charger leurs dimensions naturelles.
+    // Sans ce délai, rect.width peut être 0 et l'animation ne bougerait pas.
+    const timeoutId = setTimeout(() => {
       if (!containerRef.current) return;
 
       const innerDiv = containerRef.current;
       const logos = innerDiv.querySelectorAll("img");
+      // Vérifier qu'on a suffisamment de logos (au moins 2 séquences × 4 logos = 8)
       if (logos.length < partners.length * 2) {
-        // Attendre le prochain frame pour réessayer
-        requestAnimationFrame(measureSequenceWidth);
+        // Pas assez de logos, réessayer dans 100ms
+        const retryId = setTimeout(arguments.callee, 100);
         return;
       }
 
@@ -38,27 +41,27 @@ export function PartnerLogos() {
 
       // Calcul de la largeur totale: logos + espaces entre eux
       let width = 0;
-      let lastRight = 0;
 
       baseLogos.forEach((img, i) => {
         const rect = img.getBoundingClientRect();
-        // Ajouter la largeur du logo
-        width += rect.width;
+        // Utiliser naturalWidth si rect.width est 0 (image pas encore rendue)
+        const logoWidth = rect.width > 0 ? rect.width : img.naturalWidth || rect.width;
+        width += logoWidth;
 
         // Ajouter l'espace qui suit ce logo (sauf pour le dernier)
         if (i < baseLogos.length - 1) {
-          // L'espace vient du gap CSS, mais on le mesure directement
           const nextRect = baseLogos[i + 1].getBoundingClientRect();
-          const space = rect.width > 0 ? nextRect.left - rect.right : 0;
+          const space = logoWidth > 0 ? nextRect.left - rect.right : 0;
           width += space;
         }
-      });
+      );
 
       // Définir la variable CSS pour l'animation
       document.documentElement.style.setProperty("--marquee-distance", `${width}px`);
-    };
+    }, 200); // 200ms de délai pour laisser le temps aux images de charger
 
-    measureSequenceWidth();
+    // Nettoyage du timeout au démontage du composant
+    return () => clearTimeout(timeoutId);
   }, []);
 
   return (
