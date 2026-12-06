@@ -1,5 +1,6 @@
 import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
+import { useEffect, useRef, useState } from "react";
 
 // Hauteurs ajustées par logo : leur densité visuelle diffère (lettrage large,
 // monogramme compact, etc.), l'objectif est une impression de taille homogène.
@@ -17,6 +18,49 @@ const partners = [
 const partnersCount = 32; // Nombre de répétitions par séquence
 
 export function PartnerLogos() {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Mesure la largeur d'une séquence de logos après le premier rendu
+    const measureSequenceWidth = () => {
+      if (!containerRef.current) return;
+
+      const innerDiv = containerRef.current;
+      const logos = innerDiv.querySelectorAll("img");
+      if (logos.length < partners.length * 2) {
+        // Attendre le prochain frame pour réessayer
+        requestAnimationFrame(measureSequenceWidth);
+        return;
+      }
+
+      // Prenons les 4 premiers logos (la séquence de base avant le clonage)
+      const baseLogos = Array.from(logos).slice(0, partners.length);
+
+      // Calcul de la largeur totale: logos + espaces entre eux
+      let width = 0;
+      let lastRight = 0;
+
+      baseLogos.forEach((img, i) => {
+        const rect = img.getBoundingClientRect();
+        // Ajouter la largeur du logo
+        width += rect.width;
+
+        // Ajouter l'espace qui suit ce logo (sauf pour le dernier)
+        if (i < baseLogos.length - 1) {
+          // L'espace vient du gap CSS, mais on le mesure directement
+          const nextRect = baseLogos[i + 1].getBoundingClientRect();
+          const space = rect.width > 0 ? nextRect.left - rect.right : 0;
+          width += space;
+        }
+      );
+
+      // Définir la variable CSS pour l'animation
+      document.documentElement.style.setProperty("--marquee-distance", `${width}px`);
+    };
+
+    measureSequenceWidth();
+  }, []);
+
   return (
     <section className="border-y border-gold/25 bg-ivory py-16 sm:py-20" aria-labelledby="partners-title">
       <Container className="text-center">
@@ -35,31 +79,33 @@ export function PartnerLogos() {
       </Container>
 
       <div className="relative mt-12 overflow-hidden" role="group" aria-label="Logos de nos partenaires">
-        <div className="flex w-full animate-marquee items-center gap-10 sm:gap-16 md:gap-20">
-          {/* Première séquence : logos répétés pour un défilement infini */}
-          {Array.from({ length: partnersCount }, (_, i) =>
-            partners.map((partner) => (
-              <img
-                key={`${partner.name}-${i}`}
-                src={partner.logo}
-                alt={partner.name}
-                decoding="async"
-                className={`w-auto object-contain opacity-70 ${partner.size}`}
-              />
-            ))
-          )}
-          {/* Deuxième séquence : même chose, crée la boucle fluide */}
-          {Array.from({ length: partnersCount }, (_, i) =>
-            partners.map((partner) => (
-              <img
-                key={`${partner.name}-clone-${i}`}
-                src={partner.logo}
-                alt=""
-                decoding="async"
-                className={`w-auto object-contain opacity-70 ${partner.size}`}
-              />
-            ))
-          )}
+        <div className="flex w-full relative" style={{ '--marquee-distance': '0px' }}>
+          <div className="flex w-full animate-marquee items-center gap-10 sm:gap-16 md:gap-20" ref={containerRef}>
+            {/* Première séquence : logos répétés pour un défilement infini */}
+            {Array.from({ length: partnersCount }, (_, i) =>
+              partners.map((partner) => (
+                <img
+                  key={`${partner.name}-${i}`}
+                  src={partner.logo}
+                  alt={partner.name}
+                  decoding="async"
+                  className={`w-auto object-contain opacity-70 ${partner.size}`}
+                />
+              ))
+            )}
+            {/* Deuxième séquence : même chose, crée la boucle fluide */}
+            {Array.from({ length: partnersCount }, (_, i) =>
+              partners.map((partner) => (
+                <img
+                  key={`${partner.name}-clone-${i}`}
+                  src={partner.logo}
+                  alt=""
+                  decoding="async"
+                  className={`w-auto object-contain opacity-70 ${partner.size}`}
+                />
+              ))
+            )}
+          </div>
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ivory to-transparent sm:w-32" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ivory to-transparent sm:w-32" aria-hidden="true" />
