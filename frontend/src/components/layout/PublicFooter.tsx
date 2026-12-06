@@ -28,7 +28,7 @@ export function PublicFooter() {
             <Logo tone="light" size="lg" />
           </div>
 
-          <div className="space-y-10 lg:grid lg:grid-cols-12 lg:space-y-0 lg:col-span-8">
+          <div className="space-y-10 lg:grid lg:grid-cols-6 lg:gap-x-8 lg:gap-y-10 lg:space-y-0 lg:col-span-8">
             <nav aria-label="Navigation du pied de page" className="lg:col-span-3">
               <h3 className={headingClass}>Navigation</h3>
               <ul className="space-y-3">
