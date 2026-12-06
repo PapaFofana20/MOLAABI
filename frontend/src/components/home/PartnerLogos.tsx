@@ -14,32 +14,35 @@ const partners = [
 
 // La piste défile de -50 % : elle est large comme son contenu (width: max-content
 // dans le CSS) et contient deux groupes identiques, la fin de la translation
-// retombe donc exactement sur le début du second groupe. Aucune largeur à mesurer,
-// la boucle reste continue au redimensionnement comme au chargement des images.
-// Chaque groupe répète les logos assez fois pour couvrir un écran 4K.
-const repetitions = 3;
+// retombe donc exactement sur le début du second groupe. Aucune largeur à
+// mesurer, la boucle reste continue au redimensionnement comme au chargement
+// des images.
+// Chaque groupe répète les logos assez fois pour couvrir l'écran, jamais plus :
+// Safari sur iPhone n'affiche pas correctement un élément animé de plus de
+// 4096 px de large, la piste doit donc rester en dessous sur mobile et tablette
+// (un motif de 4 logos ≈ 830 à 1650 px suffit jusqu'à 1535 px d'écran).
+const units = 2;
 
 function LogoGroup({ clone = false }: { clone?: boolean }) {
   return (
-    <div
-      className="flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16 md:gap-20 md:pr-20"
-      aria-hidden={clone ? true : undefined}
-    >
-      {Array.from({ length: repetitions }, (_, repetition) =>
-        partners.map((partner) => (
-          <img
-            key={`${partner.name}-${repetition}`}
-            src={partner.logo}
-            alt={clone || repetition > 0 ? "" : partner.name}
-            decoding="async"
-            draggable={false}
-            className={cn(
-              "w-auto shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100",
-              partner.size
-            )}
-          />
-        ))
-      )}
+    <div className="flex shrink-0" aria-hidden={clone ? true : undefined}>
+      {Array.from({ length: units }, (_, unit) => (
+        <div key={unit} className={unit === 0 ? "flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16 md:gap-20 md:pr-20" : "hidden shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16 md:gap-20 md:pr-20 2xl:flex"}>
+          {partners.map((partner) => (
+            <img
+              key={partner.name}
+              src={partner.logo}
+              alt={clone || unit > 0 ? "" : partner.name}
+              decoding="async"
+              draggable={false}
+              className={cn(
+                "w-auto shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100",
+                partner.size
+              )}
+            />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

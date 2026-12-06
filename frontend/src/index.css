@@ -168,24 +168,31 @@
 
 /* La piste est large comme son contenu (width: max-content) et contient deux
    groupes identiques : -50 % de la piste = exactement un groupe, donc aucun
-   sursaut au raccord, quelle que soit la largeur réelle des images.
+   sursaut au raccord, quelle que soit la largeur réelle des images. Elle reste
+   sous 4096 px sur mobile et tablette, limite d'affichage de Safari sur iPhone.
    La durée est recalée par palier pour garder la même vitesse en px/s
    (environ 65 px/s) quel que soit l'écran. */
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 38s linear infinite;
+  animation: marquee 13s linear infinite;
 }
 
 @media (min-width: 640px) {
   .marquee-track {
-    animation-duration: 48s;
+    animation-duration: 23s;
   }
 }
 
 @media (min-width: 768px) {
   .marquee-track {
-    animation-duration: 57s;
+    animation-duration: 25.4s;
+  }
+}
+
+@media (min-width: 1536px) {
+  .marquee-track {
+    animation-duration: 50.8s;
   }
 }
 
