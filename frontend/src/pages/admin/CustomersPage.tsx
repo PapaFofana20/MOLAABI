@@ -7,14 +7,13 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useCustomers } from "@/hooks/useOrders";
-import { useSimulatedLoading } from "@/hooks/useProducts";
+import { useCustomers, useOrders } from "@/hooks/useOrders";
 import type { Customer } from "@/types/customer";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { formatDate } from "@/utils/formatDate";
 
 export default function CustomersPage() {
-  const loading = useSimulatedLoading(450);
+  const { loading } = useOrders();
   const { customers, ordersOf } = useCustomers();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Customer | null>(null);

@@ -4,7 +4,11 @@ import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { ROUTES } from "@/utils/constants";
 
-const pillars = [];
+const pillars: { label: string; icon: string }[] = [
+  { label: "Créations artisanales", icon: "auto_awesome" },
+  { label: "Matières nobles", icon: "eco" },
+  { label: "Rituels sur mesure", icon: "favorite" },
+];
 
 export function EditorialBanner() {
   return (

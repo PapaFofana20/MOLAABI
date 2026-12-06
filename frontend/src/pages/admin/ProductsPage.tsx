@@ -13,7 +13,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
-import { useProducts, useSimulatedLoading } from "@/hooks/useProducts";
+import { useProducts } from "@/hooks/useProducts";
 import type { Product, ProductStatus } from "@/types/product";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
@@ -24,8 +24,7 @@ type Filter = "all" | ProductStatus;
 export default function ProductsPage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const loading = useSimulatedLoading(500);
-  const { products, categories, setStatus, remove, duplicate } = useProducts();
+  const { products, categories, loading, error: loadError, setStatus, remove, duplicate } = useProducts();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -51,9 +50,16 @@ export default function ProductsPage() {
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [products, filter, category, query]);
 
+  const showError = (error: unknown) =>
+    toast({ title: "Erreur", description: error instanceof Error ? error.message : "Opération impossible", icon: "error" });
+
   const changeStatus = async (p: Product, status: ProductStatus, message: string) => {
-    await setStatus(p.id, status);
-    toast({ title: message, description: p.name });
+    try {
+      await setStatus(p.id, status);
+      toast({ title: message, description: p.name });
+    } catch (error) {
+      showError(error);
+    }
   };
 
   const columns: Column<Product>[] = [
@@ -62,7 +68,7 @@ export default function ProductsPage() {
       header: "Produit",
       cell: (p) => (
         <div className="flex items-center gap-3.5">
-          <img src={p.images[0]} alt="" className="size-14 shrink-0 rounded-2xl bg-champagne object-cover" />
+          <img src={p.images[0] || undefined} alt="" className="size-14 shrink-0 rounded-2xl bg-champagne object-cover" />
           <div className="min-w-0">
             <p className="truncate font-bold text-brown">{p.name}</p>
             <p className="text-xs text-brown/55">{p.sku}</p>
@@ -93,6 +99,9 @@ export default function ProductsPage() {
       />
 
       <AdminCard>
+        {loadError && (
+          <p role="alert" className="mb-5 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>
+        )}
         <div className="mb-6 flex flex-col gap-4">
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
             {tabs.map((t) => (
@@ -160,13 +169,17 @@ export default function ProductsPage() {
                 label={`Actions pour ${p.name}`}
                 items={[
                   { label: "Modifier", icon: "edit", onClick: () => navigate(ROUTES.admin.editProduct(p.id)) },
-                  { label: "Prévisualiser", icon: "visibility", onClick: () => window.open(`${window.location.pathname}#${ROUTES.product(p.slug)}`, "_blank") },
+                  { label: "Prévisualiser", icon: "visibility", onClick: () => window.open(`${window.location.origin}${ROUTES.product(p.slug)}`, "_blank", "noopener,noreferrer") },
                   {
                     label: "Dupliquer",
                     icon: "content_copy",
                     onClick: async () => {
-                      await duplicate(p.id);
-                      toast({ title: "Produit dupliqué", description: "Une copie a été créée en brouillon." });
+                      try {
+                        await duplicate(p.id);
+                        toast({ title: "Produit dupliqué", description: "Une copie a été créée en brouillon." });
+                      } catch (error) {
+                        showError(error);
+                      }
                     },
                   },
                   { label: "Publier", icon: "publish", hidden: p.status === "published", divider: true, onClick: () => changeStatus(p, "published", "Produit publié — visible dans la boutique") },
@@ -191,10 +204,15 @@ export default function ProductsPage() {
         onConfirm={async () => {
           if (!toDelete) return;
           setDeleting(true);
-          await remove(toDelete.id);
-          setDeleting(false);
-          toast({ title: "Produit supprimé", description: toDelete.name });
-          setToDelete(null);
+          try {
+            await remove(toDelete.id);
+            toast({ title: "Produit supprimé", description: toDelete.name });
+            setToDelete(null);
+          } catch (error) {
+            showError(error);
+          } finally {
+            setDeleting(false);
+          }
         }}
       />
     </>

@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 
+const SPLASH_KEY = "molaabi:splash-seen";
+
 export function SplashScreen() {
-  const [visible, setVisible] = useState(true);
-  const [finished, setFinished] = useState(false);
+  const alreadySeen = typeof sessionStorage !== "undefined" && sessionStorage.getItem(SPLASH_KEY) === "1";
+  const [visible, setVisible] = useState(!alreadySeen);
+  const [finished, setFinished] = useState(alreadySeen);
 
   // Le scroll reste bloqué jusqu'au retrait complet du splash (3 s + 1 s de fondu).
   useEffect(() => {
@@ -28,7 +31,14 @@ export function SplashScreen() {
 
   useEffect(() => {
     if (visible || finished) return;
-    const timer = window.setTimeout(() => setFinished(true), 1000);
+    const timer = window.setTimeout(() => {
+      try {
+        sessionStorage.setItem(SPLASH_KEY, "1");
+      } catch {
+        /* stockage indisponible */
+      }
+      setFinished(true);
+    }, 1000);
     return () => window.clearTimeout(timer);
   }, [visible, finished]);
 
@@ -39,6 +49,7 @@ export function SplashScreen() {
       role="status"
       aria-label="Chargement"
       aria-hidden={!visible}
+      onClick={() => setVisible(false)}
       className={`fixed inset-0 z-50 flex items-center justify-center bg-ivory transition-opacity duration-1000 ease-in-out ${
         visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       }`}

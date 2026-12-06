@@ -1,31 +1,88 @@
-import { seedOrders } from "@/data/orders";
 import type { CheckoutInput, Order, OrderItem, OrderStatus, PaymentStatus } from "@/types/order";
 import { STORAGE_KEYS } from "@/utils/constants";
-import { wait } from "@/utils/helpers";
-import { productService } from "./productService";
+import { ApiError, apiJson } from "./api";
+import { orderLoad } from "./loadingState";
 import { createPersistedStore } from "./storage";
-import { authService } from "./authService";
 
-const store = createPersistedStore<Order[]>(STORAGE_KEYS.orders, () => seedOrders);
+const store = createPersistedStore<Order[]>(STORAGE_KEYS.orders, () => []);
 
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  new: ["pending", "confirmed", "cancelled"],
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["preparing", "cancelled"],
+  preparing: ["shipping", "cancelled"],
+  shipping: ["delivered"],
+  delivered: [],
+  cancelled: ["new"],
+};
 
-function authHeaders(): Record<string, string> {
-  const session = authService.store.get();
-  const token = session?.token;
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+const stringOr = (value: unknown, fallback = ""): string => (typeof value === "string" ? value : fallback);
+const numberOr = (value: unknown, fallback = 0): number => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+};
 
-const nowIso = () => new Date().toISOString();
+export function normalizeOrder(raw: unknown): Order | null {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as Record<string, unknown>;
+  const id = stringOr(row.id);
+  if (!id) return null;
+  const customer = (row.customer && typeof row.customer === "object" ? row.customer : {}) as Record<string, unknown>;
+  const delivery = (row.delivery && typeof row.delivery === "object" ? row.delivery : {}) as Record<string, unknown>;
+  const status = stringOr(row.status, "new") as OrderStatus;
+  const items: OrderItem[] = Array.isArray(row.items)
+    ? row.items
+        .map((it): OrderItem | null => {
+          if (!it || typeof it !== "object") return null;
+          const item = it as Record<string, unknown>;
+          return {
+            productId: stringOr(item.productId),
+            categoryId: stringOr(item.categoryId),
+            name: stringOr(item.name, "Article"),
+            image: stringOr(item.image),
+            unitPrice: numberOr(item.unitPrice),
+            quantity: numberOr(item.quantity, 1),
+          };
+        })
+        .filter((it): it is OrderItem => it !== null)
+    : [];
+  const createdAt = stringOr(row.createdAt, new Date().toISOString());
+  const history = Array.isArray(row.history) && row.history.length
+    ? row.history
+        .filter((h): h is Record<string, unknown> => !!h && typeof h === "object")
+        .map((h) => ({ status: stringOr(h.status, status) as OrderStatus, at: stringOr(h.at, createdAt) }))
+    : [{ status, at: createdAt }];
 
-function nextNumber(): string {
-  const year = new Date().getFullYear();
-  const max = store
-    .get()
-    .map((o) => Number(o.number.split("-").pop()))
-    .filter((n) => !Number.isNaN(n))
-    .reduce((a, b) => Math.max(a, b), 1000);
-  return `MOL-${year}-${max + 1}`;
+  return {
+    id,
+    number: stringOr(row.number, id),
+    customer: {
+      firstName: stringOr(customer.firstName, "Client"),
+      lastName: stringOr(customer.lastName),
+      phone: stringOr(customer.phone),
+      email: customer.email == null ? undefined : stringOr(customer.email),
+    },
+    delivery: {
+      region: stringOr(delivery.region),
+      city: stringOr(delivery.city),
+      address: stringOr(delivery.address),
+      instructions: delivery.instructions == null ? undefined : stringOr(delivery.instructions),
+    },
+    items,
+    subtotal: numberOr(row.subtotal),
+    shippingFee: numberOr(row.shippingFee),
+    total: numberOr(row.total),
+    paymentMethod: (["wave", "orange_money", "cash_on_delivery"].includes(stringOr(row.paymentMethod))
+      ? row.paymentMethod
+      : "cash_on_delivery") as Order["paymentMethod"],
+    paymentStatus: (["paid", "pending", "failed", "refunded"].includes(stringOr(row.paymentStatus))
+      ? row.paymentStatus
+      : "pending") as PaymentStatus,
+    status,
+    history,
+    createdAt,
+    updatedAt: stringOr(row.updatedAt, createdAt),
+  };
 }
 
 export const orderSelectors = {
@@ -33,134 +90,90 @@ export const orderSelectors = {
   byNumber: (orders: Order[], number: string) => orders.find((o) => o.number === number),
 };
 
-/** Charge les commandes depuis l'API backend (Supabase) et les met dans le store local.
- * Vide d'abord le stockage local pour que l'API soit la source de vérité unique.
- */
-export async function loadOrders(): Promise<void> {
-  store.set(() => []);
+let loadPromise: Promise<void> | null = null;
 
-  try {
-    const res = await fetch(`${API_BASE}/api/orders`, { headers: authHeaders() });
-    if (!res.ok) return;
-    const orders = await res.json();
-    if (Array.isArray(orders)) store.set(() => orders);
-  } catch {
-    // API indisponible : le store reste vide jusqu'à prochaine tentative
-  }
+/** Charge les commandes côté administration. Ne vide jamais le store local. */
+export function loadOrders(force = false): Promise<void> {
+  if (!force && orderLoad.get().loaded) return Promise.resolve();
+  if (!force && loadPromise) return loadPromise;
+
+  orderLoad.set({ loading: true, loaded: false, error: null });
+  loadPromise = (async () => {
+    try {
+      const data = await apiJson<unknown[]>("/api/orders");
+      if (Array.isArray(data)) {
+        const normalized = data.map(normalizeOrder).filter((o): o is Order => o !== null);
+        store.set(normalized);
+      }
+      orderLoad.set({ loading: false, loaded: true, error: null });
+    } catch (error) {
+      // Visiteur public : aucune commande à charger, comportement attendu.
+      orderLoad.set({
+        loading: false,
+        loaded: true,
+        error: error instanceof Error ? error.message : "Impossible de charger les commandes",
+      });
+    } finally {
+      loadPromise = null;
+    }
+  })();
+  return loadPromise;
 }
+
+export const reloadOrders = () => loadOrders(true);
 
 export const orderService = {
   store,
   loadOrders,
+  reloadOrders,
 
-  /** Crée une commande (paiement simulé — aucune transaction réelle). */
-  async create(input: CheckoutInput, items: OrderItem[], shippingFee: number): Promise<Order> {
-    await wait(1100);
-    const subtotal = items.reduce((sum, it) => sum + it.unitPrice * it.quantity, 0);
-    const at = nowIso();
-    const order: Order = {
-      id: `ord_${Date.now().toString(36)}`,
-      number: nextNumber(),
-      customer: input.customer,
-      delivery: input.delivery,
-      items,
-      subtotal,
-      shippingFee,
-      total: subtotal + shippingFee,
-      paymentMethod: input.paymentMethod,
-      paymentStatus: input.paymentMethod === "cash_on_delivery" ? "pending" : "paid",
-      status: "new",
-      history: [{ status: "new", at }],
-      createdAt: at,
-      updatedAt: at,
-    };
-    items.forEach((it) => productService.applyStockDelta(it.productId, -it.quantity));
-    store.set((prev) => [order, ...prev]);
-
-    // Synchronise avec l'API backend (Supabase)
-    try {
-      await fetch(`${API_BASE}/api/orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({
-          customer: {
-            firstName: input.customer.firstName,
-            lastName: input.customer.lastName,
-            phone: input.customer.phone,
-            email: input.customer.email || undefined,
-          },
-          delivery: {
-            region: input.delivery.region,
-            city: input.delivery.city,
-            address: input.delivery.address,
-            instructions: input.delivery.instructions || undefined,
-          },
-          paymentMethod: input.paymentMethod,
-          items: items.map((it) => ({
-            productId: it.productId,
-            name: it.name,
-            quantity: it.quantity,
-            unitPrice: it.unitPrice,
-            image: it.image || undefined,
-          })),
-        }),
-      });
-    } catch {
-      // API indisponible : on garde le store local uniquement
-    }
-
+  /** Crée la commande. Le serveur recalcule prix, livraison et statut de paiement. */
+  async create(input: CheckoutInput, items: OrderItem[], _shippingFee: number): Promise<Order> {
+    const created = await apiJson<unknown>("/api/orders", {
+      method: "POST",
+      body: JSON.stringify({
+        customer: {
+          firstName: input.customer.firstName,
+          lastName: input.customer.lastName,
+          phone: input.customer.phone,
+          email: input.customer.email || null,
+        },
+        delivery: {
+          region: input.delivery.region,
+          city: input.delivery.city,
+          address: input.delivery.address,
+          instructions: input.delivery.instructions || null,
+        },
+        paymentMethod: input.paymentMethod,
+        items: items.map((it) => ({ productId: it.productId, quantity: it.quantity })),
+      }),
+    });
+    const order = normalizeOrder(created);
+    if (!order) throw new ApiError("Réponse commande invalide", 500);
+    store.set((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
     return order;
   },
 
   async updateStatus(id: string, status: OrderStatus): Promise<void> {
-    await wait(300);
     const order = store.get().find((o) => o.id === id);
     if (!order || order.status === status) return;
-    // Cohérence des stocks lors d'une annulation / réactivation
-    const wasCancelled = order.status === "cancelled";
-    const isCancelled = status === "cancelled";
-    if (!wasCancelled && isCancelled) {
-      order.items.forEach((it) => productService.applyStockDelta(it.productId, it.quantity));
-    } else if (wasCancelled && !isCancelled) {
-      order.items.forEach((it) => productService.applyStockDelta(it.productId, -it.quantity));
+    if (!ALLOWED_TRANSITIONS[order.status]?.includes(status)) {
+      throw new ApiError("Transition de statut non autorisée", 400);
     }
-    const at = nowIso();
-    const paymentStatus: PaymentStatus =
-      status === "delivered" && order.paymentStatus === "pending"
-        ? "paid"
-        : status === "cancelled" && order.paymentStatus === "paid"
-          ? "refunded"
-          : order.paymentStatus;
-    store.set((prev) =>
-      prev.map((o) =>
-        o.id === id ? { ...o, status, paymentStatus, history: [...o.history, { status, at }], updatedAt: at } : o,
-      ),
-    );
-
-    // Synchronise avec l'API backend (Supabase)
-    try {
-      await fetch(`${API_BASE}/api/orders/${id}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({ status }),
-      });
-    } catch {
-      // API indisponible
-    }
+    const updated = await apiJson<unknown>(`/api/orders/${encodeURIComponent(id)}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+    const normalized = normalizeOrder(updated);
+    if (normalized) store.set((prev) => prev.map((o) => (o.id === id ? normalized : o)));
   },
 
   async updatePaymentStatus(id: string, paymentStatus: PaymentStatus): Promise<void> {
-    await wait(250);
-    store.set((prev) => prev.map((o) => (o.id === id ? { ...o, paymentStatus, updatedAt: nowIso() } : o)));
-
-    try {
-      await fetch(`${API_BASE}/api/orders/${id}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({ paymentStatus }),
-      });
-    } catch {
-      // API indisponible
-    }
+    const updated = await apiJson<unknown>(`/api/orders/${encodeURIComponent(id)}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ paymentStatus }),
+    });
+    const normalized = normalizeOrder(updated);
+    if (normalized) store.set((prev) => prev.map((o) => (o.id === id ? normalized : o)));
   },
 };

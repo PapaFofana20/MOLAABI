@@ -106,7 +106,7 @@ export const infoModals = {
     title: "Livraison & retours",
     paragraphs: [
       "Livraison à Dakar et sa banlieue sous 24 à 48 h ouvrées. Expédition vers les autres régions du Sénégal sous 3 à 5 jours ouvrés.",
-      "Les frais de livraison sont calculés au panier et offerts dès 50 000 FCFA d'achat.",
+      "Les frais de livraison sont calculés au panier et offerts au-delà du seuil indiqué en boutique.",
       "Un produit non ouvert peut être retourné sous 7 jours après réception. Contactez notre service client pour organiser le retour.",
     ],
   },

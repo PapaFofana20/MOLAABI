@@ -39,8 +39,7 @@ export default function TermsOfSalePage() {
             <p>La boutique en ligne est exploitée par :</p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li><strong>Enseigne :</strong> MOLAABI — Parfums &amp; Encens</li>
-              <li><strong>Forme juridique &amp; Raison sociale :</strong> [À compléter : forme juridique et raison sociale]</li>
-              <li><strong>NINEA / RCCM :</strong> [À compléter : numéro NINEA et numéro RCCM]</li>
+              <li><strong>Identifiants légaux :</strong> informations à confirmer auprès de l'exploitant avant publication définitive.</li>
               <li><strong>Showroom :</strong> Liberté 6 Extension, Dakar, Sénégal</li>
               <li><strong>Téléphone :</strong> (+221) 77 592 38 76</li>
               <li><strong>E-mail :</strong> contact@molaabi.com</li>
@@ -80,10 +79,12 @@ export default function TermsOfSalePage() {
           </LegalSection>
 
           <LegalSection number="06" title="Moyens de paiement et sécurité">
-            <p>Le règlement des commandes s'effectue selon la modalité suivante :</p>
+            <p>Le règlement des commandes s'effectue selon les moyens activés dans la boutique :</p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li><strong>Paiement à la livraison</strong> (en espèces à la réception du colis)</li>
+              <li><strong>Wave</strong> et <strong>Orange Money</strong> (paiement mobile)</li>
             </ul>
+            <p>Dans la version de démonstration du site, aucun paiement réel n'est traité.</p>
             <p>
               MOLAABI se réserve le droit de suspendre toute commande en cas d'incident ou de suspicion de fraude.
             </p>
@@ -103,7 +104,7 @@ export default function TermsOfSalePage() {
 
           <LegalSection number="08" title="Retours, échanges et remboursements">
             <p>
-              [À compléter / valider juridiquement : préciser les conditions exactes d'acceptation des retours ou échanges, notamment pour les parfums et encens ouverts ou descellés pour des raisons d'hygiène, ainsi que le délai et les modalités de remboursement en cas de produit endommagé ou non conforme.]
+              Les retours et échanges sont examinés au cas par cas par notre service client. Pour des raisons d'hygiène, les produits ouverts ou descellés (parfums et encens) ne peuvent en principe pas être repris. Tout produit endommagé ou non conforme doit être signalé dans les plus brefs délais, avec photos à l'appui, afin de convenir d'une solution (remplacement ou remboursement) avec le service client.
             </p>
           </LegalSection>
 

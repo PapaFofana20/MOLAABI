@@ -41,9 +41,8 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li><strong>Dénomination commerciale :</strong> MOLAABI — Parfums &amp; Encens</li>
-              <li><strong>Forme juridique &amp; Raison sociale :</strong> [À compléter : forme juridique et raison sociale]</li>
-              <li><strong>NINEA / RCCM :</strong> [À compléter : numéro NINEA et numéro RCCM]</li>
-              <li><strong>Représentant légal :</strong> [À compléter : nom et prénom du responsable]</li>
+              <li><strong>Identifiants légaux :</strong> informations à confirmer auprès de l'exploitant avant publication définitive.</li>
+              <li><strong>Contact :</strong> contact@molaabi.com</li>
               <li><strong>Adresse du showroom :</strong> Liberté 6 Extension, Dakar, Sénégal</li>
               <li><strong>Téléphone :</strong> (+221) 77 592 38 76</li>
               <li><strong>Adresse e-mail :</strong> contact@molaabi.com</li>
@@ -69,14 +68,14 @@ export default function PrivacyPolicyPage() {
               <li>Traitement, validation, préparation et suivi de vos commandes.</li>
               <li>Organisation de la livraison à Dakar et dans les régions du Sénégal.</li>
               <li>Gestion de la relation client, des demandes de renseignements et des réclamations.</li>
-              <li>Envoi de la lettre d'information (offres privées et nouveautés), uniquement si vous y avez consenti.</li>
+              <li>Envoi de la lettre d'information (offres privées et nouveautés), uniquement si vous y avez consenti. Le formulaire actuel est une démonstration : aucune adresse n'est enregistrée.</li>
               <li>Respect des obligations légales, comptables et fiscales applicables au Sénégal.</li>
             </ul>
           </LegalSection>
 
           <LegalSection number="04" title="Gestion des commandes et des paiements.">
             <p>
-              Lors de la validation d'une commande, le règlement s'effectue par <strong>Paiement à la livraison</strong> (en espèces à la réception du colis).
+              Lors de la validation d'une commande, le règlement peut s'effectuer par <strong>Wave</strong>, <strong>Orange Money</strong> ou <strong>paiement à la livraison</strong>, selon les moyens activés dans la boutique. Aucun paiement réel n'est traité par le site dans sa version de démonstration.
             </p>
             <p>
               MOLAABI ne collecte ni ne conserve de données bancaires sur le site.
@@ -88,7 +87,7 @@ export default function PrivacyPolicyPage() {
               Vos données sont destinées aux services internes de MOLAABI habilités à gérer les commandes et la relation client. Elles peuvent être transmises, dans la stricte limite de leurs missions, à nos prestataires de livraison et opérateurs de paiement mobile.
             </p>
             <p>
-              MOLAABI s'engage à ne jamais vendre, louer ou céder vos données personnelles à des tiers à des fins commerciales. En cas d'hébergement ou de recours à un prestataire technique situé hors du Sénégal, tout transfert de données est encadré conformément aux dispositions de la Loi n° 2008-12 et aux autorisations requises auprès de la CDP [À compléter selon l'hébergeur retenu].
+              MOLAABI s'engage à ne jamais vendre, louer ou céder vos données personnelles à des tiers à des fins commerciales. En cas d'hébergement ou de recours à un prestataire technique situé hors du Sénégal, tout transfert de données est encadré conformément aux dispositions de la Loi n° 2008-12 et aux autorisations requises auprès de la CDP. Les hébergeurs et prestataires utilisés seront précisés dans la présente section avant mise en production.
             </p>
           </LegalSection>
 
@@ -106,7 +105,7 @@ export default function PrivacyPolicyPage() {
 
           <LegalSection number="08" title="Durée de conservation des données.">
             <p>
-              Vos données personnelles sont conservées pendant la durée nécessaire à l'accomplissement des finalités pour lesquelles elles ont été collectées, augmentée des délais légaux de conservation applicables en matière commerciale et comptable au Sénégal [À compléter : durée précise après validation juridique].
+              Vos données personnelles sont conservées pendant la durée nécessaire à l'accomplissement des finalités pour lesquelles elles ont été collectées, augmentée des délais légaux de conservation applicables en matière commerciale et comptable au Sénégal.
             </p>
           </LegalSection>
 

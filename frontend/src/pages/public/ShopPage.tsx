@@ -9,16 +9,15 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { ProductCardSkeleton } from "@/components/ui/Skeleton";
-import { useProducts, useSimulatedLoading } from "@/hooks/useProducts";
+import { useProducts } from "@/hooks/useProducts";
 import { useShopFilters } from "@/hooks/useShopFilters";
 import { productSelectors } from "@/services/productService";
 import { PAGE_SIZE, ROUTES } from "@/utils/constants";
 import { useNavigate } from "react-router-dom";
 
 export default function ShopPage() {
-  const { published, categories } = useProducts();
+  const { published, categories, loading, error: loadError } = useProducts();
   const { state, setFilter, reset, activeCount } = useShopFilters();
-  const loading = useSimulatedLoading(450);
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const navigate = useNavigate();
@@ -138,6 +137,11 @@ export default function ShopPage() {
             </aside>
 
             <div>
+              {loadError && (
+                <p role="alert" className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                  Le catalogue est momentanément indisponible. Réessayez dans quelques instants.
+                </p>
+              )}
               {loading ? (
                 <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-8">
                   {Array.from({ length: 6 }).map((_, i) => (

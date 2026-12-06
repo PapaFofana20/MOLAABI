@@ -1,60 +1,109 @@
 import { seedCategories } from "@/data/categories";
-import { seedProducts } from "@/data/products";
 import type { Category, Product, ProductCollection, ProductInput, ProductSort, ProductStatus } from "@/types/product";
 import { STORAGE_KEYS } from "@/utils/constants";
-import { slugify, uid, wait } from "@/utils/helpers";
+import { slugify, uid } from "@/utils/helpers";
+import { ApiError, apiJson } from "./api";
+import { productLoad } from "./loadingState";
 import { createPersistedStore } from "./storage";
-import { authService } from "./authService";
 
-const store = createPersistedStore<Product[]>(STORAGE_KEYS.products, () => seedProducts);
-
-const API_BASE = import.meta.env.VITE_API_URL || "";
-
+const store = createPersistedStore<Product[]>(STORAGE_KEYS.products, () => []);
 const nowIso = () => new Date().toISOString();
 
-function authHeaders(): Record<string, string> {
-  const session = authService.store.get();
-  const token = session?.token;
-  return token ? { Authorization: `Bearer ${token}` } : {};
+const numberOr = (value: unknown, fallback = 0): number => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+};
+const stringOr = (value: unknown, fallback = ""): string => (typeof value === "string" ? value : fallback);
+const arrayOr = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []);
+
+/** Normalise une ligne API, même partielle ou mal typée, en Product valide. */
+export function normalizeProduct(raw: unknown): Product | null {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as Record<string, unknown>;
+  const id = stringOr(row.id);
+  const name = stringOr(row.name);
+  if (!id || !name) return null;
+  const status: ProductStatus = ["draft", "published", "archived"].includes(stringOr(row.status))
+    ? (row.status as ProductStatus)
+    : "draft";
+  const price = numberOr(row.price);
+  const rawSalePrice = row.salePrice == null ? null : numberOr(row.salePrice);
+  const salePrice = rawSalePrice !== null && rawSalePrice > 0 && rawSalePrice < price ? rawSalePrice : null;
+  return {
+    id,
+    slug: stringOr(row.slug, slugify(name) || id),
+    name,
+    shortDescription: stringOr(row.shortDescription),
+    description: stringOr(row.description),
+    price,
+    salePrice,
+    categoryId: stringOr(row.categoryId),
+    stock: Math.max(0, Math.floor(numberOr(row.stock))),
+    sku: stringOr(row.sku, id),
+    images: arrayOr(row.images),
+    status,
+    isNew: row.isNew === true,
+    isBestSeller: row.isBestSeller === true,
+    volume: row.volume == null ? undefined : stringOr(row.volume),
+    notes: arrayOr(row.notes),
+    createdAt: stringOr(row.createdAt, nowIso()),
+    updatedAt: stringOr(row.updatedAt, nowIso()),
+  };
 }
 
-function uniqueSlug(name: string, ignoreId?: string): string {
-  const base = slugify(name) || "produit";
-  const taken = new Set(store.get().filter((p) => p.id !== ignoreId).map((p) => p.slug));
-  if (!taken.has(base)) return base;
-  let i = 2;
-  while (taken.has(`${base}-${i}`)) i++;
-  return `${base}-${i}`;
+export function normalizeCategory(raw: unknown): Category | null {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as Record<string, unknown>;
+  const id = stringOr(row.id);
+  if (!id) return null;
+  return {
+    id,
+    name: stringOr(row.name, id),
+    tagline: stringOr(row.tagline),
+    description: stringOr(row.description),
+    image: stringOr(row.image),
+  };
 }
 
-/** Charge les produits et catégories depuis l'API backend (Supabase) et les met dans le store local.
- * Vide d'abord le stockage local pour que l'API soit la source de vérité unique
- * (synchronisation identique sur mobile, tablette et ordinateur).
- */
-export async function loadProducts(): Promise<void> {
-  store.set(() => []);
-  categoryStore.set(() => []);
+export const categoryStore = createPersistedStore<Category[]>(STORAGE_KEYS.categories, () => seedCategories);
 
-  try {
-    const [pRes, cRes] = await Promise.all([
-      fetch(`${API_BASE}/api/products`, { headers: authHeaders() }),
-      fetch(`${API_BASE}/api/categories`, { headers: authHeaders() }),
-    ]);
-    if (pRes.ok) {
-      const products = await pRes.json();
-      if (Array.isArray(products)) store.set(() => products);
+let loadPromise: Promise<void> | null = null;
+
+/** Charge une seule fois les données publiques. Ne vide jamais le store existant. */
+export function loadProducts(force = false): Promise<void> {
+  if (!force && productLoad.get().loaded) return Promise.resolve();
+  if (!force && loadPromise) return loadPromise;
+
+  productLoad.set({ loading: true, loaded: false, error: null });
+  loadPromise = (async () => {
+    try {
+      const [products, categories] = await Promise.all([
+        apiJson<unknown[]>("/api/products", { auth: false }),
+        apiJson<unknown[]>("/api/categories", { auth: false }),
+      ]);
+      if (Array.isArray(products)) {
+        const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
+        store.set(normalized);
+      }
+      if (Array.isArray(categories)) {
+        const normalized = categories.map(normalizeCategory).filter((c): c is Category => c !== null);
+        categoryStore.set(normalized);
+      }
+      productLoad.set({ loading: false, loaded: true, error: null });
+    } catch (error) {
+      productLoad.set({
+        loading: false,
+        loaded: true,
+        error: error instanceof Error ? error.message : "Impossible de charger la boutique",
+      });
+    } finally {
+      loadPromise = null;
     }
-    if (cRes.ok) {
-      const categories = await cRes.json();
-      if (Array.isArray(categories)) categoryStore.set(() => categories);
-    }
-  } catch {
-    // API indisponible : les stores restent vides jusqu'à prochaine tentative
-  }
+  })();
+  return loadPromise;
 }
 
-const patchProduct = (id: string, patch: Partial<Product>) =>
-  store.set((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch, updatedAt: nowIso() } : p)));
+export const reloadProducts = () => loadProducts(true);
 
 export const effectivePrice = (p: Pick<Product, "price" | "salePrice">): number =>
   p.salePrice && p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price;
@@ -89,7 +138,7 @@ export const productSelectors = {
       if (opts.collection === "promo" && !isOnSale(p)) return false;
       const price = effectivePrice(p);
       if (opts.min !== undefined && price < opts.min) return false;
-      if (opts.max !== undefined && price > opts.max) return false;
+      if (opts.max !== undefined && price >= opts.max) return false;
       if (q) {
         const hay = `${p.name} ${p.shortDescription} ${(p.notes ?? []).join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -105,215 +154,100 @@ export const productSelectors = {
   },
 };
 
-export const categoryStore = createPersistedStore<Category[]>(STORAGE_KEYS.categories, () => seedCategories);
-
 export const productService = {
   store,
   categoryStore,
   categories: seedCategories as Category[],
   loadProducts,
+  reloadProducts,
   loadCategories: loadProducts,
 
   async createCategory(input: { name: string; tagline?: string; description?: string }): Promise<Category> {
-    await wait(250);
-    const id = slugify(input.name) || uid("cat");
-    const category: Category = {
-      id,
-      name: input.name.trim(),
-      tagline: input.tagline?.trim() || "Collection",
-      description: input.description?.trim() || "",
-      image: seedCategories[0].image,
-    };
-
-    try {
-      await fetch(`${API_BASE}/api/categories`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({
-          name: category.name,
-          slug: category.id,
-          tagline: category.tagline,
-          description: category.description,
-          image: category.image,
-        }),
-      });
-    } catch {
-      // API indisponible : on garde le store local uniquement
-    }
-
-    categoryStore.set((prev) => {
-      if (prev.some((c) => c.id === id)) return prev;
-      return [...prev, category];
+    const slug = slugify(input.name) || uid("cat");
+    const created = await apiJson<Category>("/api/categories", {
+      method: "POST",
+      body: JSON.stringify({
+        name: input.name.trim(),
+        slug,
+        tagline: input.tagline?.trim() || "Collection",
+        description: input.description?.trim() || "",
+        image: seedCategories[0]?.image || "",
+      }),
     });
-    return category;
+    const category = normalizeCategory(created);
+    if (category) categoryStore.set((prev) => (prev.some((c) => c.id === category.id) ? prev : [...prev, category]));
+    return category ?? { id: slug, name: input.name, tagline: "", description: "", image: "" };
   },
 
   async deleteCategory(id: string): Promise<void> {
-    await wait(200);
-
-    try {
-      await fetch(`${API_BASE}/api/categories/${id}`, {
-        method: "DELETE",
-        headers: authHeaders(),
-      });
-    } catch {
-      // API indisponible : on garde le store local uniquement
-    }
-
+    await apiJson<void>(`/api/categories/${encodeURIComponent(id)}`, { method: "DELETE" });
     categoryStore.set((prev) => prev.filter((c) => c.id !== id));
   },
 
   async create(input: ProductInput): Promise<Product> {
-    await wait(450);
-    const product: Product = {
-      ...input,
-      id: uid("prd"),
-      slug: uniqueSlug(input.name),
-      createdAt: nowIso(),
-      updatedAt: nowIso(),
-    };
-    store.set((prev) => [product, ...prev]);
-
-    try {
-      await fetch(`${API_BASE}/api/products`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({
-          name: product.name,
-          slug: product.slug,
-          shortDescription: product.shortDescription,
-          description: product.description,
-          price: product.price,
-          salePrice: product.salePrice || null,
-          categoryId: product.categoryId,
-          stock: product.stock,
-          sku: product.sku,
-          images: product.images,
-          status: product.status,
-          isNew: product.isNew || false,
-          isBestSeller: product.isBestSeller || false,
-          volume: product.volume || null,
-          notes: product.notes || [],
-        }),
-      });
-    } catch {
-      // API indisponible : on garde le store local uniquement
-    }
-
+    const created = await apiJson<unknown>("/api/products", {
+      method: "POST",
+      body: JSON.stringify({
+        ...input,
+        salePrice: input.salePrice || null,
+        notes: input.notes || [],
+        volume: input.volume || null,
+      }),
+    });
+    const product = normalizeProduct(created);
+    if (!product) throw new ApiError("Réponse produit invalide", 500);
+    store.set((prev) => [product, ...prev.filter((p) => p.id !== product.id)]);
     return product;
   },
 
   async update(id: string, patch: Partial<ProductInput>): Promise<void> {
-    await wait(450);
-    const extra: Partial<Product> = patch.name ? { slug: uniqueSlug(patch.name, id) } : {};
-    patchProduct(id, { ...patch, ...extra });
-
-    try {
-      await fetch(`${API_BASE}/api/products/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify(patch),
-      });
-    } catch {
-      // API indisponible
-    }
+    const updated = await apiJson<unknown>(`/api/products/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(patch),
+    });
+    const product = normalizeProduct(updated);
+    if (product) store.set((prev) => prev.map((p) => (p.id === id ? product : p)));
   },
 
   async remove(id: string): Promise<void> {
-    await wait(250);
-
-    try {
-      await fetch(`${API_BASE}/api/products/${id}`, {
-        method: "DELETE",
-        headers: authHeaders(),
-      });
-    } catch {
-      // API indisponible
-    }
-
+    await apiJson<void>(`/api/products/${encodeURIComponent(id)}`, { method: "DELETE" });
     store.set((prev) => prev.filter((p) => p.id !== id));
   },
 
   async duplicate(id: string): Promise<Product | undefined> {
-    await wait(300);
     const source = store.get().find((p) => p.id === id);
     if (!source) return undefined;
     const name = `${source.name} (copie)`;
-    const copy: Product = {
-      ...source,
-      id: uid("prd"),
+    return this.create({
       name,
-      slug: uniqueSlug(name),
+      shortDescription: source.shortDescription,
+      description: source.description,
+      price: source.price,
+      salePrice: source.salePrice,
+      categoryId: source.categoryId,
+      stock: source.stock,
       sku: `${source.sku}-COPIE`,
+      images: source.images,
       status: "draft",
       isNew: false,
-      createdAt: nowIso(),
-      updatedAt: nowIso(),
-    };
-    store.set((prev) => [copy, ...prev]);
-
-    try {
-      await fetch(`${API_BASE}/api/products`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({
-          name: copy.name,
-          slug: copy.slug,
-          shortDescription: copy.shortDescription,
-          description: copy.description,
-          price: copy.price,
-          salePrice: copy.salePrice || null,
-          categoryId: copy.categoryId,
-          stock: copy.stock,
-          sku: copy.sku,
-          images: copy.images,
-          status: copy.status,
-          isNew: copy.isNew || false,
-          isBestSeller: copy.isBestSeller || false,
-          volume: copy.volume || null,
-          notes: copy.notes || [],
-        }),
-      });
-    } catch {
-      // API indisponible : on garde le store local uniquement
-    }
-
-    return copy;
+      isBestSeller: false,
+      volume: source.volume,
+      notes: source.notes,
+    });
   },
 
   async setStatus(id: string, status: ProductStatus): Promise<void> {
-    await wait(200);
-    patchProduct(id, { status });
-
-    try {
-      await fetch(`${API_BASE}/api/products/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({ status }),
-      });
-    } catch {
-      // API indisponible
-    }
+    await this.update(id, { status });
   },
 
   async setStock(id: string, stock: number): Promise<void> {
-    await wait(150);
-    patchProduct(id, { stock: Math.max(0, Math.floor(stock)) });
-
-    try {
-      await fetch(`${API_BASE}/api/products/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({ stock: Math.max(0, Math.floor(stock)) }),
-      });
-    } catch {
-      // API indisponible
-    }
+    await this.update(id, { stock: Math.max(0, Math.floor(stock)) });
   },
 
-  /** Ajustement synchrone utilisé par le tunnel de commande. */
+  /** Ajustement local uniquement (l'API reste la source de vérité). */
   applyStockDelta(id: string, delta: number): void {
-    const product = store.get().find((p) => p.id === id);
-    if (product) patchProduct(id, { stock: Math.max(0, product.stock + delta) });
+    store.set((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, stock: Math.max(0, p.stock + delta) } : p)),
+    );
   },
 };

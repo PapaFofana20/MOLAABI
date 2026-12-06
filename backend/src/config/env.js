@@ -1,11 +1,28 @@
 import "dotenv/config";
 
+function required(name, fallback = null) {
+  const value = process.env[name] ?? fallback;
+  if (!value) {
+    throw new Error(`Variable d'environnement requise manquante : ${name}`);
+  }
+  return value;
+}
+
+const jwtSecret = required("JWT_SECRET");
+if (jwtSecret.length < 32) {
+  throw new Error("JWT_SECRET doit contenir au moins 32 caractères");
+}
+
 export const env = {
   port: Number(process.env.PORT) || 4000,
-  corsOrigin: process.env.CORS_ORIGIN || "http://localhost:5173",
-  adminEmail: process.env.ADMIN_EMAIL || "admin@molaabi.com",
-  adminPasswordHash:
-    process.env.ADMIN_PASSWORD_HASH ||
-    "$2b$10$REDACTED_BY_AUDIT_20261208",
-  jwtSecret: process.env.JWT_SECRET || "REDACTED_BY_AUDIT_20261208",
+  corsOrigin: required("CORS_ORIGIN", "http://localhost:5173"),
+  adminEmail: required("ADMIN_EMAIL", "admin@molaabi.com").trim().toLowerCase(),
+  // Optionnel : l'authentification principale utilise la table Supabase admin_users.
+  adminPasswordHash: process.env.ADMIN_PASSWORD_HASH || null,
+  jwtSecret,
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || "15m",
+  refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "7d",
+  jwtIssuer: "molaabi-backend",
+  jwtAudience: "molaabi-admin",
+  trustProxy: process.env.TRUST_PROXY === "true",
 };

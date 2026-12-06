@@ -1,13 +1,22 @@
 import { useEffect } from "react";
+import { settingsLoad } from "@/services/loadingState";
 import { settingsService } from "@/services/settingsService";
 import { useStore } from "./useStore";
 
 export function useSettings() {
   const settings = useStore(settingsService.store);
+  const load = useStore(settingsLoad);
 
   useEffect(() => {
-    settingsService.loadSettings();
+    void settingsService.loadSettings();
   }, []);
 
-  return { settings, update: settingsService.update, reset: settingsService.reset };
+  return {
+    settings,
+    loading: load.loading || !load.loaded,
+    error: load.error,
+    reload: settingsService.reloadSettings,
+    update: settingsService.update,
+    reset: settingsService.reset,
+  };
 }

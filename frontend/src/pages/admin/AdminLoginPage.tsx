@@ -8,7 +8,7 @@ import { ROUTES } from "@/utils/constants";
 import { isEmail } from "@/utils/helpers";
 
 export default function AdminLoginPage() {
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated, checking, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? ROUTES.admin.dashboard;
@@ -22,6 +22,7 @@ export default function AdminLoginPage() {
   const [resetEmail, setResetEmail] = useState("");
   const [resetState, setResetState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
+  if (checking) return null;
   if (isAuthenticated) return <Navigate to={ROUTES.admin.dashboard} replace />;
 
   const submit = async (e: FormEvent) => {
