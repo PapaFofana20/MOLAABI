@@ -68,13 +68,13 @@ export function PublicFooter() {
         <div className="mt-8 flex justify-start text-left text-xs text-ivory/60">
           <p>© {new Date().getFullYear()} {settings.shopName} — {settings.tagline}. Tous droits réservés.</p>
         </div>
-        <div className="absolute bottom-1 right-4 m-4 flex items-end gap-1">
+        <div className="absolute bottom-1 right-4 m-4 flex items-end gap-2">
+          <span className="font-serif text-[12px] font-medium tracking-[0.1em] text-ivory/80 leading-none">By</span>
           <img
             src="/images/BluePixel-logo.png"
             alt="Blue Pixel"
-            className="h-6 w-auto"
+            className="h-8 w-auto pb-1"
           />
-          <span className="text-[10px] uppercase tracking-widest text-ivory/80">By</span>
         </div>
       </Container>
       <InfoModal active={modal} onClose={() => setModal(null)} />
