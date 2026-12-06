@@ -17,7 +17,7 @@ export function EditorialBanner() {
         src={IMAGES.editorialHome}
         alt=""
         loading="lazy"
-        className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover object-[70%_center] opacity-60 lg:w-[68%] lg:opacity-100"
+        className="absolute inset-y-0 left-0 -z-10 h-full w-full object-cover object-[70%_center] opacity-60 lg:opacity-100"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brown via-brown/85 to-brown/30 lg:via-brown/60 lg:to-transparent" />
       <Container className="relative py-24 sm:py-32 lg:py-40">
