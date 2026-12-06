@@ -158,7 +158,7 @@
 /* Deux séries identiques : -50 % = exactement une série, donc aucun
    sursaut au raccord, quelle que soit la largeur réelle des images. */
 .marquee-track {
-  animation: marquee 40s linear infinite;
+  animation: marquee 20s linear infinite;
   /* will-change removed: causes rendering issues on mobile, browser optimizes automatically */
 }
 
