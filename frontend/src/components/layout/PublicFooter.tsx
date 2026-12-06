@@ -28,8 +28,8 @@ export function PublicFooter() {
             <Logo tone="light" size="lg" />
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-8">
-            <nav aria-label="Navigation du pied de page">
+          <div className="space-y-10 lg:grid lg:grid-cols-12 lg:space-y-0 lg:col-span-8">
+            <nav aria-label="Navigation du pied de page" className="lg:col-span-3">
               <h3 className={headingClass}>Navigation</h3>
               <ul className="space-y-3">
                 <li><Link to={ROUTES.home} className={linkClass}>Accueil</Link></li>
@@ -38,7 +38,8 @@ export function PublicFooter() {
                 <li><Link to={ROUTES.contact} className={linkClass}>Contact</Link></li>
               </ul>
             </nav>
-            <div>
+
+            <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
               <h3 className={headingClass}>Showroom &amp; Contact</h3>
               <ul className="space-y-3 text-sm text-ivory/75">
                 <li className="flex gap-2.5"><Icon name="location_on" className="shrink-0 text-[20px] text-gold" />Showroom - Liberté 6 Extension</li>
@@ -46,7 +47,8 @@ export function PublicFooter() {
                 <li className="flex gap-2.5"><Icon name="mail" className="shrink-0 text-[20px] text-gold" /><a href="mailto:contact@molaabi.com" className="transition-colors hover:text-gold">contact@molaabi.com</a></li>
               </ul>
             </div>
-            <div className="col-span-2 sm:col-span-1">
+
+            <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
               <h3 className={headingClass}>Horaires</h3>
               <ul className="space-y-2.5 text-sm text-ivory/75">
                 <li>Dimanche et Lundi fermé</li>
@@ -55,7 +57,8 @@ export function PublicFooter() {
                 <li>Samedi 11h - 18h</li>
               </ul>
             </div>
-            <div className="col-span-2 sm:col-span-3 border-t border-gold/20 pt-8">
+
+            <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
               <h3 className={headingClass}>Nos Politiques</h3>
               <ul className="space-y-3">
                 <li><Link to={ROUTES.privacy} className={linkClass}>Politique de Confidentialité</Link></li>
@@ -65,12 +68,12 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-gold/20">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div className="mt-16 pt-10 border-t border-gold/20">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
             <p className="text-xs text-ivory/60">
               © {new Date().getFullYear()} {settings.shopName} — {settings.tagline}. Tous droits réservés.
             </p>
-            <div className="flex items-center gap-1.5 mt-4 sm:mt-0">
+            <div className="flex items-center gap-1.5">
               <span className="font-serif text-[13px] font-bold tracking-[0.1em] text-ivory/70 leading-none">By</span>
               <img
                 src="/images/BluePixel-logo.png"
