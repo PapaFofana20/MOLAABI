@@ -3,10 +3,16 @@ import { Logo } from "@/components/ui/Logo";
 
 export function SplashScreen() {
   const [visible, setVisible] = useState(true);
-  const [scrollLocked, setScrollLocked] = useState(true);
+
+  // Le splash s'affiche pendant 4 secondes puis disparaît
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Verrouillage du scroll pendant l'affichage du splash
   useEffect(() => {
+    if (!visible) return;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
@@ -14,11 +20,7 @@ export function SplashScreen() {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
     };
-  }, [scrollLocked]);
-
-  // Le splash reste toujours affiché - pas de temporisateur de disparition
-  // Le stockage session est supprimé pour éviter tout plantage lié au stockage
-  // Le splash s'affiche toujours, à chaque fois, sans exception
+  }, [visible]);
 
   if (!visible) return null;
 
@@ -26,12 +28,12 @@ export function SplashScreen() {
     <div
       role="status"
       aria-label="Chargement"
-      aria-hidden={false}
+      aria-hidden={!visible}
       onClick={() => setVisible(false)}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-ivory transition-opacity duration-1000 ease-in-out pointer-events-auto opacity-100`}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-ivory transition-opacity duration-500 ease-in-out pointer-events-auto opacity-${visible ? "100" : "0"}` }
     >
       <div
-        className={`origin-center transition-all duration-1000 ease-out scale-150 opacity-100`}
+        className={`origin-center transition-all duration-500 ease-out scale-${visible ? "150" : "130"} opacity-${visible ? "100" : "0"}`}
       >
         <Logo tone="dark" size="lg" to={null} className="mx-auto" />
       </div>
