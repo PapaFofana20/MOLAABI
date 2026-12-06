@@ -50,7 +50,7 @@ export function PublicFooter() {
 
             <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
               <h3 className={headingClass}>Horaires</h3>
-              <p className="text-sm leading-relaxed text-ivory/75">{settings.openingHours}</p>
+              <p className="text-sm leading-relaxed text-ivory/75" dangerouslySetInnerHTML={{__html: settings.openingHours.replace(/ · /g, '<br />')}}></p>
             </div>
 
             <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
@@ -58,11 +58,9 @@ export function PublicFooter() {
               <ul className="space-y-3">
                 <li><Link to={ROUTES.privacy} className={linkClass}>Politique de Confidentialité</Link></li>
                 <li><Link to={ROUTES.terms} className={linkClass}>Conditions Générales de Vente</Link></li>
-                <li><button type="button" onClick={() => setModal("delivery")} className={`${linkClass} text-left`}>Livraison &amp; retours</button></li>
-                <li><button type="button" onClick={() => setModal("payment")} className={`${linkClass} text-left`}>Moyens de paiement</button></li>
-                <li><button type="button" onClick={() => setModal("legal")} className={`${linkClass} text-left`}>Mentions légales</button></li>
               </ul>
             </div>
+
           </div>
         </div>
 

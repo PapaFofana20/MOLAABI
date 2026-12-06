@@ -12,19 +12,17 @@ const partners = [
   { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, size: "h-18 sm:h-20 md:h-24" },
 ];
 
-// Deux groupes identiques défilent en continu. Le mouvement de -50 % correspond
-// exactement à un groupe : la boucle est donc parfaitement continue, sans mesure
-// ni calcul de largeur (et reste correcte au redimensionnement comme au chargement
-// des images). 4 répétitions par groupe suffisent à remplir les écrans les plus larges.
-const repetitions = 4;
+// La piste défile de -50 % : elle est large comme son contenu (width: max-content
+// dans le CSS) et contient deux groupes identiques, la fin de la translation
+// retombe donc exactement sur le début du second groupe. Aucune largeur à mesurer,
+// la boucle reste continue au redimensionnement comme au chargement des images.
+// Chaque groupe répète les logos assez fois pour couvrir un écran 4K.
+const repetitions = 3;
 
-function LogoSequence({ clone = false }: { clone?: boolean }) {
+function LogoGroup({ clone = false }: { clone?: boolean }) {
   return (
     <div
-      className={cn(
-        "flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16 md:gap-20 md:pr-20",
-        clone && "marquee-clone"
-      )}
+      className="flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16 md:gap-20 md:pr-20"
       aria-hidden={clone ? true : undefined}
     >
       {Array.from({ length: repetitions }, (_, repetition) =>
@@ -34,8 +32,9 @@ function LogoSequence({ clone = false }: { clone?: boolean }) {
             src={partner.logo}
             alt={clone || repetition > 0 ? "" : partner.name}
             decoding="async"
+            draggable={false}
             className={cn(
-              "w-auto object-contain opacity-70 transition duration-500 ease-out hover:scale-105 hover:opacity-100",
+              "w-auto shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100",
               partner.size
             )}
           />
@@ -63,13 +62,14 @@ export function PartnerLogos() {
         </p>
       </Container>
 
-      <div className="relative mt-12 overflow-hidden select-none" role="group" aria-label="Logos de nos partenaires">
-        <div className="marquee-track flex">
-          <LogoSequence />
-          <LogoSequence clone />
+      {/* Pas de pause au survol : le défilement reste continu en toutes circonstances. */}
+      <div className="marquee mt-12 select-none" role="group" aria-label="Logos de nos partenaires">
+        <div className="marquee-track">
+          <LogoGroup />
+          <LogoGroup clone />
         </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ivory to-transparent sm:w-32" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ivory to-transparent sm:w-32" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-ivory to-transparent sm:w-28" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-ivory to-transparent sm:w-28" aria-hidden="true" />
       </div>
     </section>
   );

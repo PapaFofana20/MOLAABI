@@ -27,7 +27,7 @@ export function HeroSection() {
             src={src}
             alt=""
             fetchPriority={index === 0 ? "high" : "auto"}
-            className={`absolute inset-0 size-full object-cover object-[74%_center] transition-opacity duration-1000 ease-in-out lg:object-center ${
+            className={`absolute inset-0 size-full object-cover object-[74%_center] transition-opacity duration-1000 ease-in-out lg:object-[center_35%] ${
               index === activeIndex ? "opacity-100" : "opacity-0"
             }`}
           />
@@ -35,13 +35,13 @@ export function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-t from-ivory via-ivory/10 to-transparent lg:bg-gradient-to-r lg:from-ivory/85 lg:via-ivory/30 lg:to-transparent" />
       </div>
 
-      <Container className="relative flex min-h-[700px] flex-col justify-end pb-14 pt-[380px] lg:min-h-[720px] lg:justify-center lg:py-24">
+      <Container className="relative flex min-h-[700px] flex-col justify-end pb-14 pt-[380px] lg:min-h-[660px] lg:justify-center lg:py-16">
         <div className="max-w-[50rem] animate-fade-up">
           <p className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
             <span className="h-px w-10 bg-gold-deep/70" />
             Parfums &amp; encens
           </p>
-          <h1 id="hero-title" className="font-serif text-[3.3rem] font-normal leading-[1.1] text-brown sm:text-[4.8rem] lg:text-[5.8rem]">
+          <h1 id="hero-title" className="font-serif text-[3rem] font-normal leading-[1.1] text-brown sm:text-[4.8rem] lg:text-[5.8rem]">
             Là où la douceur<br/>devient senteur.
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-brown/80 sm:text-lg">

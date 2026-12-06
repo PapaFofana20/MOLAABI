@@ -150,19 +150,46 @@
     animation: none !important;
     transform: none !important;
   }
-  .marquee-clone {
+  /* Un seul groupe, centré, sans les logos répétés */
+  .marquee-track > :last-child {
+    display: none !important;
+  }
+  .marquee-track > :first-child > :nth-child(n+2) {
     display: none !important;
   }
 }
 
-/* Deux séries identiques : -50 % = exactement une série, donc aucun
-   sursaut au raccord, quelle que soit la largeur réelle des images. */
+/* Fenêtre de défilement : coupe ce qui dépasse, le fond des dégradés est
+   posé dessus pour adoucir les bords. */
+.marquee {
+  position: relative;
+  overflow: hidden;
+}
+
+/* La piste est large comme son contenu (width: max-content) et contient deux
+   groupes identiques : -50 % de la piste = exactement un groupe, donc aucun
+   sursaut au raccord, quelle que soit la largeur réelle des images.
+   La durée est recalée par palier pour garder la même vitesse en px/s
+   (environ 65 px/s) quel que soit l'écran. */
 .marquee-track {
-  animation: marquee 20s linear infinite;
-  /* will-change removed: causes rendering issues on mobile, browser optimizes automatically */
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+
+@media (min-width: 640px) {
+  .marquee-track {
+    animation-duration: 48s;
+  }
+}
+
+@media (min-width: 768px) {
+  .marquee-track {
+    animation-duration: 57s;
+  }
 }
 
 @keyframes marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
