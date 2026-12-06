@@ -47,8 +47,8 @@
     to { opacity: 1; transform: scale(1) translateY(0); }
   }
   @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(var(--marquee-distance)); }
+    from { transform: translateX(var(--marquee-distance)); }
+    to { transform: translateX(0); }
   }
 }
 
