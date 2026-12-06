@@ -13,7 +13,8 @@ const partners = [
 
 // Duplique les partenaires pour créer un défilement infini sans point de rupture visible.
 // Plus il y a de logos, plus l'animation est fluide et le point de raccord est imperceptible.
-const partnersCount = 8; // Nombre de répétitions par séquence
+// 32 répétitions par séquence = 128 logos par séquence, suffisamment pour masquer toute imperfection d'alignement.
+const partnersCount = 32; // Nombre de répétitions par séquence
 
 export function PartnerLogos() {
   return (
