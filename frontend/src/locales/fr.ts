@@ -23,19 +23,29 @@ export const benefits = [
 
 export const testimonials = [
   {
-    quote: "Rose Ambrée est tout simplement sublime. Un sillage élégant qui tient toute la journée, et un écrin magnifique.",
-    author: "Aminata D.",
+    quote: "J'ai découvert MOLAABI grâce à une amie et je ne regrette absolument pas. Les produits sont de qualité, les senteurs sont agréables et apportent une véritable touche de raffinement à mon intérieur. C'est exactement ce que je recherchais.",
+    author: "Aminata S.",
     place: "Dakar",
   },
   {
-    quote: "L'Oud Impérial est d'une profondeur rare. Livraison rapide et emballage digne d'une grande maison.",
-    author: "Ibrahima F.",
-    place: "Almadies",
+    quote: "MOLAABI a complètement changé ma façon de parfumer mon intérieur. Les Snow Flakes diffusent une ambiance tellement agréable. J'apprécie particulièrement la qualité des produits et le soin apporté à leur présentation.",
+    author: "Fatou D.",
+    place: "Almadies, Dakar",
   },
   {
-    quote: "J'ai offert le coffret découverte : un vrai moment de grâce. Le service client est aux petits soins.",
-    author: "Khady T.",
-    place: "Ngor",
+    quote: "J'ai particulièrement apprécié l'encensoir artisanal en terre cuite. Il est magnifique, authentique et apporte une belle touche décorative à mon espace. On sent qu'il y a une véritable attention portée aux détails.",
+    author: "Marième N.",
+    place: "Saly",
+  },
+  {
+    quote: "Depuis que j'utilise les produits MOLAABI, j'accorde encore plus d'importance à l'ambiance de ma maison. Les senteurs créent une atmosphère chaleureuse et apaisante. Une belle découverte que je recommande volontiers !",
+    author: "Khady B.",
+    place: "Pikine, Dakar",
+  },
+  {
+    quote: "Ce que j'aime chez MOLAABI, c'est cette alliance entre élégance, qualité et authenticité. Les produits sont soigneusement présentés et l'expérience est très agréable. C'est également une excellente idée de cadeau pour faire plaisir à ses proches.",
+    author: "Sokhna A.",
+    place: "Ngor, Dakar",
   },
 ];
 
@@ -44,21 +54,21 @@ export const promoCards = [
     eyebrow: "Tout juste arrivé",
     title: "Nouveautés",
     to: `${ROUTES.shop}?collection=new`,
-    image: IMAGES.perfumeA,
+    image: IMAGES.promo1,
     cta: "Voir les nouveautés",
   },
   {
     eyebrow: "Plébiscités",
     title: "Meilleures ventes",
     to: `${ROUTES.shop}?collection=bestsellers`,
-    image: IMAGES.perfumeB,
+    image: IMAGES.promo2,
     cta: "Découvrir",
   },
   {
     eyebrow: "Édition limitée",
     title: "Offres spéciales",
     to: `${ROUTES.shop}?collection=promo`,
-    image: IMAGES.coffret,
+    image: IMAGES.promo3,
     cta: "Profiter des offres",
   },
 ];
