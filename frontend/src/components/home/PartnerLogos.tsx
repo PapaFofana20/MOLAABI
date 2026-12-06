@@ -54,7 +54,7 @@ export function PartnerLogos() {
           const space = logoWidth > 0 ? nextRect.left - rect.right : 0;
           width += space;
         }
-      );
+      });
 
       // Définir la variable CSS pour l'animation
       document.documentElement.style.setProperty("--marquee-distance", `${width}px`);
