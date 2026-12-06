@@ -17,9 +17,9 @@ export function FeaturedProducts() {
       <Container>
         <div id="featured-title">
           <SectionHeading
-            eyebrow="La sélection de la maison"
-            title="Nos créations favorites"
-            description="Parfums signature et rituels d'encens plébiscités par nos clients."
+            eyebrow="L'EXPÉRIENCE OLFACTIVE"
+            title="Laissez les senteurs transformer votre intérieur."
+            description="Avec MOLAABI, découvrez une nouvelle façon de parfumer vos espaces. Des instants parfumés qui enveloppent votre intérieur et créent une atmosphère chaleureuse, délicate et apaisante."
           />
         </div>
         <ProductGrid products={featured} className="mt-14" />

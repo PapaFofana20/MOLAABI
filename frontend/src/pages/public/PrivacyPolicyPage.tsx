@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
     <>
       <PageHero
         eyebrow="Nos Politiques"
-        title="Politique de Confidentialité"
+        title="Politique de Confidentialité."
         description="Protection des données à caractère personnel conformément à la loi sénégalaise n° 2008-12 du 25 janvier 2008."
         crumb="Politique de Confidentialité"
       />
@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </div>
 
-          <LegalSection number="01" title="Identité du responsable du traitement">
+          <LegalSection number="01" title="Identité du responsable du traitement.">
             <p>
               Les données à caractère personnel collectées sur le site <strong>MOLAABI</strong> sont traitées sous la responsabilité de :
             </p>
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
             </ul>
           </LegalSection>
 
-          <LegalSection number="02" title="Données personnelles collectées">
+          <LegalSection number="02" title="Données personnelles collectées.">
             <p>
               Dans le cadre de l'utilisation de la boutique en ligne et du passage de commandes, MOLAABI collecte uniquement les données strictement nécessaires :
             </p>
@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
             </ul>
           </LegalSection>
 
-          <LegalSection number="03" title="Finalités de la collecte et du traitement">
+          <LegalSection number="03" title="Finalités de la collecte et du traitement.">
             <p>Vos données personnelles sont collectées pour les finalités déterminées, explicites et légitimes suivantes :</p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li>Traitement, validation, préparation et suivi de vos commandes.</li>
@@ -74,7 +74,7 @@ export default function PrivacyPolicyPage() {
             </ul>
           </LegalSection>
 
-          <LegalSection number="04" title="Gestion des commandes et des paiements">
+          <LegalSection number="04" title="Gestion des commandes et des paiements.">
             <p>
               Lors de la validation d'une commande, le règlement s'effectue par <strong>Paiement à la livraison</strong> (en espèces à la réception du colis).
             </p>
@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </LegalSection>
 
-          <LegalSection number="05" title="Destinataires, prestataires et transferts hors Sénégal">
+          <LegalSection number="05" title="Destinataires, prestataires et transferts hors Sénégal.">
             <p>
               Vos données sont destinées aux services internes de MOLAABI habilités à gérer les commandes et la relation client. Elles peuvent être transmises, dans la stricte limite de leurs missions, à nos prestataires de livraison et opérateurs de paiement mobile.
             </p>
@@ -92,25 +92,25 @@ export default function PrivacyPolicyPage() {
             </p>
           </LegalSection>
 
-          <LegalSection number="06" title="Sécurité et confidentialité">
+          <LegalSection number="06" title="Sécurité et confidentialité.">
             <p>
               MOLAABI met en œuvre des mesures techniques et organisationnelles appropriées afin de protéger vos données personnelles contre la perte, l'altération, la divulgation ou l'accès non autorisé, conformément aux exigences de sécurité prévues par la législation sénégalaise.
             </p>
           </LegalSection>
 
-          <LegalSection number="07" title="Cookies et technologies de suivi">
+          <LegalSection number="07" title="Cookies et technologies de suivi.">
             <p>
               Le site utilise le stockage local du navigateur (<code>localStorage</code>) pour assurer le bon fonctionnement technique du panier d'achat et mémoriser vos préférences de navigation. Aucun cookie publicitaire ou traceur tiers intrusif n'est utilisé sans votre consentement préalable.
             </p>
           </LegalSection>
 
-          <LegalSection number="08" title="Durée de conservation des données">
+          <LegalSection number="08" title="Durée de conservation des données.">
             <p>
               Vos données personnelles sont conservées pendant la durée nécessaire à l'accomplissement des finalités pour lesquelles elles ont été collectées, augmentée des délais légaux de conservation applicables en matière commerciale et comptable au Sénégal [À compléter : durée précise après validation juridique].
             </p>
           </LegalSection>
 
-          <LegalSection number="09" title="Vos droits et modalités d'exercice">
+          <LegalSection number="09" title="Vos droits et modalités d'exercice.">
             <p>
               Conformément à la Loi n° 2008-12 du 25 janvier 2008, vous disposez des droits suivants sur vos données personnelles :
             </p>

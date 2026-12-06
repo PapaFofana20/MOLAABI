@@ -11,29 +11,13 @@ const partners = [
   { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, size: "h-18 sm:h-20 md:h-24" },
 ];
 
-function LogoTrack({ clone = false }: { clone?: boolean }) {
-  return (
-    <div className={`flex shrink-0 items-center gap-10 sm:gap-16 md:gap-20 pr-10 sm:pr-16 md:pr-20 ${clone ? "marquee-clone" : ""}`} aria-hidden={clone || undefined}>
-      {partners.map((partner) => (
-        <img
-          key={partner.name}
-          src={partner.logo}
-          alt={clone ? "" : partner.name}
-          decoding="async"
-          className={`w-auto object-contain opacity-70 transition-opacity duration-300 ${partner.size}`}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function PartnerLogos() {
   return (
     <section className="border-y border-gold/25 bg-ivory py-16 sm:py-20" aria-labelledby="partners-title">
       <Container className="text-center">
         <p className="mb-5 flex items-center justify-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
           <span className="h-px w-10 bg-gold-deep/70" />
-          Partenaires &amp; confiance
+          Partenaires & confiance
           <span className="h-px w-10 bg-gold-deep/70" />
         </p>
         <h2 id="partners-title" className="font-serif text-4xl font-normal leading-tight text-brown sm:text-5xl">
@@ -46,9 +30,25 @@ export function PartnerLogos() {
       </Container>
 
       <div className="relative mt-12 overflow-hidden" role="group" aria-label="Logos de nos partenaires">
-        <div className="flex w-full animate-marquee items-center">
-          <LogoTrack />
-          <LogoTrack clone />
+        <div className="flex w-full animate-marquee items-center gap-10 sm:gap-16 md:gap-20">
+          {partners.map((partner) => (
+            <img
+              key={partner.name}
+              src={partner.logo}
+              alt={partner.name}
+              decoding="async"
+              className={`w-auto object-contain opacity-70 ${partner.size}`}
+            />
+          ))}
+          {partners.map((partner) => (
+            <img
+              key={`${partner.name}-clone`}
+              src={partner.logo}
+              alt=""
+              decoding="async"
+              className={`w-auto object-contain opacity-70 ${partner.size}`}
+            />
+          ))}
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ivory to-transparent sm:w-32" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ivory to-transparent sm:w-32" aria-hidden="true" />

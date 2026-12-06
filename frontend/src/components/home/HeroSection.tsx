@@ -41,12 +41,11 @@ export function HeroSection() {
             <span className="h-px w-10 bg-gold-deep/70" />
             Parfums &amp; encens
           </p>
-          <h1 id="hero-title" className="font-serif text-[2.5rem] font-normal leading-[0.98] text-brown sm:text-[4rem] lg:text-[5rem]">
-            Là où la douceur <br />
-            devient senteur
+          <h1 id="hero-title" className="font-serif text-[3.3rem] font-normal leading-[1.1] text-brown sm:text-[4.8rem] lg:text-[5.8rem]">
+            Là où la douceur<br/>devient senteur.
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-brown/80 sm:text-lg">
-            Des fragrances intemporelles et des encens d'exception, composés avec intention, pensés pour être ressentis — jamais annoncés.
+            Découvrez MOLAABI, un univers dédié aux senteurs, à l'élégance et à l'art de sublimer votre intérieur. Des créations pensées pour éveiller vos sens et apporter une touche de douceur à chaque instant.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <Button to={ROUTES.shop} size="lg" iconRight="arrow_forward">

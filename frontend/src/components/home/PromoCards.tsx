@@ -9,7 +9,7 @@ export function PromoCards() {
     <section className="bg-ivory pb-20 sm:pb-28" aria-label="Collections à la une">
       <Container className="relative">
         <div className="mb-12 text-center sm:max-w-2xl sm:mx-auto lg:mb-16">
-          <SectionHeading eyebrow="Nos univers" title="Des sillages pour chaque instant" />
+          <SectionHeading eyebrow="Nos univers" title="Des sillages pour chaque instant." />
         </div>
         <ul className="grid gap-5 md:grid-cols-3 lg:gap-7">
           {promoCards.map((card) => (

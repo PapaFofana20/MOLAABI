@@ -37,9 +37,11 @@ export function CategoryArches() {
               Nos sélections
               <span className="h-px w-10 bg-gold-deep/70" />
             </p>
-            <h2 className="font-serif text-[2.6rem] font-normal leading-[0.98] text-brown sm:text-[3.2rem] lg:text-[3.6rem]">
-              Découvrez nos collections favorites du moment
-            </h2>
+            <div className="mb-4">
+              <h2 className="font-serif text-[2.6rem] font-normal leading-[0.98] text-brown sm:text-[3.2rem] lg:text-[3.6rem]">
+                Le charme de l'authenticité, la beauté du geste.
+              </h2>
+            </div>
           </div>
         </div>
         <ul className="mt-14 grid grid-cols-1 gap-y-14 sm:grid-cols-3 sm:gap-x-8 lg:gap-x-14">
