@@ -45,7 +45,7 @@ export default function AboutPage() {
       <section className="relative isolate overflow-hidden bg-brown text-ivory">
         <img src={IMAGES.aboutHero} alt="Flacons MOLAABI et encens sur des dalles de pierre baignées de lumière" className="absolute inset-0 -z-10 size-full object-cover object-[center_40%] opacity-70" fetchPriority="high" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brown via-brown/50 to-brown/20" />
-        <Container className="flex min-h-[500px] flex-col justify-end pb-16 pt-32 sm:min-h-[640px] sm:pb-24 sm:pt-36">
+        <Container className="flex min-h-[500px] flex-col justify-end pb-12 pt-24 sm:min-h-[580px] sm:pb-16 sm:pt-28">
           <p className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold">
             <span className="h-px w-10 bg-gold" />À propos
           </p>
