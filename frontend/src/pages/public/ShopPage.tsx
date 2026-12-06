@@ -13,7 +13,7 @@ import { useProducts, useSimulatedLoading } from "@/hooks/useProducts";
 import { useShopFilters } from "@/hooks/useShopFilters";
 import { productSelectors } from "@/services/productService";
 import { PAGE_SIZE, ROUTES } from "@/utils/constants";
-import { navigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export default function ShopPage() {
   const { published, categories } = useProducts();
@@ -21,6 +21,7 @@ export default function ShopPage() {
   const loading = useSimulatedLoading(450);
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const navigate = useNavigate();
 
   const range = PRICE_RANGES.find((r) => r.id === state.price);
 
