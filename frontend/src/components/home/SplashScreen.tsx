@@ -33,7 +33,7 @@ export function SplashScreen() {
       className={`fixed inset-0 z-50 flex items-center justify-center bg-ivory transition-opacity duration-500 ease-in-out pointer-events-auto opacity-${visible ? "100" : "0"}` }
     >
       <div
-        className={`origin-center transition-all duration-500 ease-out scale-${visible ? "150" : "130"} opacity-${visible ? "100" : "0"}`}
+        className={`origin-center transition-all duration-500 ease-out scale-${visible ? "200" : "150"} opacity-${visible ? "100" : "0"}`}
       >
         <Logo tone="dark" size="lg" to={null} className="mx-auto" />
       </div>
