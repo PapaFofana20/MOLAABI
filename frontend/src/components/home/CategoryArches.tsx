@@ -45,17 +45,17 @@ export function CategoryArches() {
         <ul className="mt-14 grid grid-cols-1 gap-y-14 sm:grid-cols-3 sm:gap-x-8 lg:gap-x-14">
           {selections.map((selection) => (
             <li key={selection.title}>
-              <Link to={`${ROUTES.shop}?categorie=${selection.category}`} className="group block text-center">
-                <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-champagne ring-1 ring-gold/40 transition-shadow duration-500 group-hover:shadow-lift">
+              <Link to={`${ROUTES.shop}?categorie=${selection.category}`} className="block text-center transition-none">
+                <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-champagne ring-1 ring-gold/40">
                   <img
                     src={selection.image}
                     alt=""
                     loading="lazy"
-                    className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="size-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brown/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brown/25 via-transparent to-transparent" />
                 </div>
-                <h3 className="mt-6 font-serif text-3xl leading-tight text-brown sm:text-4xl group-hover:text-gold-deep">{selection.title}</h3>
+                <h3 className="mt-6 font-serif text-3xl leading-tight text-brown sm:text-4xl">{selection.title}</h3>
                 <p className="mt-2 text-sm uppercase tracking-[0.2em] text-gold-deep">{selection.tagline}</p>
               </Link>
             </li>

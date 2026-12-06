@@ -64,7 +64,6 @@ export function PublicHeader() {
             className="relative flex h-11 items-center gap-2 pl-2 pr-1 text-brown transition-colors hover:text-gold-deep sm:pl-3"
           >
             <Icon name="shopping_bag" className="text-[24px]" />
-            <span className="hidden text-[13px] tracking-[0.08em] sm:inline">Panier</span>
             <span
               className={cn(
                 "flex size-[18px] items-center justify-center rounded-full text-[10px] font-semibold",
