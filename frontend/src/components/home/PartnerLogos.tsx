@@ -4,43 +4,38 @@ import { cn } from "@/utils/cn";
 
 // Hauteurs ajustées par logo : leur densité visuelle diffère (lettrage large,
 // monogramme compact, etc.), l'objectif est une impression de taille homogène.
-// Mobile first: plus grands sur mobile, encore plus grands sur desktop.
+// Sur mobile chaque logo tient dans une case de 185 px (deux logos visibles à la fois).
+// width/height : dimensions réelles des fichiers, pour que le navigateur connaisse
+// les proportions avant même le chargement de l'image.
 const partners = [
-  { name: "haské", logo: IMAGES.partners.haske, size: "h-12 sm:h-14 md:h-16" },
-  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, size: "h-20 sm:h-24 md:h-28" },
-  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, size: "h-22 sm:h-28 md:h-32" },
-  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, size: "h-18 sm:h-20 md:h-24" },
+  { name: "haské", logo: IMAGES.partners.haske, size: "h-9 sm:h-14 md:h-16", width: 1367, height: 284 },
+  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, size: "h-16 sm:h-24 md:h-28", width: 1220, height: 759 },
+  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, size: "h-18 sm:h-28 md:h-32", width: 1219, height: 1089 },
+  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, size: "h-14 sm:h-20 md:h-24", width: 1530, height: 527 },
 ];
 
-// La piste défile de -50 % : elle est large comme son contenu (width: max-content
-// dans le CSS) et contient deux groupes identiques, la fin de la translation
-// retombe donc exactement sur le début du second groupe. Aucune largeur à
-// mesurer, la boucle reste continue au redimensionnement comme au chargement
-// des images.
-// Chaque groupe répète les logos assez fois pour couvrir l'écran, jamais plus :
-// Safari sur iPhone n'affiche pas correctement un élément animé de plus de
-// 4096 px de large, la piste doit donc rester en dessous sur mobile et tablette
-// (un motif de 4 logos ≈ 830 à 1650 px suffit jusqu'à 1535 px d'écran).
-const units = 2;
-
+// Deux groupes identiques défilent en continu. La piste a la largeur de l'écran
+// (jamais celle de son contenu) et recule exactement d'un groupe, en pixels :
+// la fin de la translation retombe sur le début du second groupe. Aucune largeur
+// à mesurer, donc rien ne peut déraper au chargement des images, au redimensionnement
+// ou sur un navigateur qui gère mal les très larges éléments animés (Safari sur iPhone).
 function LogoGroup({ clone = false }: { clone?: boolean }) {
   return (
-    <div className="flex shrink-0" aria-hidden={clone ? true : undefined}>
-      {Array.from({ length: units }, (_, unit) => (
-        <div key={unit} className={unit === 0 ? "flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16 md:gap-20 md:pr-20" : "hidden shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16 md:gap-20 md:pr-20 2xl:flex"}>
-          {partners.map((partner) => (
-            <img
-              key={partner.name}
-              src={partner.logo}
-              alt={clone || unit > 0 ? "" : partner.name}
-              decoding="async"
-              draggable={false}
-              className={cn(
-                "w-auto shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100",
-                partner.size
-              )}
-            />
-          ))}
+    <div className="marquee-group" aria-hidden={clone ? true : undefined}>
+      {partners.map((partner) => (
+        <div key={partner.name} className="marquee-cell">
+          <img
+            src={partner.logo}
+            alt={clone ? "" : partner.name}
+            width={partner.width}
+            height={partner.height}
+            decoding="async"
+            draggable={false}
+            className={cn(
+              "w-auto shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100",
+              partner.size
+            )}
+          />
         </div>
       ))}
     </div>
@@ -71,8 +66,8 @@ export function PartnerLogos() {
           <LogoGroup />
           <LogoGroup clone />
         </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-ivory to-transparent sm:w-28" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-ivory to-transparent sm:w-28" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-ivory to-transparent sm:w-28" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-ivory to-transparent sm:w-28" aria-hidden="true" />
       </div>
     </section>
   );

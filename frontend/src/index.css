@@ -145,58 +145,94 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* Reduced motion: une seule série fixe, sans défilement */
+  /* Mouvement réduit : pas de défilement, les quatre logos en grille centrée */
   .marquee-track {
     animation: none !important;
     transform: none !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 2rem 2.5rem !important;
+    padding: 0 1.5rem !important;
   }
-  /* Un seul groupe, centré, sans les logos répétés */
   .marquee-track > :last-child {
     display: none !important;
   }
-  .marquee-track > :first-child > :nth-child(n+2) {
-    display: none !important;
+  .marquee-group {
+    display: contents !important;
+  }
+  .marquee-cell {
+    width: auto !important;
   }
 }
 
-/* Fenêtre de défilement : coupe ce qui dépasse, le fond des dégradés est
-   posé dessus pour adoucir les bords. */
+/* ------------------------------------------------------------------
+   Défilement des logos partenaires
+   Chaque logo occupe une case de largeur fixe (--logo-cell) : les écarts
+   sont donc identiques partout. La piste a la largeur de l'écran et recule
+   exactement d'un groupe (4 cases), la boucle est continue. Largeur,
+   espacement et vitesse sont indépendants du chargement des images.
+------------------------------------------------------------------- */
 .marquee {
+  /* Deux logos visibles à la fois sur mobile */
+  --logo-cell: 185px;
+  --marquee-duration: 11.4s;
   position: relative;
   overflow: hidden;
 }
 
-/* La piste est large comme son contenu (width: max-content) et contient deux
-   groupes identiques : -50 % de la piste = exactement un groupe, donc aucun
-   sursaut au raccord, quelle que soit la largeur réelle des images. Elle reste
-   sous 4096 px sur mobile et tablette, limite d'affichage de Safari sur iPhone.
-   La durée est recalée par palier pour garder la même vitesse en px/s
-   (environ 65 px/s) quel que soit l'écran. */
 .marquee-track {
   display: flex;
-  width: max-content;
-  animation: marquee 13s linear infinite;
+  animation: marquee var(--marquee-duration) linear infinite;
+}
+
+.marquee-group {
+  display: flex;
+  flex: none;
+}
+
+.marquee-cell {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--logo-cell);
 }
 
 @media (min-width: 640px) {
-  .marquee-track {
-    animation-duration: 23s;
+  .marquee {
+    --logo-cell: 220px;
+    --marquee-duration: 13.5s;
   }
 }
 
 @media (min-width: 768px) {
-  .marquee-track {
-    animation-duration: 25.4s;
+  .marquee {
+    --logo-cell: 300px;
+    --marquee-duration: 18.5s;
   }
 }
 
-@media (min-width: 1536px) {
-  .marquee-track {
-    animation-duration: 50.8s;
+/* Grands écrans : un groupe couvre exactement la largeur, environ 65 px/s */
+@media (min-width: 1200px) {
+  .marquee {
+    --logo-cell: 25vw;
+    --marquee-duration: 20s;
+  }
+}
+
+@media (min-width: 1440px) {
+  .marquee {
+    --marquee-duration: 22s;
+  }
+}
+
+@media (min-width: 1920px) {
+  .marquee {
+    --marquee-duration: 29.5s;
   }
 }
 
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(-4 * var(--logo-cell)), 0, 0); }
 }
