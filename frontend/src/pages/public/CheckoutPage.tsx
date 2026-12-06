@@ -123,7 +123,7 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <PageHero crumb="Commande" eyebrow="Finalisation" title="Passer commande">
+      <PageHero crumb="Commande" eyebrow="Finalisation" title="Passer commande.">
         <CheckoutSteps current={1} />
       </PageHero>
       <section className="bg-ivory py-12 sm:py-16">

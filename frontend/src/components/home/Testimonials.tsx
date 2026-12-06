@@ -16,7 +16,7 @@ export function Testimonials() {
     <section className="bg-ivory py-20 sm:py-28" aria-labelledby="testimonials-title">
       <Container>
         <div id="testimonials-title">
-          <SectionHeading eyebrow="Ce que disent nos clients" title="Aimés des amoureux de parfums" />
+          <SectionHeading eyebrow="VOS IMPRESSIONS" title="MOLAABI, au cœur de vos instants précieux." />
         </div>
         <div className="mx-auto mt-14 flex max-w-4xl items-center gap-3 sm:gap-8">
           <button type="button" className={arrow} onClick={() => go(-1)} aria-label="Avis précédent">

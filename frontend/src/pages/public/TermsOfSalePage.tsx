@@ -21,7 +21,7 @@ export default function TermsOfSalePage() {
     <>
       <PageHero
         eyebrow="Nos Politiques"
-        title="Conditions Générales de Vente"
+        title="Conditions Générales de Vente."
         description="Conditions contractuelles applicables aux achats effectués sur la boutique en ligne MOLAABI, conformément au droit sénégalais."
         crumb="Conditions Générales de Vente"
       />

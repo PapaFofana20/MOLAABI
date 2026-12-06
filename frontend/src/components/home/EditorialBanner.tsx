@@ -26,11 +26,13 @@ export function EditorialBanner() {
             <span className="h-px w-10 bg-gold" />
             Ressentir le luxe
           </p>
-          <h2 id="editorial-title" className="font-serif text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">
-            Laissez votre sillage <em className="font-light text-gold">raconter</em> votre histoire
-          </h2>
+          <div className="mb-6">
+            <h2 className="font-serif text-5xl leading-[1.02] sm:text-6xl lg:text-7xl text-white">
+              Des créations pensées pour éveiller vos sens.
+            </h2>
+          </div>
           <p className="mt-7 max-w-md text-base leading-relaxed text-ivory/75">
-            Dans notre atelier, chaque résine est choisie à la main et chaque accord patiemment affiné. Une invitation à ralentir, à respirer, à laisser la fumée et l'ambre faire le reste.
+            Découvrez une sélection de créations qui associent plaisir olfactif, esthétique et raffinement. Chaque produit apporte sa propre signature à votre intérieur.
           </p>
           <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-4">
             {pillars.map((p) => (
