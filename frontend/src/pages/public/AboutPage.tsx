@@ -58,7 +58,7 @@ export default function AboutPage() {
       {/* Marque */}
       <section className="bg-ivory py-20 sm:py-28">
         <Container>
-          <Split eyebrow="La maison" title="Le luxe, dans ce qu'il a de plus discret" image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin">
+          <Split eyebrow="La maison" title="Le luxe, dans ce qu'il a de plus discret" image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin" tone="dark">
             <p>
               NOTRE IDENTITÉ
             </p>
@@ -94,7 +94,7 @@ export default function AboutPage() {
       {/* Univers */}
       <section className="bg-champagne/55 py-20 sm:py-28">
         <Container className="space-y-24 sm:space-y-32">
-          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace" image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche">
+          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace" image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche" tone="dark">
             <p>
               L'ART DES SENTEURS
             </p>
@@ -110,7 +110,7 @@ export default function AboutPage() {
               ))}
             </ul>
           </Split>
-          <Split reverse eyebrow="L'art de l'encens" title="Un rituel pour ralentir" image={IMAGES.aboutEncens} imageAlt="Encensoir en céramique sombre sur un socle en marbre, entouré de fleurs séchées">
+          <Split reverse eyebrow="L'art de l'encens" title="Un rituel pour ralentir" image={IMAGES.aboutEncens} imageAlt="Encensoir en céramique sombre sur un socle en marbre, entouré de fleurs séchées" tone="dark">
             <p>
               L'AUTHENTICITÉ ET LE RAFFINEMENT
             </p>
