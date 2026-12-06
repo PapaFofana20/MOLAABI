@@ -20,7 +20,6 @@ function LogoTrack({ clone = false }: { clone?: boolean }) {
           src={partner.logo}
           alt={clone ? "" : partner.name}
           decoding="async"
-          loading="lazy"
           className={`w-auto max-w-96 object-contain mix-blend-multiply opacity-70 transition-opacity duration-300 hover:opacity-100 ${partner.size}`}
         />
       ))}
