@@ -1,6 +1,6 @@
 import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Hauteurs ajustées par logo : leur densité visuelle diffère (lettrage large,
 // monogramme compact, etc.), l'objectif est une impression de taille homogène.
@@ -19,20 +19,26 @@ const partnersCount = 32; // Nombre de répétitions par séquence
 
 export function PartnerLogos() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [computedWidth, setComputedWidth] = useState(0);
+  const widthRef = useRef(computedWidth);
 
   useEffect(() => {
-    // Mesure la largeur d'une séquence de logos après un court délai
-    // pour laisser le temps aux images de charger leurs dimensions naturelles.
-    // Sans ce délai, rect.width peut être 0 et l'animation ne bougerait pas.
-    const timeoutId = setTimeout(() => {
+    let mounted = true;
+
+    // Fonction pour mesurer la largeur d'une séquence de logos
+    const measureWidth = () => {
       if (!containerRef.current) return;
 
       const innerDiv = containerRef.current;
       const logos = innerDiv.querySelectorAll("img");
+
+      // On ne procède que si les images ont chargé leurs dimensions naturelles
+      if (logos.length === 0) return;
+
       // Vérifier qu'on a suffisamment de logos (au moins 2 séquences × 4 logos = 8)
       if (logos.length < partners.length * 2) {
-        // Pas assez de logos, réessayer dans 100ms
-        const retryId = setTimeout(arguments.callee, 100);
+        // Pas assez de logos, réessayer dans 50ms
+        const retryId = setTimeout(measureWidth, 50);
         return;
       }
 
@@ -45,7 +51,8 @@ export function PartnerLogos() {
       baseLogos.forEach((img, i) => {
         const rect = img.getBoundingClientRect();
         // Utiliser naturalWidth si rect.width est 0 (image pas encore rendue)
-        const logoWidth = rect.width > 0 ? rect.width : img.naturalWidth || rect.width;
+        const logoWidth =
+          rect.width > 0 ? rect.width : img.naturalWidth || rect.width;
         width += logoWidth;
 
         // Ajouter l'espace qui suit ce logo (sauf pour le dernier)
@@ -56,13 +63,50 @@ export function PartnerLogos() {
         }
       });
 
-      // Définir la variable CSS pour l'animation
-      document.documentElement.style.setProperty("--marquee-distance", `${width}px`);
-    }, 200); // 200ms de délai pour laisser le temps aux images de charger
+      // Stocker le résultat seulement si le composant est toujours monté
+      if (mounted) {
+        widthRef.current = width;
+        setComputedWidth(width);
+        // Mettre à jour la variable CSS seulement si on a une largeur valide
+        if (width > 0) {
+          document.documentElement.style.setProperty(
+            "--marquee-distance",
+            `${width}px`
+          );
+        }
+      }
+    };
+
+    // Démarrer la mesure après un court délai pour laisser les images charger
+    const timeoutId = setTimeout(measureWidth, 100);
 
     // Nettoyage du timeout au démontage du composant
-    return () => clearTimeout(timeoutId);
-  }, []);
+    return () => {
+      mounted = false;
+      clearTimeout(timeoutId);
+    };
+  }, []); // Dépendances vides = s'exécute une fois au montage
+
+  // Si la largeur n'est pas encore calculée, on applique une valeur par défaut
+  // et on relaie le calcul après un petit délai
+  useEffect(() => {
+    if (computedWidth > 0) return;
+
+    // Attendre que les images soient présentes dans le DOM
+    const checkId = setTimeout(() => {
+      if (computedWidth > 0) return;
+      // Dernier recours : estimer la largeur basée sur le nombre de partenaires
+      const estimatedWidth = partners.length * 120; // estimation moyenne
+      widthRef.current = estimatedWidth;
+      setComputedWidth(estimatedWidth);
+      document.documentElement.style.setProperty(
+        "--marquee-distance",
+        `${estimatedWidth}px`
+      );
+    }, 500);
+
+    return () => clearTimeout(checkId);
+  }, [computedWidth]);
 
   return (
     <section className="border-y border-gold/25 bg-ivory py-16 sm:py-20" aria-labelledby="partners-title">
@@ -82,7 +126,7 @@ export function PartnerLogos() {
       </Container>
 
       <div className="relative mt-12 overflow-hidden" role="group" aria-label="Logos de nos partenaires">
-        <div className="flex w-full relative" style={{ '--marquee-distance': '0px' }}>
+        <div className="flex w-full relative" style={{ '--marquee-distance': computedWidth > 0 ? `${computedWidth}px` : '0px' }}>
           <div className="flex w-full animate-marquee items-center gap-10 sm:gap-16 md:gap-20" ref={containerRef}>
             {/* Première séquence : logos répétés pour un défilement infini */}
             {Array.from({ length: partnersCount }, (_, i) =>
