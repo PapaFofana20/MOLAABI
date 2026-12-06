@@ -4,11 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { ROUTES } from "@/utils/constants";
 
-const pillars = [
-  { icon: "park", label: "Matières naturelles" },
-  { icon: "pan_tool", label: "Fait main" },
-  { icon: "auto_awesome", label: "Éditions limitées" },
-];
+const pillars = [];
 
 export function EditorialBanner() {
   return (
@@ -31,7 +27,7 @@ export function EditorialBanner() {
               Des créations pensées pour éveiller vos sens.
             </h2>
           </div>
-          <p className="mt-7 max-w-md text-base leading-relaxed text-ivory/75">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-ivory/75">
             Découvrez une sélection de créations qui associent plaisir olfactif, esthétique et raffinement. Chaque produit apporte sa propre signature à votre intérieur.
           </p>
           <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-4">
@@ -42,7 +38,7 @@ export function EditorialBanner() {
               </li>
             ))}
           </ul>
-          <div className="mt-10 flex flex-wrap gap-4">
+          <div className="mt-4 flex flex-wrap gap-4">
             <Button to={ROUTES.about} variant="light" size="lg" iconRight="arrow_forward">
               Découvrir l'univers
             </Button>
