@@ -12,7 +12,8 @@ import { ProductCardSkeleton } from "@/components/ui/Skeleton";
 import { useProducts, useSimulatedLoading } from "@/hooks/useProducts";
 import { useShopFilters } from "@/hooks/useShopFilters";
 import { productSelectors } from "@/services/productService";
-import { PAGE_SIZE } from "@/utils/constants";
+import { PAGE_SIZE, ROUTES } from "@/utils/constants";
+import { navigate } from "react-router-dom";
 
 export default function ShopPage() {
   const { published, categories } = useProducts();
@@ -64,7 +65,7 @@ export default function ShopPage() {
       <PageHero
         crumb="Boutique"
         eyebrow={activeCategory ? activeCategory.tagline : "La collection"}
-        title={activeCategory ? activeCategory.name : <>Parfums &amp; encens <em className="font-light text-gold-deep">d'exception</em></>}
+        title="Découvrez l'univers MOLAABI."
         description={
           activeCategory
             ? activeCategory.description
@@ -145,8 +146,8 @@ export default function ShopPage() {
               ) : filtered.length === 0 ? (
                 <EmptyState
                   title="Aucun produit ne correspond"
-                  description="Essayez d'élargir votre recherche ou de modifier vos filtres pour découvrir d'autres créations."
-                  action={<Button onClick={reset}>Réinitialiser les filtres</Button>}
+                  description="Actuellement aucun produit n'est disponible. Essayez d'élargir votre recherche ou de modifier vos filtres pour découvrir d'autres créations."
+                  action={<Button onClick={() => navigate(ROUTES.home, { replace: true })}>Retour à l'accueil</Button>}
                 />
               ) : (
                 <>

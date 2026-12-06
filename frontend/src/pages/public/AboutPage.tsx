@@ -50,7 +50,7 @@ export default function AboutPage() {
             <span className="h-px w-10 bg-gold" />À propos
           </p>
           <h1 className="max-w-4xl font-serif text-5xl leading-[1] sm:text-7xl lg:text-8xl">
-            Une maison née de la fumée <em className="font-light text-gold">et de l'ambre</em>
+            Une histoire de senteurs et d'élégance.
           </h1>
         </Container>
       </section>
@@ -58,8 +58,8 @@ export default function AboutPage() {
       {/* Marque */}
       <section className="bg-ivory py-20 sm:py-28">
         <Container>
-          <Split eyebrow="La maison" title="Le luxe, dans ce qu'il a de plus discret" image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin" tone="dark">
-            <p>
+          <Split eyebrow="La maison" title="Le luxe, dans ce qu'il a de plus discret" image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin" tone="dark" reverse>
+            <p className="text-gold-deep">
               NOTRE IDENTITÉ
             </p>
             <p>
@@ -91,11 +91,27 @@ export default function AboutPage() {
         </Container>
       </section>
 
+      <section className="bg-ivory py-20 sm:py-28" aria-labelledby="founder-title">
+        <Container>
+          <Split eyebrow="Inspiration" title="La vision MOLAABI" image={IMAGES.aboutLala} imageAlt="Photographie officielle de Lala Gaye">
+            <blockquote className="mt-7 font-serif text-[1.5rem] leading-relaxed text-brown/80 sm:text-xl sm:leading-[1.7]">
+              « J’ai créé Molaabi avec une conviction : notre intérieur mérite plus qu’un simple parfum, il mérite une présence. En m’inspirant des rituels de mon enfance et de la richesse des matières premières africaines, j’ai imaginé des senteurs qui invitent à ralentir et à respirer.
+              
+              Molaabi est un hommage à toutes les femmes qui cherchent à transformer leur maison en un espace apaisant, délicat et enveloppant. C’est une invitation à habiter pleinement chaque instant, enveloppée dans la douceur d’un héritage réinventé. »
+            </blockquote>
+            <div className="mt-10 flex items-end gap-2">
+              <span className="font-serif text-lg text-brown">Lala Gaye</span>
+              <span className="text-gold text-xs uppercase tracking-[0.3em]">Fondatrice MOLAABI</span>
+            </div>
+          </Split>
+        </Container>
+      </section>
+
       {/* Univers */}
       <section className="bg-champagne/55 py-20 sm:py-28">
         <Container className="space-y-24 sm:space-y-32">
-          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace" image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche" tone="dark">
-            <p>
+          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace" image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche" tone="dark" reverse>
+            <p className="text-gold-deep">
               L'ART DES SENTEURS
             </p>
             <p>
@@ -110,8 +126,8 @@ export default function AboutPage() {
               ))}
             </ul>
           </Split>
-          <Split reverse eyebrow="L'art de l'encens" title="Un rituel pour ralentir" image={IMAGES.aboutEncens} imageAlt="Encensoir en céramique sombre sur un socle en marbre, entouré de fleurs séchées" tone="dark">
-            <p>
+          <Split eyebrow="L'art de l'encens" title="Un rituel pour ralentir" image={IMAGES.aboutEncens} imageAlt="Encensoir en céramique sombre sur un socle en marbre, entouré de fleurs séchées" tone="dark">
+            <p className="text-gold-deep">
               L'AUTHENTICITÉ ET LE RAFFINEMENT
             </p>
             <p>
@@ -130,15 +146,6 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* Signature de marque */}
-      <section className="bg-ivory py-20 sm:py-28" aria-labelledby="signature-title">
-        <Container className="text-center">
-          <p className="mt-16 text-3xl font-serif text-brown leading-none sm:text-4xl">
-            MOLAABI — L'art de sublimer vos instants.
-          </p>
-        </Container>
-      </section>
-
       {/* Sélection */}
       <section className="bg-ivory py-20 sm:py-28" aria-labelledby="selection-title">
         <Container>
@@ -149,7 +156,7 @@ export default function AboutPage() {
             {about.steps.map((s, i) => (
               <li key={s.title} className="relative border-t border-gold-deep/50 pt-6">
                 <span className="absolute -top-3 left-0 bg-ivory pr-3 text-xs tracking-[0.2em] text-gold-deep">0{i + 1}</span>
-                <Icon name={s.icon} className="text-[32px] text-gold-deep" weight={200} />
+                <Icon name={s.icon} className="text-[80px] text-gold-deep" weight={200} />
                 <h3 className="mt-4 font-serif text-2xl text-brown">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-brown/70">{s.text}</p>
               </li>

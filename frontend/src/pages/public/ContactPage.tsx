@@ -19,7 +19,7 @@ export default function ContactPage() {
       <PageHero
         crumb="Contact"
         eyebrow="Service client"
-        title={<>Parlons de votre <em className="font-light text-gold-deep">prochain sillage</em></>}
+        title="Chaque échange commence ici."
         description="Une question, un conseil olfactif ou une demande de cadeau ? Notre équipe vous répond avec plaisir."
       />
       <section className="bg-ivory py-14 sm:py-20">

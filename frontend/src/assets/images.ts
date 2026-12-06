@@ -14,7 +14,8 @@ export const IMAGES = {
   aboutMaison: "images/about/maison.jpg",
   aboutParfums: "images/about/parfums.jpg",
   aboutEncens: "images/about/encens.jpg",
-  aboutQuote: "images/about-quote.jpg",
+  aboutLala: "images/lala-gaye.jpg",
+  aboutQuote: "images/about-quote.jpg",
   collections: {
     senteurs: "images/collections/senteurs.jpg",
     accessoires: "images/collections/accessoires.jpg",
