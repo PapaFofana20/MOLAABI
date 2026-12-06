@@ -3,22 +3,24 @@ import { Container } from "@/components/ui/Container";
 
 // Hauteurs ajustées par logo : leur densité visuelle diffère (lettrage large,
 // monogramme compact, etc.), l'objectif est une impression de taille homogène.
+// Mobile first: plus grands sur mobile, encore plus grands sur desktop.
 const partners = [
-  { name: "haské", logo: IMAGES.partners.haske, size: "h-10 sm:h-14" },
-  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, size: "h-16 sm:h-24" },
-  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, size: "h-18 sm:h-28" },
-  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, size: "h-14 sm:h-20" },
+  { name: "haské", logo: IMAGES.partners.haske, size: "h-12 sm:h-14 md:h-16" },
+  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, size: "h-20 sm:h-24 md:h-28" },
+  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, size: "h-22 sm:h-28 md:h-32" },
+  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, size: "h-18 sm:h-20 md:h-24" },
 ];
 
 function LogoTrack({ clone = false }: { clone?: boolean }) {
   return (
-    <div className={`flex shrink-0 items-center gap-16 pr-16 sm:gap-24 sm:pr-24 ${clone ? "marquee-clone" : ""}`} aria-hidden={clone || undefined}>
+    <div className={`flex shrink-0 items-center gap-10 sm:gap-16 md:gap-20 pr-10 sm:pr-16 md:pr-20 ${clone ? "marquee-clone" : ""}`} aria-hidden={clone || undefined}>
       {partners.map((partner) => (
         <img
           key={partner.name}
           src={partner.logo}
           alt={clone ? "" : partner.name}
           decoding="async"
+          loading="lazy"
           className={`w-auto max-w-96 object-contain mix-blend-multiply opacity-70 transition-opacity duration-300 hover:opacity-100 ${partner.size}`}
         />
       ))}
@@ -45,7 +47,7 @@ export function PartnerLogos() {
       </Container>
 
       <div className="relative mt-12 overflow-hidden" role="group" aria-label="Logos de nos partenaires">
-        <div className="flex w-max animate-marquee items-center">
+        <div className="flex w-max animate-marquee items-center pause-on-hover">
           <LogoTrack />
           <LogoTrack clone />
         </div>
