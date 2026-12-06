@@ -28,10 +28,10 @@ export function PromoCards() {
                   className="absolute inset-0 bg-gradient-to-t from-brown/90 via-brown/60 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-100"
                 />
                 <div
-                  className="absolute inset-0 flex flex-col items-start justify-end px-6 py-6 text-sm"
+                  className="absolute inset-0 flex flex-col items-start justify-end px-6 py-6 text-sm z-10"
                 >
                   <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">{card.eyebrow}</p>
-                  <h3 className="mt-2 font-serif text-4xl leading-none sm:text-[2.6rem] text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">{card.title}</h3>
+                  <h3 className="mt-2 font-serif text-4xl leading-none sm:text-[2.6rem] [color:#ffffff] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">{card.title}</h3>
                   <span className="mt-6 inline-flex items-center gap-2 border-b border-gold-deep pb-1 text-[12px] font-medium uppercase tracking-[0.18em] text-gold-deep transition-all group-hover:gap-4 group-hover:text-gold">
                     {card.cta}
                     <Icon name="arrow_right_alt" className="text-[22px] text-gold-deep" />
