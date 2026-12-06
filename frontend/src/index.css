@@ -159,7 +159,7 @@
    sursaut au raccord, quelle que soit la largeur réelle des images. */
 .marquee-track {
   animation: marquee 40s linear infinite;
-  will-change: transform;
+  /* will-change removed: causes rendering issues on mobile, browser optimizes automatically */
 }
 
 @keyframes marquee {

@@ -64,7 +64,7 @@ export function PartnerLogos() {
       </Container>
 
       <div className="relative mt-12 overflow-hidden select-none" role="group" aria-label="Logos de nos partenaires">
-        <div className="marquee-track flex w-max">
+        <div className="marquee-track flex">
           <LogoSequence />
           <LogoSequence clone />
         </div>
