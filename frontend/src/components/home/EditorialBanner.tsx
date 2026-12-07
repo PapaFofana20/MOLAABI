@@ -1,15 +1,8 @@
 import { IMAGES } from "@/assets/images";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { Icon } from "@/components/ui/Icon";
 import { ROUTES } from "@/utils/constants";
-import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
-
-const pillars: { label: string; icon: string }[] = [
-  { label: "Créations artisanales", icon: "auto_awesome" },
-  { label: "Matières nobles", icon: "eco" },
-  { label: "Rituels sur mesure", icon: "favorite" },
-];
+import { Reveal } from "@/components/ui/Reveal";
 
 export function EditorialBanner() {
   return (
@@ -35,14 +28,6 @@ export function EditorialBanner() {
           <Reveal as="p" className="mt-4 max-w-md text-base leading-relaxed text-ivory/75" delay={160} blur={false}>
             Découvrez une sélection de créations qui associent plaisir olfactif, esthétique et raffinement. Chaque produit apporte sa propre signature à votre intérieur.
           </Reveal>
-          <StaggeredReveal as="ul" className="mt-10 flex flex-wrap gap-x-8 gap-y-4" staggerDelay={100}>
-            {pillars.map((p) => (
-              <li key={p.label} className="flex items-center gap-2.5 text-sm text-ivory/85">
-                <Icon name={p.icon} className="text-[22px] text-gold" />
-                {p.label}
-              </li>
-            ))}
-          </StaggeredReveal>
           <Reveal className="mt-4 flex flex-wrap gap-4" delay={240}>
             <Button to={ROUTES.about} variant="light" size="lg" iconRight="arrow_forward">
               Découvrir l'univers
