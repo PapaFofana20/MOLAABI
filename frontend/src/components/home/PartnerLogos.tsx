@@ -2,17 +2,20 @@ import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/utils/cn";
 
-// Hauteurs ajustées par logo : leur densité visuelle diffère (lettrage large,
-// monogramme compact, etc.), l'objectif est une impression de taille homogène.
-// Sur mobile chaque logo tient dans une case de 185 px (deux logos visibles à la fois).
-// width/height : dimensions réelles des fichiers, pour que le navigateur connaisse
-// les proportions avant même le chargement de l'image.
+// Hauteur UNIFORME pour tous les logos : même taille visuelle sur tous écrans.
+// object-contain fait en sorte que le logo (même avec du padding transparent)
+// s'inscrive dans cette hauteur. L'espacement est géré par les cellules fixes
+// (--logo-cell dans index.css) : écart identique partout.
 const partners = [
-  { name: "haské", logo: IMAGES.partners.haske, size: "h-9 sm:h-14 md:h-16", width: 1367, height: 284 },
-  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, size: "h-16 sm:h-24 md:h-28", width: 1220, height: 759 },
-  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, size: "h-18 sm:h-28 md:h-32", width: 1219, height: 1089 },
-  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, size: "h-14 sm:h-20 md:h-24", width: 1530, height: 527 },
+  { name: "haské", logo: IMAGES.partners.haske, width: 1367, height: 284 },
+  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, width: 1220, height: 759 },
+  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, width: 1219, height: 1089 },
+  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, width: 1530, height: 527 },
 ];
+
+// Hauteur commune : assez grande pour que les logos "compacts" remplissent bien,
+// sans que les logos "larges" ne débordent. Ajustez si besoin.
+const LOGO_HEIGHT = "h-14 sm:h-20 md:h-24 lg:h-28";
 
 // Deux groupes identiques défilent en continu. La piste a la largeur de l'écran
 // (jamais celle de son contenu) et recule exactement d'un groupe, en pixels :
@@ -33,7 +36,7 @@ function LogoGroup({ clone = false }: { clone?: boolean }) {
             draggable={false}
             className={cn(
               "w-auto shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100",
-              partner.size
+              LOGO_HEIGHT
             )}
           />
         </div>
