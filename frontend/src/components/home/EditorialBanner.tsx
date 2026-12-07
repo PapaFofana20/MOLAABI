@@ -11,10 +11,10 @@ export function EditorialBanner() {
         src={IMAGES.editorialHome}
         alt=""
         loading="lazy"
-        className="absolute inset-y-0 left-0 -z-10 h-full w-full object-cover object-[70%_center] opacity-60 lg:opacity-100"
+        className="absolute inset-y-0 left-0 -z-10 h-full w-full object-contain object-[70%_center] opacity-60 lg:opacity-100"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brown via-brown/85 to-brown/30 lg:via-brown/60 lg:to-transparent" />
-      <Container className="relative py-24 sm:py-32 lg:py-40">
+      <Container className="relative py-16 sm:py-24 lg:py-32">
         <div className="max-w-xl">
           <Reveal as="p" className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold">
             <span className="h-px w-10 bg-gold" />
