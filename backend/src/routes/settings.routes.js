@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { dbFail } from "../data/dbError.js";
 import { supabase } from "../data/store.js";
 import { mapSettings, toSettingsRow } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
@@ -12,7 +13,7 @@ router.get(
   "/",
   asyncHandler(async (_req, res) => {
     const { data, error } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
-    if (error) return res.status(500).json({ error: "Impossible de charger les paramètres." });
+    if (error) return dbFail(res, error, "Impossible de charger les paramètres.");
     // Valeurs par défaut si la ligne singleton n'existe pas encore.
     res.json(mapSettings(data || {}));
   }),
@@ -32,7 +33,10 @@ router.put(
       .eq("id", 1)
       .select()
       .maybeSingle();
-    if (error || !data) return res.status(404).json({ error: "Paramètres introuvables" });
+    if (error) return dbFail(res, error, "Impossible de mettre à jour les paramètres.");
+    // La ligne singleton est créée par la migration ; si elle a été supprimée,
+    // on le signale explicitement plutôt que de renvoyer un 404 trompeur.
+    if (!data) return res.status(404).json({ error: "Paramètres introuvables" });
     res.json(mapSettings(data));
   }),
 );

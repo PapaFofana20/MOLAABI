@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Router } from "express";
+import { dbFail } from "../data/dbError.js";
 import { supabase } from "../data/store.js";
 import { mapAdmin } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
@@ -40,7 +41,9 @@ router.post(
       .insert({ email, password_hash: passwordHash, name, role })
       .select("id, email, name, role, created_at")
       .single();
-    if (error) return res.status(500).json({ error: "Erreur lors de la création du compte." });
+    if (error) return dbFail(res, error, "Erreur lors de la création du compte.", {
+      conflictMessage: "Cet e-mail est déjà utilisé.",
+    });
     res.status(201).json(mapAdmin(data));
   }),
 );

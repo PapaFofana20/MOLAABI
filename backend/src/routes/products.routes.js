@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { dbFail } from "../data/dbError.js";
 import { supabase } from "../data/store.js";
 import { mapProduct, toProductRow } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
@@ -47,7 +48,10 @@ adminProductsRoutes.post(
       updated_at: new Date().toISOString(),
     };
     const { data, error } = await supabase.from("products").insert(row).select().single();
-    if (error) return res.status(500).json({ error: "Impossible de créer le produit." });
+    if (error) return dbFail(res, error, "Impossible de créer le produit.", {
+      conflictMessage: "Un produit avec ce slug ou ce SKU existe déjà.",
+      invalidMessage: "La catégorie sélectionnée n'existe pas.",
+    });
     res.status(201).json(mapProduct(data));
   }),
 );

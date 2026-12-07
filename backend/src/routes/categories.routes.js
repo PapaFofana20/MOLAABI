@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { dbFail } from "../data/dbError.js";
 import { supabase } from "../data/store.js";
 import { mapCategory, toCategoryRow } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
@@ -28,7 +29,9 @@ router.post(
       .insert(toCategoryRow(req.body))
       .select()
       .single();
-    if (error) return res.status(409).json({ error: "Cette catégorie existe déjà." });
+    if (error) return dbFail(res, error, "Impossible de créer la catégorie.", {
+      conflictMessage: "Cette catégorie existe déjà.",
+    });
     res.status(201).json(mapCategory(data));
   }),
 );
