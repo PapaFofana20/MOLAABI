@@ -167,7 +167,7 @@ export default function AboutPage() {
             {about.steps.map((s, i) => (
               <li key={s.title} className="relative border-t border-gold-deep/50 pt-6">
                 <span className="absolute -top-3 left-0 bg-ivory pr-3 text-xs tracking-[0.2em] text-gold-deep">0{i + 1}</span>
-                <Icon name={s.icon} className="text-[80px] text-gold-deep" weight={200} />
+                <Icon name={s.icon} className="text-[120px] text-gold-deep" weight={200} />
                 <h3 className="mt-4 font-serif text-2xl text-brown">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-brown/70">{s.text}</p>
               </li>
