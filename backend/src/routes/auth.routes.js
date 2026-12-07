@@ -31,7 +31,16 @@ const refreshLimiter = rateLimit({
   message: { error: "Trop de rafraîchissements. Réessayez plus tard." },
 });
 
-const DUMMY_HASH = await bcrypt.hash(randomBytes(32).toString("hex"), 10);
+// Lazy-initialized dummy hash for constant-time comparison when no fallback account exists.
+// Generated once on first use to avoid recomputation on every restart (which would break timing consistency).
+let dummyHashPromise = null;
+function getDummyHash() {
+  if (!dummyHashPromise) {
+    dummyHashPromise = bcrypt.hash(randomBytes(32).toString("hex"), 10);
+  }
+  return dummyHashPromise;
+}
+
 const emailSchema = z.string().trim().toLowerCase().email().max(160);
 const passwordSchema = z.string().min(1).max(128);
 
@@ -61,7 +70,7 @@ router.post(
     }
 
     if (admin) {
-      const valid = await compare(password, admin.password_hash || DUMMY_HASH);
+      const valid = await compare(password, admin.password_hash || (await getDummyHash()));
       if (!valid) return res.status(401).json({ error: "Identifiants invalides" });
       const user = {
         email: admin.email,
@@ -71,8 +80,12 @@ router.post(
       return res.json({ authenticated: true, name: admin.name || "Administrateur", ...user, ...issueTokenPair(user) });
     }
 
-    // Temps constant pour ne pas révéler l'existence du compte de secours.
-    const fallbackValid = await compare(password, env.adminPasswordHash || DUMMY_HASH);
+    // Constant-time fallback check: always run bcrypt.compare first, THEN verify email.
+    // This prevents timing-based enumeration of the fallback admin email.
+    const dummyHash = await getDummyHash();
+    const fallbackHash = env.adminPasswordHash || dummyHash;
+    const fallbackValid = await compare(password, fallbackHash);
+    // Only after constant-time comparison, check if fallback account exists and email matches.
     if (!env.adminPasswordHash || email !== env.adminEmail || !fallbackValid) {
       return res.status(401).json({ error: "Identifiants invalides" });
     }
@@ -90,7 +103,7 @@ router.post(
   asyncHandler(async (req, res) => {
     let payload;
     try {
-      payload = verifyToken(req.body.refreshToken, "refresh");
+      payload = await verifyToken(req.body.refreshToken, "refresh");
     } catch {
       return res.status(401).json({ error: "Jeton de rafraîchissement invalide" });
     }
@@ -114,7 +127,7 @@ router.post(
       user.role = data?.role || "admin";
     }
 
-    revokeToken(req.body.refreshToken);
+    await revokeToken(req.body.refreshToken);
     res.json({ authenticated: true, ...user, ...issueTokenPair(user) });
   }),
 );
@@ -124,9 +137,9 @@ router.post(
   "/logout",
   authenticateToken,
   asyncHandler(async (req, res) => {
-    revoke(req.user.jti, req.user.exp * 1000);
+    await revoke(req.user.jti, req.user.exp * 1000);
     const refreshToken = typeof req.body?.refreshToken === "string" ? req.body.refreshToken : null;
-    if (refreshToken) revokeToken(refreshToken);
+    if (refreshToken) await revokeToken(refreshToken);
     res.json({ ok: true });
   }),
 );

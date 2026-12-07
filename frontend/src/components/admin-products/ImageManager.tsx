@@ -54,7 +54,11 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
 
   const addUrl = () => {
     const value = url.trim();
-    if (!/^https?:\/\/.+/i.test(value)) return toast({ title: "Adresse invalide", description: "Saisissez une URL commençant par https://", icon: "error" });
+    // En dev, autoriser http://localhost et http://127.0.0.1 pour les images locales
+    const isLocalDev = import.meta.env.DEV && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(value);
+    if (!isLocalDev && !/^https?:\/\/.+/i.test(value)) {
+      return toast({ title: "Adresse invalide", description: "Saisissez une URL commençant par https:// (ou http://localhost en dev)", icon: "error" });
+    }
     onChange([...images, value]);
     setUrl("");
   };

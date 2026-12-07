@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { supabase } from "../data/store.js";
@@ -17,6 +17,14 @@ const orderLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Trop de commandes. Réessayez plus tard." },
 });
+
+/** Génère un numéro de commande unique et collision-résistant. */
+function generateOrderNumber() {
+  // Format: MOL-<base36 timestamp>-<random 8 chars>
+  const ts = Date.now().toString(36).toUpperCase();
+  const rand = randomBytes(4).toString("hex").toUpperCase(); // 8 hex chars
+  return `MOL-${ts}-${rand}`;
+}
 
 const ALLOWED_TRANSITIONS = {
   new: ["pending", "confirmed", "cancelled"],
@@ -75,7 +83,7 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
   const now = new Date().toISOString();
 
   const row = toOrderRow({
-    orderNumber: `MOL-${Date.now().toString(36).toUpperCase()}-${randomInt(1000, 10000)}`,
+    orderNumber: generateOrderNumber(),
     customerFirstName: customer.firstName,
     customerLastName: customer.lastName,
     customerPhone: customer.phone,
@@ -105,29 +113,31 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
     return res.status(500).json({ error: "Impossible d'enregistrer les articles." });
   }
 
-  // Décrément atomique conditionnel (gte) pour éviter la vente en négatif.
-  const decremented = [];
-  for (const item of items) {
-    const product = byId.get(item.productId);
-    const { data: updated, error: stockError } = await supabase
-      .from("products")
-      .update({ stock: Number(product.stock) - item.quantity, updated_at: now })
-      .eq("id", product.id)
-      .gte("stock", item.quantity)
-      .select("id")
-      .maybeSingle();
-    if (stockError || !updated) {
-      for (const done of decremented) {
-        await supabase
-          .from("products")
-          .update({ stock: Number(done.stock) + done.quantity, updated_at: now })
-          .eq("id", done.id);
-      }
-      await supabase.from("order_items").delete().eq("order_id", order.id);
-      await supabase.from("orders").delete().eq("id", order.id);
-      return res.status(409).json({ error: `Stock insuffisant pour ${product.name}` });
-    }
-    decremented.push({ id: product.id, stock: Number(product.stock), quantity: item.quantity });
+  // Décrément atomique du stock via RPC PostgreSQL (évite les race conditions).
+  // On passe un tableau d'objets {product_id, quantity} à la fonction batch.
+  const stockItems = items.map((it) => ({ product_id: it.productId, quantity: it.quantity }));
+  const { data: failedItems, error: stockError } = await supabase.rpc("decrement_multiple_product_stock", {
+    p_items: stockItems,
+    p_updated_at: now,
+  });
+
+  if (stockError) {
+    console.error("[Orders] Stock decrement RPC error:", stockError.message);
+    // Rollback: supprimer la commande et ses articles
+    await supabase.from("order_items").delete().eq("order_id", order.id);
+    await supabase.from("orders").delete().eq("id", order.id);
+    return res.status(500).json({ error: "Erreur lors de la mise à jour du stock." });
+  }
+
+  // failedItems est un tableau JSONB des produits qui ont échoué (stock insuffisant)
+  if (failedItems && failedItems.length > 0) {
+    const failed = failedItems[0];
+    const product = byId.get(failed.product_id);
+    const name = product?.name || failed.product_id;
+    // Rollback
+    await supabase.from("order_items").delete().eq("order_id", order.id);
+    await supabase.from("orders").delete().eq("id", order.id);
+    return res.status(409).json({ error: `Stock insuffisant pour ${name}` });
   }
 
   return res.status(201).json(mapOrder(order, orderItems));
@@ -198,26 +208,30 @@ router.patch(
       const orderItems = items || [];
 
       if (req.body.status === "cancelled" && order.status !== "cancelled") {
+        // Restaurer le stock via RPC atomique pour chaque article
         for (const item of orderItems) {
-          const { data: product } = await supabase
-            .from("products")
-            .select("stock")
-            .eq("id", item.product_id)
-            .maybeSingle();
-          if (product) {
-            await supabase
-              .from("products")
-              .update({ stock: Number(product.stock) + Number(item.quantity), updated_at: patch.updated_at })
-              .eq("id", item.product_id);
+          const { error: stockError } = await supabase.rpc("restore_product_stock", {
+            p_product_id: item.product_id,
+            p_quantity: item.quantity,
+            p_updated_at: patch.updated_at,
+          });
+          if (stockError) {
+            console.error("[Orders] Failed to restore stock for cancelled order:", stockError.message);
+            return res.status(500).json({ error: "Erreur lors de la restauration du stock." });
           }
         }
       } else if (order.status === "cancelled" && req.body.status !== "cancelled") {
+        // Réactiver : remettre le stock à la quantité commandée (annule la restauration précédente)
         for (const item of orderItems) {
-          const { error: stockError } = await supabase
-            .from("products")
-            .update({ stock: Number(item.quantity), updated_at: patch.updated_at })
-            .eq("id", item.product_id);
-          if (stockError) return res.status(409).json({ error: "Impossible de réactiver la commande (stock)" });
+          const { error: stockError } = await supabase.rpc("set_product_stock", {
+            p_product_id: item.product_id,
+            p_quantity: item.quantity,
+            p_updated_at: patch.updated_at,
+          });
+          if (stockError) {
+            console.error("[Orders] Failed to set stock for reactivated order:", stockError.message);
+            return res.status(409).json({ error: "Impossible de réactiver la commande (stock)" });
+          }
         }
       }
     }

@@ -8,10 +8,19 @@ function required(name, fallback = null) {
   return value;
 }
 
+/** Vérifie l'entropie minimale d'un secret (au moins 20 caractères uniques sur 32+). */
+function validateEntropy(secret, minUnique = 20) {
+  const uniqueChars = new Set(secret).size;
+  if (uniqueChars < minUnique) {
+    throw new Error(`JWT_SECRET entropie insuffisante : ${uniqueChars} caractères uniques (minimum ${minUnique}). Générez avec: openssl rand -base64 48`);
+  }
+}
+
 const jwtSecret = required("JWT_SECRET");
 if (jwtSecret.length < 32) {
   throw new Error("JWT_SECRET doit contenir au moins 32 caractères");
 }
+validateEntropy(jwtSecret);
 
 export const env = {
   port: Number(process.env.PORT) || 4000,

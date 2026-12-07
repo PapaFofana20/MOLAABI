@@ -49,6 +49,10 @@ router.post(
 router.delete(
   "/:id",
   asyncHandler(async (req, res) => {
+    // Le compte fallback (admin par variable d'env) ne peut pas gérer les autres admins
+    if (req.user?.adminId === "fallback") {
+      return res.status(403).json({ error: "Compte de secours : gestion des admins interdite." });
+    }
     if (req.params.id === req.user?.adminId) {
       return res.status(400).json({ error: "Impossible de supprimer son propre compte." });
     }

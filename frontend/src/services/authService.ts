@@ -24,6 +24,9 @@ interface LoginResponse {
 const store = createPersistedStore<AdminSession | null>(STORAGE_KEYS.session, () => null);
 const REFRESH_MARGIN_MS = 60_000;
 
+// Mutex pour éviter les appels refresh() concurrents (H-04)
+let refreshMutex: Promise<string> | null = null;
+
 async function post(path: string, body: unknown, token?: string): Promise<Response> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -65,24 +68,36 @@ export const authService = {
 
   /** Rafraîchit le jeton d'accès et remplace la session (rotation du refresh token). */
   async refresh(): Promise<string> {
+    // Si un refresh est déjà en cours, l'attendre (mutex)
+    if (refreshMutex) return refreshMutex;
+
     const current = store.get();
     if (!current?.refreshToken) {
       throw new Error("Session non rafraîchissable");
     }
-    const response = await post("/api/auth/refresh", { refreshToken: current.refreshToken });
-    if (!response.ok) {
-      store.set(null);
-      throw new Error("Session expirée");
-    }
-    const data = (await response.json()) as LoginResponse;
-    store.set({
-      ...current,
-      token: data.token,
-      refreshToken: data.refreshToken || current.refreshToken,
-      role: data.role || current.role,
-      expiresAt: data.expiresAt || new Date(Date.now() + 15 * 60_000).toISOString(),
-    });
-    return data.token;
+
+    refreshMutex = (async () => {
+      try {
+        const response = await post("/api/auth/refresh", { refreshToken: current.refreshToken });
+        if (!response.ok) {
+          store.set(null);
+          throw new Error("Session expirée");
+        }
+        const data = (await response.json()) as LoginResponse;
+        store.set({
+          ...current,
+          token: data.token,
+          refreshToken: data.refreshToken || current.refreshToken,
+          role: data.role || current.role,
+          expiresAt: data.expiresAt || new Date(Date.now() + 15 * 60_000).toISOString(),
+        });
+        return data.token;
+      } finally {
+        refreshMutex = null;
+      }
+    })();
+
+    return refreshMutex;
   },
 
   /** Retourne un jeton valide, en le rafraîchissant si nécessaire. */

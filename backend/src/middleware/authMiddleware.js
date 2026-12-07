@@ -4,7 +4,7 @@ import { verifyToken } from "../security/jwt.js";
  * Middleware d'authentification JWT.
  * Le token est attendu dans l'en-tête Authorization: Bearer <token>.
  */
-export function authenticateToken(req, res, next) {
+export async function authenticateToken(req, res, next) {
   const authHeader = req.headers["authorization"];
   const parts = typeof authHeader === "string" ? authHeader.split(" ") : [];
   if (parts.length !== 2 || parts[0] !== "Bearer" || !parts[1]) {
@@ -13,10 +13,11 @@ export function authenticateToken(req, res, next) {
   }
 
   try {
-    req.user = verifyToken(parts[1], "access");
+    req.user = await verifyToken(parts[1], "access");
     return next();
   } catch (err) {
     res.setHeader("WWW-Authenticate", "Bearer");
+    // verifyToken normalise maintenant l'erreur avec .status (401 pour expiration, 403 pour signature invalide)
     const status = err.status === 401 ? 401 : 403;
     return res.status(status).json({ error: "Token invalide ou expiré" });
   }

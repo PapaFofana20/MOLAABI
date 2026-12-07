@@ -39,6 +39,8 @@ const pick = (source, mapping, partial = false) => {
 export function mapProduct(row = {}) {
   const price = asNumber(row.price);
   const salePrice = row.sale_price == null ? null : asNumber(row.sale_price);
+  // salePrice >= 0 permet le prix promo à 0 (gratuit). On vérifie juste qu'il est < prix normal.
+  const effectiveSalePrice = salePrice !== null && salePrice >= 0 && salePrice < price ? salePrice : null;
   return {
     id: asString(row.id),
     slug: asString(row.slug),
@@ -46,7 +48,7 @@ export function mapProduct(row = {}) {
     shortDescription: asString(row.short_description ?? row.shortDescription),
     description: asString(row.description),
     price,
-    salePrice: salePrice !== null && salePrice > 0 && salePrice < price ? salePrice : null,
+    salePrice: effectiveSalePrice,
     categoryId: asString(row.category_id ?? row.categoryId),
     stock: Math.max(0, Math.floor(asNumber(row.stock))),
     sku: asString(row.sku),

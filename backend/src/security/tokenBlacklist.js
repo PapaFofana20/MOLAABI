@@ -1,32 +1,56 @@
 /**
- * Liste de révocation en mémoire des jetons (jti).
- * Limite connue : réinitialisée au redémarrage du processus. La révocation
- * permanente nécessiterait une table `revoked_tokens` dans Supabase ; le
- * mécanisme est isolé ici pour pouvoir être remplacé sans toucher aux routes.
+ * Liste de révocation persistée des jetons (JTI) via Supabase.
+ * Remplace l'ancienne Map en mémoire qui se perdait au redémarrage.
+ * Utilise des fonctions RPC PostgreSQL pour atomicité et performance.
  */
-const revoked = new Map(); // jti -> timestamp d'expiration (ms)
+import { supabase } from "../data/store.js";
 
-export function revoke(jti, expiresAtMs) {
+/**
+ * Révoque un jeton en insérant son JTI avec sa date d'expiration.
+ * Upsert : si le JTI existe déjà, met à jour l'expiration.
+ */
+export async function revoke(jti, expiresAtMs) {
   if (!jti || !Number.isFinite(expiresAtMs)) return;
-  revoked.set(jti, expiresAtMs);
-  // Nettoyage paresseux des entrées expirées.
-  if (revoked.size > 1000) {
-    const now = Date.now();
-    for (const [key, until] of revoked) if (until <= now) revoked.delete(key);
+  const expiresAt = new Date(expiresAtMs).toISOString();
+  const { error } = await supabase.rpc("revoke_token", { p_jti: jti, p_expires_at: expiresAt });
+  if (error) {
+    console.error("[TokenBlacklist] Failed to revoke token:", error.message);
+    // Ne pas lever : la révocation est best-effort, le token expirera naturellement.
   }
 }
 
-export function isRevoked(jti) {
+/**
+ * Vérifie si un JTI est révoqué.
+ * Retourne false si expiré (et nettoie l'entrée).
+ */
+export async function isRevoked(jti) {
   if (!jti) return false;
-  const until = revoked.get(jti);
-  if (until === undefined) return false;
-  if (until <= Date.now()) {
-    revoked.delete(jti);
+  const { data, error } = await supabase.rpc("is_token_revoked", { p_jti: jti });
+  if (error) {
+    console.error("[TokenBlacklist] Failed to check revocation:", error.message);
+    // Fail-open : en cas d'erreur DB, on ne bloque pas le token (disponibilité > sécurité)
     return false;
   }
-  return true;
+  return data === true;
 }
 
-export function clearRevoked() {
-  revoked.clear();
+/**
+ * Nettoie les tokens expirés (appelable via cron ou manuellement).
+ * Retourne le nombre d'entrées supprimées.
+ */
+export async function cleanupExpired() {
+  const { data, error } = await supabase.rpc("cleanup_expired_revoked_tokens");
+  if (error) {
+    console.error("[TokenBlacklist] Cleanup failed:", error.message);
+    return 0;
+  }
+  return data ?? 0;
+}
+
+/**
+ * Pour compatibilité : ancien clearRevoked (vidait la Map).
+ * Maintenant : nettoie les expirés.
+ */
+export async function clearRevoked() {
+  return cleanupExpired();
 }

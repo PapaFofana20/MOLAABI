@@ -44,31 +44,53 @@ function msFromNow(value) {
 }
 
 /** Vérifie signature, audience, émetteur, type et révocation. */
-export function verifyToken(token, expectedType = "access") {
-  const payload = jwt.verify(token, env.jwtSecret, {
-    algorithms: ["HS256"],
-    issuer: env.jwtIssuer,
-    audience: env.jwtAudience,
-  });
+export async function verifyToken(token, expectedType = "access") {
+  let payload;
+  try {
+    payload = jwt.verify(token, env.jwtSecret, {
+      algorithms: ["HS256"],
+      issuer: env.jwtIssuer,
+      audience: env.jwtAudience,
+    });
+  } catch (err) {
+    // Normaliser l'erreur pour le middleware
+    const error = new Error(err.message);
+    error.name = err.name; // 'TokenExpiredError', 'JsonWebTokenError', etc.
+    error.status = err.name === "TokenExpiredError" ? 401 : 403;
+    throw error;
+  }
+
   if (payload.type !== expectedType) {
     const error = new Error("Type de jeton invalide");
     error.status = 401;
     throw error;
   }
-  if (isRevoked(payload.jti)) {
+
+  if (await isRevoked(payload.jti)) {
     const error = new Error("Jeton révoqué");
     error.status = 401;
     throw error;
   }
+
   return payload;
 }
 
-/** Révoque un jeton (et son jti) en utilisant sa date d'expiration. */
-export function revokeToken(token) {
+/**
+ * Révoque un jeton après avoir vérifié sa signature.
+ * Empêche la révocation arbitraire via jwt.decode() non vérifié (H-03).
+ */
+export async function revokeToken(token) {
   try {
-    const payload = jwt.decode(token);
-    if (payload?.jti && payload?.exp) revoke(payload.jti, payload.exp * 1000);
+    // Vérifier la signature AVANT de révoquer
+    const payload = jwt.verify(token, env.jwtSecret, {
+      algorithms: ["HS256"],
+      issuer: env.jwtIssuer,
+      audience: env.jwtAudience,
+    });
+    if (payload?.jti && payload?.exp) {
+      await revoke(payload.jti, payload.exp * 1000);
+    }
   } catch {
-    /* jeton illisible : rien à révoquer */
+    // Jeton invalide ou expiré : rien à révoquer (déjà inutilisable)
   }
 }

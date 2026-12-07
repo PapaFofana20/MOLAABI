@@ -24,6 +24,12 @@ const phone = z
   .regex(/^\+?[0-9\s().-]{9,20}$/, "Numéro de téléphone invalide")
   .refine((v) => v.replace(/\D/g, "").length >= 9 && v.replace(/\D/g, "").length <= 15, "Numéro de téléphone invalide");
 
+/** Accepte les URLs HTTP(S) et les data URLs (base64) pour les uploads locaux. */
+const imageUrlSchema = z.string().refine(
+  (v) => /^https?:\/\//.test(v) || /^data:image\/[a-z]+;base64,/.test(v),
+  "L'image doit être une URL (http/https) ou une data URL base64",
+);
+
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(160),
   slug: z.string().trim().min(2).max(160),
@@ -34,7 +40,7 @@ export const productSchema = z.object({
   categoryId: z.string().min(1),
   stock: z.number().int().nonnegative(),
   sku: z.string().min(3).max(80),
-  images: z.array(z.string().url()).min(1, "Au moins une image requise").max(12),
+  images: z.array(imageUrlSchema).min(1, "Au moins une image requise").max(12),
   status: z.enum(["draft", "published", "archived"]),
   isNew: z.boolean().optional(),
   isBestSeller: z.boolean().optional(),
