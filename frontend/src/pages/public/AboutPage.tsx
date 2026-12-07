@@ -81,9 +81,6 @@ export default function AboutPage() {
       {/* Philosophie */}
       <section className="bg-brown py-20 text-ivory sm:py-28" aria-labelledby="philosophy-title">
         <Container>
-          <Reveal id="philosophy-title">
-            <SectionHeading eyebrow="Notre philosophie" title="Trois promesses, un seul sillage." />
-          </Reveal>
           <StaggeredReveal as="ul" className="mt-16 grid gap-px bg-gold/30 md:grid-cols-3" staggerDelay={150}>
             {about.pillars.map((p) => (
               <li key={p.number} className="bg-brown p-8 sm:p-10">
@@ -93,6 +90,9 @@ export default function AboutPage() {
               </li>
             ))}
           </StaggeredReveal>
+          <Reveal id="philosophy-title">
+            <SectionHeading eyebrow="Notre philosophie" title="Créer avec intention, sublimer avec sens" />
+          </Reveal>
         </Container>
       </section>
 
