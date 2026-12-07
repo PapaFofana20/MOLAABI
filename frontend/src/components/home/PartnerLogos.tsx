@@ -13,9 +13,9 @@ const partners = [
   { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, width: 1530, height: 527 },
 ];
 
-// Hauteur commune : augmentée pour que les logos soient plus visibles.
+// Hauteur commune : mobile plus grand pour remplir la cellule large (85vw).
 // object-contain garde le ratio, la largeur s'adapte automatiquement.
-const LOGO_HEIGHT = "h-16 sm:h-22 md:h-28 lg:h-32";
+const LOGO_HEIGHT = "h-20 sm:h-26 md:h-32 lg:h-36";
 
 // Deux groupes identiques défilent en continu. La piste a la largeur de l'écran
 // (jamais celle de son contenu) et recule exactement d'un groupe, en pixels :

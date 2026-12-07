@@ -173,9 +173,9 @@
    espacement et vitesse sont indépendants du chargement des images.
 ------------------------------------------------------------------- */
 .marquee {
-  /* Deux logos visibles à la fois sur mobile — cellule plus large = plus d'espace entre logos */
-  --logo-cell: 210px;
-  --marquee-duration: 11.4s;
+  /* Mobile : un logo dominant (~85% écran) + aperçu du suivant */
+  --logo-cell: 85vw;
+  --marquee-duration: 14s;
   position: relative;
   overflow: hidden;
 }
@@ -200,15 +200,17 @@
 
 @media (min-width: 640px) {
   .marquee {
-    --logo-cell: 250px;
-    --marquee-duration: 13.5s;
+    /* Tablette : un logo large (~70% écran) + aperçu du suivant */
+    --logo-cell: 70vw;
+    --marquee-duration: 16s;
   }
 }
 
 @media (min-width: 768px) {
   .marquee {
-    --logo-cell: 340px;
-    --marquee-duration: 18.5s;
+    /* Tablette landscape : ~60% écran */
+    --logo-cell: 60vw;
+    --marquee-duration: 19s;
   }
 }
 
