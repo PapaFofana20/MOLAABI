@@ -48,20 +48,25 @@ export function HeroSection() {
             Découvrez MOLAABI, un univers dédié aux senteurs, à l'élégance et à l'art de sublimer votre intérieur. Des créations pensées pour éveiller vos sens et apporter une touche de douceur à chaque instant.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Button to={ROUTES.shop} size="lg" iconRight="arrow_forward">
+            <Button
+              to={ROUTES.shop}
+              variant="dark"
+              size="lg"
+              iconRight="arrow_forward"
+              className="hover:bg-gold hover:text-brown"
+            >
               Découvrir la collection
             </Button>
-            <Button to={ROUTES.about} variant="ghost" size="lg" className="!px-4 underline-offset-8 hover:underline">
+            <Button
+              to={ROUTES.about}
+              variant="dark"
+              size="lg"
+              className="hover:bg-gold hover:text-brown !px-4 underline-offset-8 hover:underline"
+            >
               Notre histoire
             </Button>
           </div>
         </div>
-
-        <ul className="absolute bottom-8 left-12 hidden items-center gap-14 text-[11px] font-light uppercase tracking-[0.3em] text-brown/70 lg:flex" aria-label="Valeurs">
-          <li>Élégance</li>
-          <li>Intention</li>
-          <li>Essence</li>
-        </ul>
       </Container>
     </section>
   );

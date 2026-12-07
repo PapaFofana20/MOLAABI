@@ -8,7 +8,7 @@ export function NewsletterSection() {
     <section className="border-t border-gold/30 bg-champagne py-20 sm:py-24" aria-labelledby="newsletter-title">
       <Container>
         <StaggeredReveal as="div" className="mx-auto max-w-2xl text-center" staggerDelay={110}>
-          <Icon name="mail" weight={200} className="mb-5 text-gold-deep" style={{ fontSize: "52px" }} />
+          <Icon name="mail" weight={200} className="mb-5 text-gold-deep" style={{ fontSize: "80px" }} />
           <h2 id="newsletter-title" className="font-serif text-4xl text-brown sm:text-5xl">
             Entrez dans le cercle privilégié de MOLAABI.
           </h2>
