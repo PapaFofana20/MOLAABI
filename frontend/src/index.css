@@ -173,8 +173,9 @@
    espacement et vitesse sont indépendants du chargement des images.
 ------------------------------------------------------------------- */
 .marquee {
-  /* Mobile : un logo dominant (~85% écran) + aperçu du suivant */
-  --logo-cell: 85vw;
+  /* Mobile : cellule 90vw = logo centré + gap visuel égal de chaque côté.
+     Avec les scales par logo, les largeurs rendues sont ~égales → espacement constant. */
+  --logo-cell: 90vw;
   --marquee-duration: 14s;
   position: relative;
   overflow: hidden;
@@ -200,16 +201,16 @@
 
 @media (min-width: 640px) {
   .marquee {
-    /* Tablette : un logo large (~70% écran) + aperçu du suivant */
-    --logo-cell: 70vw;
+    /* Tablette : cellule 80vw + gap visuel égal */
+    --logo-cell: 80vw;
     --marquee-duration: 16s;
   }
 }
 
 @media (min-width: 768px) {
   .marquee {
-    /* Tablette landscape : ~60% écran */
-    --logo-cell: 60vw;
+    /* Tablette landscape : 70vw */
+    --logo-cell: 70vw;
     --marquee-duration: 19s;
   }
 }
