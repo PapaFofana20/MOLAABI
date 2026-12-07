@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { useProducts } from "@/hooks/useProducts";
@@ -15,19 +16,19 @@ export function FeaturedProducts() {
   return (
     <section className="bg-champagne/55 py-20 sm:py-28" aria-labelledby="featured-title">
       <Container>
-        <div id="featured-title">
+        <Reveal id="featured-title">
           <SectionHeading
             eyebrow="L'EXPÉRIENCE OLFACTIVE"
             title="Laissez les senteurs transformer votre intérieur."
             description="Avec MOLAABI, découvrez une nouvelle façon de parfumer vos espaces. Des instants parfumés qui enveloppent votre intérieur et créent une atmosphère chaleureuse, délicate et apaisante."
           />
-        </div>
-        <ProductGrid products={featured} className="mt-14" />
-        <div className="mt-16 text-center">
+        </Reveal>
+        <ProductGrid products={featured} className="mt-14" staggered staggerDelay={100} />
+        <Reveal className="mt-16 text-center" delay={180}>
           <Button to={ROUTES.shop} variant="secondary" size="lg" iconRight="arrow_forward">
             Voir toute la boutique
           </Button>
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

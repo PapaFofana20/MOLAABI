@@ -8,21 +8,20 @@ import { PartnerLogos } from "@/components/home/PartnerLogos";
 import { PromoCards } from "@/components/home/PromoCards";
 import { SplashScreen } from "@/components/home/SplashScreen";
 import { Testimonials } from "@/components/home/Testimonials";
-import { Reveal } from "@/components/ui/Reveal";
 
 export default function HomePage() {
   return (
     <>
       <SplashScreen />
       <HeroSection />
-      <Reveal><BenefitsBar /></Reveal>
-      <Reveal><CategoryArches /></Reveal>
-      <Reveal><PromoCards /></Reveal>
-      <Reveal><FeaturedProducts /></Reveal>
-      <Reveal><EditorialBanner /></Reveal>
-      <Reveal><PartnerLogos /></Reveal>
-      <Reveal><Testimonials /></Reveal>
-      <Reveal><NewsletterSection /></Reveal>
+      <BenefitsBar />
+      <CategoryArches />
+      <PromoCards />
+      <FeaturedProducts />
+      <EditorialBanner />
+      <PartnerLogos />
+      <Testimonials />
+      <NewsletterSection />
     </>
   );
 }

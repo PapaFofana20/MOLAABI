@@ -2,16 +2,17 @@ import { Link } from "react-router-dom";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { promoCards } from "@/locales/fr";
 
 export function PromoCards() {
   return (
     <section className="bg-ivory pb-20 sm:pb-28" aria-label="Collections à la une">
       <Container className="relative">
-        <div className="mb-12 text-center sm:max-w-2xl sm:mx-auto lg:mb-16">
+        <Reveal className="mb-12 text-center sm:max-w-2xl sm:mx-auto lg:mb-16">
           <SectionHeading eyebrow="Nos univers" title="Créez une atmosphère qui vous ressemble." />
-        </div>
-        <ul className="grid gap-5 md:grid-cols-3 lg:gap-7">
+        </Reveal>
+        <StaggeredReveal as="ul" className="grid gap-5 md:grid-cols-3 lg:gap-7" staggerDelay={150}>
           {promoCards.map((card) => (
             <li key={card.title}>
               <Link
@@ -40,7 +41,7 @@ export function PromoCards() {
               </Link>
             </li>
           ))}
-        </ul>
+        </StaggeredReveal>
       </Container>
     </section>
   );

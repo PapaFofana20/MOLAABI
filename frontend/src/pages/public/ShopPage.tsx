@@ -8,7 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
-import { Reveal } from "@/components/ui/Reveal";
+import { StaggeredReveal } from "@/components/ui/Reveal";
 import { ProductCardSkeleton } from "@/components/ui/Skeleton";
 import { useProducts } from "@/hooks/useProducts";
 import { useShopFilters } from "@/hooks/useShopFilters";
@@ -74,10 +74,10 @@ export default function ShopPage() {
         }
       />
 
-      <Reveal as="section" className="bg-ivory py-10 sm:py-14">
+      <section className="bg-ivory py-10 sm:py-14">
         <Container>
           {/* Catégories rapides */}
-          <div className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Catégories rapides">
+          <StaggeredReveal as="div" className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Catégories rapides" staggerDelay={60}>
             {[{ id: "all", name: "Tout" }, ...categories].map((c) => (
               <button
                 key={c.id}
@@ -91,10 +91,10 @@ export default function ShopPage() {
                 {c.name}
               </button>
             ))}
-          </div>
+          </StaggeredReveal>
 
           {/* Barre d'outils */}
-          <div className="mb-10 grid gap-4 border-y border-gold/30 py-4 sm:grid-cols-[1fr_auto] sm:items-center lg:grid-cols-[auto_1fr_auto] lg:gap-8">
+          <StaggeredReveal as="div" className="mb-10 grid gap-4 border-y border-gold/30 py-4 sm:grid-cols-[1fr_auto] sm:items-center lg:grid-cols-[auto_1fr_auto] lg:gap-8" staggerDelay={80}>
             <p className="text-sm text-brown/80" aria-live="polite">
               <span className="font-medium text-brown">{filtered.length}</span> produit{filtered.length > 1 ? "s" : ""}
               {state.query && <> pour « {state.query} »</>}
@@ -130,7 +130,7 @@ export default function ShopPage() {
                 <Icon name="expand_more" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gold-deep" />
               </div>
             </div>
-          </div>
+          </StaggeredReveal>
 
           <div className="grid gap-12 lg:grid-cols-[250px_1fr] xl:grid-cols-[270px_1fr]">
             <aside className="hidden lg:block" aria-label="Filtres">
@@ -144,11 +144,11 @@ export default function ShopPage() {
                 </p>
               )}
               {loading ? (
-                <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-8">
+                <StaggeredReveal as="div" className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-8" staggerDelay={80}>
                   {Array.from({ length: 6 }).map((_, i) => (
                     <ProductCardSkeleton key={i} />
                   ))}
-                </div>
+                </StaggeredReveal>
               ) : filtered.length === 0 ? (
                 <EmptyState
                   title="Aucun produit ne correspond"
@@ -157,7 +157,7 @@ export default function ShopPage() {
                 />
               ) : (
                 <>
-                  <ProductGrid products={shown} columns={3} />
+                  <ProductGrid products={shown} columns={3} staggered staggerDelay={80} />
                   <div className="mt-16 text-center">
                     <p className="mb-4 text-sm text-brown/65">
                       {shown.length} sur {filtered.length} produits affichés
@@ -176,7 +176,7 @@ export default function ShopPage() {
             </div>
           </div>
         </Container>
-      </Reveal>
+      </section>
 
       <Modal
         open={filtersOpen}

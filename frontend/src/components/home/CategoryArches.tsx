@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
 import { ROUTES } from "@/utils/constants";
+import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 
 // Sélections éditoriales fixes de la maison : elles ne dépendent pas des
 // catégories créées dans l'administration.
@@ -30,7 +31,7 @@ export function CategoryArches() {
   return (
     <section className="bg-ivory py-20 sm:py-28" aria-labelledby="categories-title">
       <Container>
-        <div id="categories-title">
+        <Reveal id="categories-title">
           <div className="mb-12 text-center sm:max-w-2xl sm:mx-auto lg:mb-16">
             <p className="mb-5 flex items-center justify-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
               <span className="h-px w-10 bg-gold-deep/70" />
@@ -43,8 +44,8 @@ export function CategoryArches() {
               </h2>
             </div>
           </div>
-        </div>
-        <ul className="mt-14 grid grid-cols-1 gap-y-14 sm:grid-cols-3 sm:gap-x-8 lg:gap-x-14">
+        </Reveal>
+        <StaggeredReveal as="ul" className="mt-14 grid grid-cols-1 gap-y-14 sm:grid-cols-3 sm:gap-x-8 lg:gap-x-14" staggerDelay={150}>
           {selections.map((selection) => (
             <li key={selection.title}>
               <Link to={`${ROUTES.shop}?categorie=${selection.category}`} className="block text-center transition-none">
@@ -62,7 +63,7 @@ export function CategoryArches() {
               </Link>
             </li>
           ))}
-        </ul>
+        </StaggeredReveal>
       </Container>
     </section>
   );

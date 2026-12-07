@@ -2,7 +2,7 @@ import { ContactForm } from "@/components/layout/ContactForm";
 import { PageHero } from "@/components/layout/PageHero";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
-import { Reveal } from "@/components/ui/Reveal";
+import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { useSettings } from "@/hooks/useSettings";
 
@@ -32,16 +32,17 @@ export default function ContactPage() {
         eyebrow="Service client"
         title="Chaque échange commence ici."
         description="Une question, un conseil olfactif ou une demande de cadeau ? Notre équipe vous répond avec plaisir."
+        animated
       />
-      <Reveal as="section" className="bg-ivory py-14 sm:py-20">
+      <section className="bg-ivory py-14 sm:py-20">
         <Container className="grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
-          <div>
+          <StaggeredReveal as="div" className="space-y-6" staggerDelay={100}>
             <h2 className="mb-8 font-serif text-4xl text-brown">Écrivez-nous.</h2>
             <ContactForm />
-          </div>
+          </StaggeredReveal>
 
-          <aside className="space-y-8" aria-label="Informations de contact">
-            <ul className="space-y-6 border border-gold/40 bg-champagne/60 p-7 sm:p-9">
+          <Reveal as="aside" className="space-y-8" direction="right" delay={100} blur={false} aria-label="Informations de contact">
+            <StaggeredReveal as="ul" className="space-y-6 border border-gold/40 bg-champagne/60 p-7 sm:p-9" staggerDelay={80}>
               {infos.map((i) => (
                 <li key={i.label} className="flex gap-4">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ivory text-gold-deep">
@@ -57,34 +58,36 @@ export default function ContactPage() {
                   </div>
                 </li>
               ))}
-            </ul>
+            </StaggeredReveal>
 
-            <div className="bg-brown p-7 text-ivory sm:p-9">
+            <StaggeredReveal as="div" className="bg-brown p-7 text-ivory sm:p-9 space-y-5" staggerDelay={100}>
               <h3 className="font-serif text-3xl">Service client</h3>
-              <ul className="mt-5 space-y-3 text-sm text-ivory/80">
+              <ul className="space-y-3 text-sm text-ivory/80">
                 <li className="flex gap-3"><Icon name="support_agent" className="text-[20px] text-gold" />Réponse sous 24 heures ouvrées</li>
                 <li className="flex gap-3"><Icon name="local_shipping" className="text-[20px] text-gold" />Suivi de livraison par téléphone</li>
                 <li className="flex gap-3"><Icon name="auto_awesome" className="text-[20px] text-gold" />Conseils olfactifs personnalisés</li>
               </ul>
-              <p className="mt-7 text-[11px] uppercase tracking-[0.26em] text-gold">Suivez-nous</p>
-              <div className="mt-3 flex gap-3">
-                {[
-                  { n: "instagram" as const, href: safeHttpUrl(settings.instagram), l: "Instagram" },
-                  { n: "facebook" as const, href: safeHttpUrl(settings.facebook), l: "Facebook" },
-                  { n: "tiktok" as const, href: safeHttpUrl(settings.tiktok), l: "TikTok" },
-                  { n: "whatsapp" as const, href: safeHttpUrl(`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`), l: "WhatsApp" },
-                ]
-                  .filter((s): s is { n: "instagram" | "facebook" | "tiktok" | "whatsapp"; href: string; l: string } => Boolean(s.href))
-                  .map((s) => (
-                  <a key={s.l} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.l} className="flex size-11 items-center justify-center rounded-full border border-gold/60 text-gold transition-colors hover:bg-gold hover:text-brown">
-                    <SocialIcon network={s.n} />
-                  </a>
-                ))}
+              <div>
+                <p className="mt-7 text-[11px] uppercase tracking-[0.26em] text-gold">Suivez-nous</p>
+                <div className="mt-3 flex gap-3">
+                  {[
+                    { n: "instagram" as const, href: safeHttpUrl(settings.instagram), l: "Instagram" },
+                    { n: "facebook" as const, href: safeHttpUrl(settings.facebook), l: "Facebook" },
+                    { n: "tiktok" as const, href: safeHttpUrl(settings.tiktok), l: "TikTok" },
+                    { n: "whatsapp" as const, href: safeHttpUrl(`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`), l: "WhatsApp" },
+                  ]
+                    .filter((s): s is { n: "instagram" | "facebook" | "tiktok" | "whatsapp"; href: string; l: string } => Boolean(s.href))
+                    .map((s) => (
+                    <a key={s.l} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.l} className="flex size-11 items-center justify-center rounded-full border border-gold/60 text-gold transition-colors hover:bg-gold hover:text-brown">
+                      <SocialIcon network={s.n} />
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
-          </aside>
+            </StaggeredReveal>
+          </Reveal>
         </Container>
-      </Reveal>
+      </section>
     </>
   );
 }

@@ -1,12 +1,13 @@
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
+import { StaggeredReveal } from "@/components/ui/Reveal";
 import { benefits } from "@/locales/fr";
 
 export function BenefitsBar() {
   return (
     <section aria-label="Nos engagements" className="border-y border-gold/30 bg-champagne">
       <Container>
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 gap-6 lg:divide lg:divide-gold/40">
+        <StaggeredReveal as="ul" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 gap-6 lg:divide lg:divide-gold/40" staggerDelay={100}>
           {benefits.map((b) => (
             <li
               key={b.title}
@@ -19,7 +20,7 @@ export function BenefitsBar() {
               </div>
             </li>
           ))}
-        </ul>
+        </StaggeredReveal>
       </Container>
     </section>
   );

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
+import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { cn } from "@/utils/cn";
 
 const partners = [
@@ -83,24 +84,29 @@ function LogoGroup({ clone = false }: { clone?: boolean }) {
 export function PartnerLogos() {
   return (
     <section className="border-y border-gold/25 bg-ivory py-16 sm:py-20" aria-labelledby="partners-title">
-      <Container className="text-center">
-        <p className="mb-5 flex items-center justify-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
-          <span className="h-px w-10 bg-gold-deep/70" />
-          Partenaires & confiance
-          <span className="h-px w-10 bg-gold-deep/70" />
-        </p>
-        <h2 id="partners-title" className="font-serif text-4xl font-normal leading-tight text-brown sm:text-5xl">
-          Ils nous font confiance
-        </h2>
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brown/75">
-          De la banque à l&apos;immobilier, des groupes qui partagent notre exigence choisissent MOLAABI pour offrir à leurs clients
-          et à leurs équipes une expérience sensorielle singulière. Une confiance qui se construit dans le détail, jour après jour.
-        </p>
+      <Container>
+        <StaggeredReveal as="div" className="text-center" staggerDelay={110}>
+          <p className="mb-5 flex items-center justify-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
+            <span className="h-px w-10 bg-gold-deep/70" />
+            Partenaires & confiance
+            <span className="h-px w-10 bg-gold-deep/70" />
+          </p>
+          <h2 id="partners-title" className="font-serif text-4xl font-normal leading-tight text-brown sm:text-5xl">
+            Ils nous font confiance
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brown/75">
+            De la banque à l&apos;immobilier, des groupes qui partagent notre exigence choisissent MOLAABI pour offrir à leurs clients
+            et à leurs équipes une expérience sensorielle singulière. Une confiance qui se construit dans le détail, jour après jour.
+          </p>
+        </StaggeredReveal>
       </Container>
 
       {/* Pas de pause au survol : le défilement reste continu en toutes circonstances. */}
-      <div
+      <Reveal
+        as="div"
         className="marquee mt-12 select-none"
+        delay={160}
+        blur={false}
         style={{ "--shift-mobile": `-${MOBILE_GROUP_WIDTH}px` } as CSSProperties}
         role="group"
         aria-label="Logos de nos partenaires"
@@ -111,7 +117,7 @@ export function PartnerLogos() {
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-ivory to-transparent sm:w-28" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-ivory to-transparent sm:w-28" aria-hidden="true" />
-      </div>
+      </Reveal>
     </section>
   );
 }

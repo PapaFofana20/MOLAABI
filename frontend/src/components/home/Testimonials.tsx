@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
+import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { testimonials } from "@/locales/fr";
 
@@ -15,10 +16,10 @@ export function Testimonials() {
   return (
     <section className="bg-ivory py-20 sm:py-28" aria-labelledby="testimonials-title">
       <Container>
-        <div id="testimonials-title">
+        <Reveal id="testimonials-title">
           <SectionHeading eyebrow="VOS IMPRESSIONS" title="MOLAABI, au cœur de vos instants précieux." />
-        </div>
-        <div className="mx-auto mt-14 flex max-w-4xl items-center gap-3 sm:gap-8">
+        </Reveal>
+        <Reveal className="mx-auto mt-14 flex max-w-4xl items-center gap-3 sm:gap-8" delay={120}>
           <button type="button" className={arrow} onClick={() => go(-1)} aria-label="Avis précédent">
             <Icon name="arrow_back" className="text-[22px]" />
           </button>
@@ -41,12 +42,12 @@ export function Testimonials() {
           <button type="button" className={arrow} onClick={() => go(1)} aria-label="Avis suivant">
             <Icon name="arrow_forward" className="text-[22px]" />
           </button>
-        </div>
-        <div className="mt-8 flex justify-center gap-2" aria-hidden="true">
+        </Reveal>
+        <Reveal className="mt-8 flex justify-center gap-2" delay={220} aria-hidden="true">
           {testimonials.map((_, i) => (
             <span key={i} className={`h-px transition-all ${i === index ? "w-10 bg-gold-deep" : "w-5 bg-gold/60"}`} />
           ))}
-        </div>
+        </Reveal>
       </Container>
     </section>
   );
