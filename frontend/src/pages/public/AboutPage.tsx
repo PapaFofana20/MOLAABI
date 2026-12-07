@@ -3,6 +3,7 @@ import { ProductGrid } from "@/components/products/ProductGrid";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
+import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useProducts } from "@/hooks/useProducts";
 import { about } from "@/locales/fr";
@@ -56,7 +57,7 @@ export default function AboutPage() {
       </section>
 
       {/* Marque */}
-      <section className="bg-ivory py-20 sm:py-28">
+      <Reveal as="section" className="bg-ivory py-20 sm:py-28">
         <Container>
           <Split eyebrow="La maison" title="Laissez la douceur s'inviter chez vous." image={IMAGES.aboutMaison} imageAlt="Trois huiles parfumées MOLAABI — Shalimar, Bideew et Velvet — sur la pierre et le lin" reverse>
             <p className="text-gold-deep">
@@ -71,10 +72,10 @@ export default function AboutPage() {
             <Button to={ROUTES.shop} variant="secondary" iconRight="arrow_forward">Explorer la collection</Button>
           </Split>
         </Container>
-      </section>
+      </Reveal>
 
       {/* Philosophie */}
-      <section className="bg-brown py-20 text-ivory sm:py-28" aria-labelledby="philosophy-title">
+      <Reveal as="section" className="bg-brown py-20 text-ivory sm:py-28" aria-labelledby="philosophy-title">
         <Container>
           <div id="philosophy-title">
             <SectionHeading eyebrow="Notre philosophie" title="Trois promesses, un seul sillage." />
@@ -89,9 +90,9 @@ export default function AboutPage() {
             ))}
           </ul>
         </Container>
-      </section>
+      </Reveal>
 
-      <section className="bg-ivory py-20 sm:py-28" aria-labelledby="founder-title">
+      <Reveal as="section" className="bg-ivory py-20 sm:py-28" aria-labelledby="founder-title">
         <Container>
           <Split eyebrow="Inspiration" title="La vision MOLAABI." image={IMAGES.aboutLala} imageAlt="Photographie officielle de Lala Gaye">
             <blockquote className="mt-7 font-serif text-[1.5rem] leading-relaxed text-brown/80 sm:text-xl sm:leading-[1.7]">
@@ -105,10 +106,10 @@ export default function AboutPage() {
             </div>
           </Split>
         </Container>
-      </section>
+      </Reveal>
 
       {/* Univers */}
-      <section className="bg-champagne/55 py-20 sm:py-28">
+      <Reveal as="section" className="bg-champagne/55 py-20 sm:py-28">
         <Container className="space-y-24 sm:space-y-32">
           <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace." image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche" reverse>
             <p className="text-gold-deep">
@@ -144,10 +145,10 @@ export default function AboutPage() {
             <Button to={`${ROUTES.shop}?categorie=encens`} variant="secondary" iconRight="arrow_forward">Découvrir les encens</Button>
           </Split>
         </Container>
-      </section>
+      </Reveal>
 
       {/* Sélection */}
-      <section className="bg-ivory py-20 sm:py-28" aria-labelledby="selection-title">
+      <Reveal as="section" className="bg-ivory py-20 sm:py-28" aria-labelledby="selection-title">
         <Container>
           <div id="selection-title">
             <SectionHeading eyebrow="Notre sélection" title="De la matière à l'écrin." description="Chaque produit suit le même parcours exigeant avant de vous parvenir." />
@@ -164,10 +165,10 @@ export default function AboutPage() {
           </ol>
           {picks.length > 0 && <ProductGrid products={picks} className="mt-20" />}
         </Container>
-      </section>
+      </Reveal>
 
       {/* Citation */}
-      <section className="relative isolate overflow-hidden bg-brown py-24 text-center text-ivory sm:py-32">
+      <Reveal as="section" className="relative isolate overflow-hidden bg-brown py-24 text-center text-ivory sm:py-32">
         <img src={IMAGES.aboutQuote} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-30" />
         <Container className="max-w-3xl">
           <Icon name="format_quote" filled className="text-[48px] text-gold" />
@@ -178,7 +179,7 @@ export default function AboutPage() {
             <Button to={ROUTES.contact} variant="outlineLight" size="lg">Nous écrire</Button>
           </div>
         </Container>
-      </section>
+      </Reveal>
     </>
   );
 }

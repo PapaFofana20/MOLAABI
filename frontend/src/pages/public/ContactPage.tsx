@@ -2,6 +2,7 @@ import { ContactForm } from "@/components/layout/ContactForm";
 import { PageHero } from "@/components/layout/PageHero";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
+import { Reveal } from "@/components/ui/Reveal";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { useSettings } from "@/hooks/useSettings";
 
@@ -32,7 +33,7 @@ export default function ContactPage() {
         title="Chaque échange commence ici."
         description="Une question, un conseil olfactif ou une demande de cadeau ? Notre équipe vous répond avec plaisir."
       />
-      <section className="bg-ivory py-14 sm:py-20">
+      <Reveal as="section" className="bg-ivory py-14 sm:py-20">
         <Container className="grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <div>
             <h2 className="mb-8 font-serif text-4xl text-brown">Écrivez-nous.</h2>
@@ -83,7 +84,7 @@ export default function ContactPage() {
             </div>
           </aside>
         </Container>
-      </section>
+      </Reveal>
     </>
   );
 }

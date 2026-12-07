@@ -1,30 +1,58 @@
+import type { CSSProperties } from "react";
 import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/utils/cn";
 
-// Tailles par logo pour égaliser l'apparence visuelle.
-// scale = multiplicateur de la hauteur de base (compense le ratio d'aspect).
-// haske (4.8:1 très large) = 1.0 (référence)
-// bankOfAfrica (2.9:1 large) = 1.15 (légèrement plus haut)
-// sablux (1.6:1 haut) = 1.35 (réduit pour harmonie)
-// mitreli (1.1:1 carré) = 1.55 (réduit pour harmonie)
 const partners = [
-  { name: "haské", logo: IMAGES.partners.haske, width: 1367, height: 284, scale: 1.0 },
-  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, width: 1220, height: 759, scale: 1.35 },
-  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, width: 1219, height: 1089, scale: 1.55 },
-  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, width: 1530, height: 527, scale: 1.15 },
+  { name: "haské", logo: IMAGES.partners.haske, width: 1367, height: 284 },
+  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, width: 1220, height: 759 },
+  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, width: 1219, height: 1089 },
+  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, width: 1530, height: 527 },
 ];
 
-// Hauteur de base (mobile) — les scales s'appliquent dessus.
-const BASE_HEIGHT = 80; // px (≈ h-20)
+// Égaliser la HAUTEUR ne suffit pas : un logo très large (haské, 4.8:1) occupe
+// alors 4× plus de surface qu'un logo carré (Mitrelli, 1.1:1) et paraît donc
+// beaucoup plus grand. On égalise la SURFACE affichée (largeur × hauteur),
+// qui est ce qui donne l'impression visuelle de "même taille".
+// `square` est le côté d'un logo carré hypothétique à chaque breakpoint :
+// pour un logo de ratio r, hauteur = square / √r (donc surface = square²).
+// Mobile : logos agrandis (104 au lieu de 78) et gouttière réduite à 40 px.
+const MOBILE_SQUARE = 104;
+const MOBILE_GAP = 40;
+const SIZES = [
+  { cssVar: "--logo-h", square: MOBILE_SQUARE },
+  { cssVar: "--logo-h-sm", square: 112 },
+  { cssVar: "--logo-h-md", square: 120 },
+  { cssVar: "--logo-h-lg", square: 136 },
+] as const;
 
-function getHeightClass(scale: number): string {
-  const h = Math.round(BASE_HEIGHT * scale);
-  const sm = Math.round(h * 1.3);
-  const md = Math.round(h * 1.6);
-  const lg = Math.round(h * 1.8);
-  return `h-[${h}px] sm:h-[${sm}px] md:h-[${md}px] lg:h-[${lg}px]`;
+function logoHeight(ratio: number, square: number): number {
+  return Math.round(square / Math.sqrt(ratio));
 }
+
+function logoStyle(width: number, height: number): CSSProperties {
+  const ratio = width / height;
+  const style: Record<string, string> = {};
+  for (const { cssVar, square } of SIZES) {
+    style[cssVar] = `${logoHeight(ratio, square)}px`;
+  }
+  return style as CSSProperties;
+}
+
+function cellStyle(width: number, height: number): CSSProperties {
+  // Sur mobile, chaque cellule épouse son logo + une gouttière identique :
+  // l'écart entre deux logos est donc le même partout, et réduit.
+  const ratio = width / height;
+  const mobileWidth = Math.round(logoHeight(ratio, MOBILE_SQUARE) * ratio);
+  return { "--cell": `${mobileWidth + MOBILE_GAP}px` } as CSSProperties;
+}
+
+// Largeur d'un groupe sur mobile = somme des cellules. La piste recule
+// exactement de cette valeur pour boucler sans saut (voir keyframes CSS).
+const MOBILE_GROUP_WIDTH = partners.reduce((total, partner) => {
+  const ratio = partner.width / partner.height;
+  return total + Math.round(logoHeight(ratio, MOBILE_SQUARE) * ratio) + MOBILE_GAP;
+}, 0);
 
 // Deux groupes identiques défilent en continu. La piste a la largeur de l'écran
 // (jamais celle de son contenu) et recule exactement d'un groupe, en pixels :
@@ -33,9 +61,9 @@ function getHeightClass(scale: number): string {
 // ou sur un navigateur qui gère mal les très larges éléments animés (Safari sur iPhone).
 function LogoGroup({ clone = false }: { clone?: boolean }) {
   return (
-    <div className={cn("marquee-group", !clone && "pl-[10vw]")} aria-hidden={clone ? true : undefined}>
+    <div className={cn("marquee-group", !clone && "pl-[8vw]")} aria-hidden={clone ? true : undefined}>
       {partners.map((partner) => (
-        <div key={partner.name} className="marquee-cell">
+        <div key={partner.name} className="marquee-cell" style={cellStyle(partner.width, partner.height)}>
           <img
             src={partner.logo}
             alt={clone ? "" : partner.name}
@@ -43,10 +71,8 @@ function LogoGroup({ clone = false }: { clone?: boolean }) {
             height={partner.height}
             decoding="async"
             draggable={false}
-            className={cn(
-              "w-auto shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100",
-              getHeightClass(partner.scale)
-            )}
+            className="partner-logo shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100"
+            style={logoStyle(partner.width, partner.height)}
           />
         </div>
       ))}
@@ -73,7 +99,12 @@ export function PartnerLogos() {
       </Container>
 
       {/* Pas de pause au survol : le défilement reste continu en toutes circonstances. */}
-      <div className="marquee mt-12 select-none" role="group" aria-label="Logos de nos partenaires">
+      <div
+        className="marquee mt-12 select-none"
+        style={{ "--shift-mobile": `-${MOBILE_GROUP_WIDTH}px` } as CSSProperties}
+        role="group"
+        aria-label="Logos de nos partenaires"
+      >
         <div className="marquee-track">
           <LogoGroup />
           <LogoGroup clone />

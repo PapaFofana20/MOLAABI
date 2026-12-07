@@ -167,23 +167,22 @@
 
 /* ------------------------------------------------------------------
    Défilement des logos partenaires
-   Chaque logo occupe une case de largeur fixe (--logo-cell) : les écarts
-   sont donc identiques partout. La piste a la largeur de l'écran et recule
-   exactement d'un groupe (4 cases), la boucle est continue. Largeur,
-   espacement et vitesse sont indépendants du chargement des images.
+   Mobile : chaque cellule épouse son logo + une gouttière fixe (--cell) :
+   les écarts entre logos sont identiques et serrés. À partir de 640px,
+   on revient à la cellule fixe (--logo-cell) et à l'animation d'origine.
+   Deux animations distinctes (valeurs entières en px sur mobile) évitent
+   toute variable imbriquée dans un transform animé, source de bugs sur
+   Safari/iOS. La boucle reste continue, sans mesure ni dépendance aux images.
 ------------------------------------------------------------------- */
 .marquee {
-  /* Mobile : cellule 90vw = logo centré + gap visuel égal de chaque côté.
-     Avec les scales par logo, les largeurs rendues sont ~égales → espacement constant. */
-  --logo-cell: 90vw;
-  --marquee-duration: 14s;
+  --marquee-duration: 11s; /* mobile : ~73 px/s */
   position: relative;
   overflow: hidden;
 }
 
 .marquee-track {
   display: flex;
-  animation: marquee var(--marquee-duration) linear infinite;
+  animation: marquee-mobile var(--marquee-duration) linear infinite;
 }
 
 .marquee-group {
@@ -196,23 +195,39 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--logo-cell);
+  width: var(--cell);
+}
+
+/* Hauteur propre à chaque logo (--logo-h), calculée pour que tous occupent la
+   même surface : les logos larges sont moins hauts, les carrés plus hauts,
+   et l'œil les perçoit de la même taille. object-contain garde les proportions. */
+.partner-logo {
+  width: auto;
+  height: var(--logo-h);
 }
 
 @media (min-width: 640px) {
+  .partner-logo { height: var(--logo-h-sm); }
   .marquee {
-    /* Tablette : cellule 80vw + gap visuel égal */
+    /* Tablette : cellule 80vw — logos taille normale + aperçu suivant */
     --logo-cell: 80vw;
     --marquee-duration: 16s;
   }
+  .marquee-track { animation-name: marquee-desktop; }
+  .marquee-cell { width: var(--logo-cell); }
 }
 
 @media (min-width: 768px) {
+  .partner-logo { height: var(--logo-h-md); }
   .marquee {
     /* Tablette landscape : 70vw */
     --logo-cell: 70vw;
     --marquee-duration: 19s;
   }
+}
+
+@media (min-width: 1024px) {
+  .partner-logo { height: var(--logo-h-lg); }
 }
 
 /* Grands écrans : un groupe couvre exactement la largeur, environ 65 px/s */
@@ -235,7 +250,77 @@
   }
 }
 
-@keyframes marquee {
+/* Mobile : valeur de translation complète (-805px), calculée en JS.
+   Aucun calcul CSS dans le transform animé : compatibilité Safari/iOS. */
+@keyframes marquee-mobile {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--shift-mobile), 0, 0); }
+}
+
+/* Tablette et desktop : animation d'origine, inchangée. */
+@keyframes marquee-desktop {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(calc(-4 * var(--logo-cell)), 0, 0); }
+}
+
+/* ------------------------------------------------------------------
+   Connexion administrateur — panneau visuel
+   Composition abstraite : formes douces et lumière, uniquement dans
+   les teintes MOLAABI (ivoire, champagne, or, brun). Aucune image,
+   aucun dégradé froid, aucune couleur étrangère à la charte.
+------------------------------------------------------------------- */
+.login-art {
+  background:
+    radial-gradient(80% 70% at 6% 4%, rgba(247, 243, 234, 0.96) 0%, rgba(247, 243, 234, 0) 72%),
+    radial-gradient(70% 65% at 82% 12%, rgba(220, 175, 27, 0.3) 0%, rgba(220, 175, 27, 0) 72%),
+    radial-gradient(85% 80% at 10% 94%, rgba(184, 144, 18, 0.24) 0%, rgba(184, 144, 18, 0) 72%),
+    radial-gradient(75% 70% at 94% 90%, rgba(59, 48, 40, 0.18) 0%, rgba(59, 48, 40, 0) 72%),
+    linear-gradient(135deg, #e8ddcc 0%, #f7f3ea 52%, #e8ddcc 100%);
+}
+
+.login-art::before,
+.login-art::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.login-art::before {
+  top: -30%;
+  right: -24%;
+  width: 78%;
+  height: 78%;
+  background: radial-gradient(circle, rgba(247, 243, 234, 0.8) 0%, rgba(247, 243, 234, 0) 70%);
+}
+
+.login-art::after {
+  bottom: -36%;
+  left: -22%;
+  width: 72%;
+  height: 72%;
+  background: radial-gradient(circle, rgba(220, 175, 27, 0.22) 0%, rgba(220, 175, 27, 0) 72%);
+}
+
+/* ------------------------------------------------------------------
+   Apparition des sections au défilement (pages publiques)
+   Mouvement volontairement court et discret : simple montée + fondu.
+------------------------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }

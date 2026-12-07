@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
+import { Reveal } from "@/components/ui/Reveal";
 import { ProductCardSkeleton } from "@/components/ui/Skeleton";
 import { useProducts } from "@/hooks/useProducts";
 import { useShopFilters } from "@/hooks/useShopFilters";
@@ -73,7 +74,7 @@ export default function ShopPage() {
         }
       />
 
-      <section className="bg-ivory py-10 sm:py-14">
+      <Reveal as="section" className="bg-ivory py-10 sm:py-14">
         <Container>
           {/* Catégories rapides */}
           <div className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Catégories rapides">
@@ -175,7 +176,7 @@ export default function ShopPage() {
             </div>
           </div>
         </Container>
-      </section>
+      </Reveal>
 
       <Modal
         open={filtersOpen}

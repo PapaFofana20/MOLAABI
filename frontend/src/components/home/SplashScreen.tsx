@@ -1,18 +1,27 @@
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 
-export function SplashScreen() {
-  const [visible, setVisible] = useState(true);
+type Phase = "visible" | "fading" | "hidden";
 
-  // Le splash s'affiche pendant 4 secondes puis disparaît
+export function SplashScreen() {
+  const [phase, setPhase] = useState<Phase>("visible");
+
+  // Le splash s'affiche pendant 4 secondes, puis s'efface progressivement.
   useEffect(() => {
-    const timer = window.setTimeout(() => setVisible(false), 4000);
+    const timer = window.setTimeout(() => setPhase("fading"), 4000);
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Verrouillage du scroll pendant l'affichage du splash
+  // On ne démonte l'écran qu'une fois le fondu terminé.
   useEffect(() => {
-    if (!visible) return;
+    if (phase !== "fading") return;
+    const timer = window.setTimeout(() => setPhase("hidden"), 1000);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
+  // Verrouillage du scroll jusqu'à la disparition complète du splash.
+  useEffect(() => {
+    if (phase === "hidden") return;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
@@ -20,17 +29,19 @@ export function SplashScreen() {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
     };
-  }, [visible]);
+  }, [phase]);
 
-  if (!visible) return null;
+  if (phase === "hidden") return null;
 
   return (
     <div
       role="status"
       aria-label="Chargement"
-      aria-hidden={!visible}
-      onClick={() => setVisible(false)}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ivory"
+      aria-hidden={phase === "fading"}
+      onClick={() => setPhase("fading")}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-ivory transition-opacity duration-1000 ease-in-out ${
+        phase === "fading" ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
     >
       {/* Classes statiques : Tailwind ne génère pas les classes construites dynamiquement
           (scale-${...}), le logo doit donc avoir sa taille réelle ici, sans transformation. */}
