@@ -1,20 +1,38 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/FormField";
-import { Logo } from "@/components/ui/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import { ROUTES } from "@/utils/constants";
 
 const inputClass =
-  "w-full rounded-2xl border bg-ivory px-4 py-3 text-sm font-medium text-brown transition-colors duration-200 hover:border-gold-deep/70 focus:border-gold-deep focus:outline-none focus:ring-1 focus:ring-gold-deep";
+  "w-full rounded-xl border bg-ivory px-4 py-2.5 text-[13px] font-medium text-brown transition-colors duration-200 hover:border-gold-deep focus:border-gold-deep focus:outline-none focus:ring-1 focus:ring-gold-deep";
 
-const errorClass = "text-xs font-semibold text-brown";
+/** Petit soleil doré, repris du bandeau de l'image de référence. */
+function SunburstMark() {
+  const rays = Array.from({ length: 12 }, (_, i) => {
+    const angle = (i * Math.PI) / 6;
+    return (
+      <line
+        key={i}
+        x1={12 + Math.cos(angle) * 4.5}
+        y1={12 + Math.sin(angle) * 4.5}
+        x2={12 + Math.cos(angle) * 10.5}
+        y2={12 + Math.sin(angle) * 10.5}
+      />
+    );
+  });
+
+  return (
+    <svg viewBox="0 0 24 24" className="size-8 text-gold" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      {rays}
+    </svg>
+  );
+}
 
 /** Icônes SVG locales : aucune dépendance à une police d'icônes externe. */
 function EyeIcon({ off = false }: { off?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M2.4 12s3.6-6 9.6-6 9.6 6 9.6 6-3.6 6-9.6 6-9.6-6-9.6-6Z" />
       <circle cx="12" cy="12" r="2.7" />
       {off && <path d="M4 20 20 4" />}
@@ -24,7 +42,7 @@ function EyeIcon({ off = false }: { off?: boolean }) {
 
 function ArrowBackIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M19 12H5" />
       <path d="m11 6-6 6 6 6" />
     </svg>
@@ -68,53 +86,57 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-champagne/25 px-4 py-10 font-admin text-brown sm:px-8 lg:py-14">
-      <main className="w-full max-w-[1180px]">
-        <div className="overflow-hidden rounded-[28px] bg-ivory shadow-[0_35px_90px_-45px_rgba(59,48,40,0.45)] sm:rounded-[36px]">
-          <div className="grid min-w-0 md:grid-cols-[42%_58%] lg:grid-cols-[46%_54%]">
-            {/* Panneau visuel — composition abstraite dans la palette MOLAABI */}
-            <section className="login-art relative m-2.5 flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[22px] p-7 sm:m-3 sm:min-h-[270px] sm:rounded-[28px] sm:p-9 lg:m-3.5 lg:min-h-[640px] lg:p-11">
+    <div className="flex min-h-dvh items-center justify-center bg-brown px-3 py-3 font-admin text-brown sm:px-6 sm:py-4">
+      <main className="w-full max-w-[1080px]">
+        <div className="overflow-hidden rounded-[24px] bg-ivory shadow-[0_35px_90px_-40px_rgba(0,0,0,0.65)] sm:rounded-[30px]">
+          <div className="grid min-w-0 p-2.5 sm:p-3 lg:grid-cols-[45%_55%] lg:min-h-[min(660px,calc(100dvh-48px))]">
+            {/* Panneau visuel : palette MOLAABI, lumière dorée en bas à gauche */}
+            <section className="login-art relative hidden flex-col justify-between overflow-hidden rounded-[20px] p-8 sm:rounded-[24px] lg:flex lg:p-10">
               <div className="relative z-10">
-                <span
-                  aria-hidden="true"
-                  className="flex size-9 items-center justify-center rounded-full border border-gold/60 text-[17px] leading-none text-gold-deep sm:size-10"
-                >
+                <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full border border-gold/60 text-[17px] leading-none text-gold">
                   ✦
                 </span>
               </div>
 
-              <div className="relative z-10 max-w-[22rem]">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-gold-deep sm:text-[11px]">
+              <div className="relative z-10 max-w-[23rem]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-gold">
                   L&apos;univers MOLAABI
                 </p>
-                <h2 className="mt-3 font-serif text-[clamp(1.75rem,3.2vw,3rem)] font-normal leading-[1.12] text-brown">
-                  Chaque détail compte. Chaque création raconte une histoire.
+                <h2 className="mt-4 text-[clamp(2rem,3.1vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.02em] text-ivory">
+                  L&apos;élégance
+                  <br />
+                  se construit
+                  <br />
+                  dans le détail.
                 </h2>
               </div>
             </section>
 
-            {/* Panneau de connexion */}
-            <section className="flex min-w-0 items-center justify-center px-6 py-12 sm:px-10 lg:px-14 xl:px-20">
-              <div className="w-full max-w-[400px]">
-                <div className="flex justify-center">
-                  <Logo tone="dark" size="lg" to={null} />
-                </div>
+            {/* Formulaire */}
+            <section className="flex min-w-0 items-center justify-center px-5 py-6 sm:px-10 sm:py-8 lg:px-16">
+              <div className="w-full max-w-[380px]">
+                <SunburstMark />
 
-                <h1 className="mt-10 text-center font-serif text-[2rem] font-normal leading-tight text-brown sm:text-[2.4rem]">
-                  Connexion administrateur
+                <h1 className="mt-4 text-[34px] font-medium leading-tight tracking-[-0.03em] text-brown sm:text-[38px]">
+                  Connexion
                 </h1>
-                <p className="mx-auto mt-4 max-w-[22rem] text-center text-[13px] leading-relaxed text-brown/60">
-                  Retrouvez votre espace de gestion et pilotez votre activité en toute simplicité.
+                <p className="mt-2 text-[13px] leading-relaxed text-brown/60">
+                  Bienvenue dans l&apos;espace administrateur MOLAABI.
                 </p>
 
-                <form onSubmit={submit} noValidate className="mt-9 space-y-5">
+                <div className="my-5 h-px w-full bg-gold/40 lg:my-7" aria-hidden="true" />
+
+                <form onSubmit={submit} noValidate className="space-y-3 lg:space-y-4">
                   {error && (
-                    <p role="alert" className="rounded-xl border border-gold/40 bg-champagne px-4 py-3 text-[13px] font-semibold text-brown">
+                    <p role="alert" className="rounded-lg border border-gold/50 bg-champagne/70 px-4 py-2.5 text-[12px] font-semibold text-brown">
                       {error}
                     </p>
                   )}
 
-                  <Field variant="admin" label="Adresse e-mail" htmlFor="admin-email">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="admin-email" className="text-[12px] font-medium text-brown/65">
+                      Adresse e-mail
+                    </label>
                     <input
                       id="admin-email"
                       type="email"
@@ -130,11 +152,16 @@ export default function AdminLoginPage() {
                       className={`${inputClass} ${fieldErrors.identifier ? "border-brown ring-1 ring-brown" : "border-gold/55"}`}
                     />
                     {fieldErrors.identifier && (
-                      <p id="admin-email-error" role="alert" className={errorClass}>{fieldErrors.identifier}</p>
+                      <p id="admin-email-error" role="alert" className="text-[11px] font-semibold text-brown">
+                        {fieldErrors.identifier}
+                      </p>
                     )}
-                  </Field>
+                  </div>
 
-                  <Field variant="admin" label="Mot de passe" htmlFor="admin-password">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="admin-password" className="text-[12px] font-medium text-brown/65">
+                      Mot de passe
+                    </label>
                     <div className="relative">
                       <input
                         id="admin-password"
@@ -161,38 +188,37 @@ export default function AdminLoginPage() {
                       </button>
                     </div>
                     {fieldErrors.password && (
-                      <p id="admin-password-error" role="alert" className={errorClass}>{fieldErrors.password}</p>
+                      <p id="admin-password-error" role="alert" className="text-[11px] font-semibold text-brown">
+                        {fieldErrors.password}
+                      </p>
                     )}
-                  </Field>
+                  </div>
 
                   <Button
                     type="submit"
-                    shape="pill"
-                    size="lg"
+                    shape="square"
+                    size="md"
                     fullWidth
                     disabled={!identifier.trim() || !password || loading}
-                    className="!py-3.5 text-[13px]"
+                    className="rounded-xl normal-case tracking-normal bg-gold text-brown hover:bg-gold-deep hover:text-ivory !py-3.5 text-[13px] font-semibold"
                   >
                     {loading && (
-                      <span
-                        aria-hidden="true"
-                        className="size-[17px] shrink-0 animate-spin rounded-full border-2 border-ivory/40 border-t-ivory"
-                      />
+                      <span aria-hidden="true" className="size-[16px] shrink-0 animate-spin rounded-full border-2 border-brown/30 border-t-brown" />
                     )}
                     Se connecter
                   </Button>
                 </form>
+
+                <p className="mt-5 text-center text-[12px] text-brown/60">
+                  <Link to={ROUTES.home} className="inline-flex items-center gap-1.5 transition-colors hover:text-gold-deep">
+                    <ArrowBackIcon />
+                    Retour à la boutique
+                  </Link>
+                </p>
               </div>
             </section>
           </div>
         </div>
-
-        <p className="mt-7 text-center text-[12px] text-brown/60">
-          <Link to={ROUTES.home} className="inline-flex items-center gap-1.5 transition-colors hover:text-gold-deep">
-            <ArrowBackIcon />
-            Retour à la boutique
-          </Link>
-        </p>
       </main>
     </div>
   );
