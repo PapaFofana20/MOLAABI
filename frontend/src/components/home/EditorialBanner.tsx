@@ -6,7 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function EditorialBanner() {
   return (
-    <section className="relative isolate overflow-hidden bg-brown text-ivory" aria-labelledby="editorial-title">
+    <section className="relative isolate overflow-hidden bg-ivory text-brown" aria-labelledby="editorial-title">
       <img
         src={IMAGES.editorialHome}
         alt=""
