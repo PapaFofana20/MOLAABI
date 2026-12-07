@@ -6,12 +6,12 @@ import { cn } from "@/utils/cn";
 // scale = multiplicateur de la hauteur de base (compense le ratio d'aspect).
 // haske (4.8:1 très large) = 1.0 (référence)
 // bankOfAfrica (2.9:1 large) = 1.15 (légèrement plus haut)
-// sablux (1.6:1 haut) = 1.6 (beaucoup plus haut pour compenser)
-// mitreli (1.1:1 carré) = 1.9 (le plus haut pour égaler la largeur visuelle)
+// sablux (1.6:1 haut) = 1.35 (réduit pour harmonie)
+// mitreli (1.1:1 carré) = 1.55 (réduit pour harmonie)
 const partners = [
   { name: "haské", logo: IMAGES.partners.haske, width: 1367, height: 284, scale: 1.0 },
-  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, width: 1220, height: 759, scale: 1.6 },
-  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, width: 1219, height: 1089, scale: 1.9 },
+  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, width: 1220, height: 759, scale: 1.35 },
+  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, width: 1219, height: 1089, scale: 1.55 },
   { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, width: 1530, height: 527, scale: 1.15 },
 ];
 
@@ -33,7 +33,7 @@ function getHeightClass(scale: number): string {
 // ou sur un navigateur qui gère mal les très larges éléments animés (Safari sur iPhone).
 function LogoGroup({ clone = false }: { clone?: boolean }) {
   return (
-    <div className="marquee-group" aria-hidden={clone ? true : undefined}>
+    <div className={cn("marquee-group", !clone && "pl-[10vw]")} aria-hidden={clone ? true : undefined}>
       {partners.map((partner) => (
         <div key={partner.name} className="marquee-cell">
           <img
