@@ -17,7 +17,7 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-gold/25 bg-ivory/92 backdrop-blur-md">
-      <Container className="grid h-[72px] grid-cols-[1fr_auto_1fr] items-center sm:h-[84px]">
+      <Container className="grid h-[64px] grid-cols-[1fr_auto_1fr] items-center sm:h-[84px]">
         <div className="flex items-center">
           <button
             type="button"
@@ -47,26 +47,26 @@ export function PublicHeader() {
           </nav>
         </div>
 
-        <Logo />
+        <Logo size="sm" />
 
-        <div className="flex items-center justify-end gap-1 sm:gap-2">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Rechercher un produit"
-            className="flex size-11 items-center justify-center text-brown transition-colors hover:text-gold-deep"
+            className="flex size-10 items-center justify-center text-brown transition-colors hover:text-gold-deep"
           >
-            <Icon name="search" className="text-[24px]" />
+            <Icon name="search" className="text-[22px]" />
           </button>
           <Link
             to={ROUTES.cart}
             aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}
-            className="relative flex h-11 items-center gap-2 pl-2 pr-1 text-brown transition-colors hover:text-gold-deep sm:pl-3"
+            className="relative flex h-10 items-center gap-1.5 pl-2 pr-1 text-brown transition-colors hover:text-gold-deep sm:pl-2.5"
           >
-            <Icon name="shopping_bag" className="text-[24px]" />
+            <Icon name="shopping_bag" className="text-[22px]" />
             <span
               className={cn(
-                "flex size-[18px] items-center justify-center rounded-full text-[10px] font-semibold",
+                "flex size-[16px] items-center justify-center rounded-full text-[9px] font-semibold",
                 count > 0 ? "bg-gold-deep text-ivory" : "bg-champagne text-brown/70",
               )}
             >
