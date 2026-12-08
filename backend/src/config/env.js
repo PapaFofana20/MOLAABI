@@ -22,9 +22,14 @@ if (jwtSecret.length < 32) {
 }
 validateEntropy(jwtSecret);
 
+const isProduction = process.env.NODE_ENV === "production";
+
 export const env = {
   port: Number(process.env.PORT) || 4000,
-  corsOrigin: required("CORS_ORIGIN", "http://localhost:5173"),
+  nodeEnv: process.env.NODE_ENV || "development",
+  // En production l'origine doit être explicite : un défaut localhost
+  // autoriserait silencieusement l'origine de développement (M-23).
+  corsOrigin: isProduction ? required("CORS_ORIGIN") : required("CORS_ORIGIN", "http://localhost:5173"),
   adminEmail: required("ADMIN_EMAIL", "admin@molaabi.com").trim().toLowerCase(),
   // Optionnel : l'authentification principale utilise la table Supabase admin_users.
   adminPasswordHash: process.env.ADMIN_PASSWORD_HASH || null,

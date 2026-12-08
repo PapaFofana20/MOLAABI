@@ -12,7 +12,26 @@ interface StoredItem {
   quantity: number;
 }
 
-const cartStore = createPersistedStore<StoredItem[]>(STORAGE_KEYS.cart, () => []);
+/** Lecture durcie : identifiants valides et quantités entières positives uniquement. */
+const cartStore = createPersistedStore<StoredItem[]>(
+  STORAGE_KEYS.cart,
+  () => [],
+  (raw) => {
+    if (!Array.isArray(raw)) return null;
+    const seen = new Set<string>();
+    const items: StoredItem[] = [];
+    for (const entry of raw) {
+      if (!entry || typeof entry !== "object") continue;
+      const row = entry as Record<string, unknown>;
+      const productId = typeof row.productId === "string" ? row.productId : "";
+      const quantity = Number(row.quantity);
+      if (!productId || !Number.isInteger(quantity) || quantity < 1 || seen.has(productId)) continue;
+      seen.add(productId);
+      items.push({ productId, quantity });
+    }
+    return items;
+  },
+);
 
 export interface CartLine {
   product: Product;
@@ -23,6 +42,11 @@ export interface CartLine {
 
 export type AddResult = "added" | "limit" | "unavailable";
 
+const validQuantity = (value: unknown): number | null => {
+  const quantity = Number(value);
+  return Number.isInteger(quantity) && quantity >= 1 ? quantity : null;
+};
+
 export function useCart() {
   const items = useStore(cartStore);
   const { products } = useProducts();
@@ -32,9 +56,11 @@ export function useCart() {
     () =>
       items.flatMap((item) => {
         const product = products.find((p) => p.id === item.productId);
-        // Un produit dépublié ou épuisé disparaît automatiquement du panier
+        // Un produit inconnu, dépublié ou épuisé disparaît automatiquement du panier.
         if (!product || product.status !== "published" || product.stock <= 0) return [];
-        const quantity = Math.min(item.quantity, product.stock);
+        const requested = validQuantity(item.quantity);
+        if (requested === null) return [];
+        const quantity = Math.min(requested, product.stock);
         const unitPrice = effectivePrice(product);
         return [{ product, quantity, unitPrice, lineTotal: unitPrice * quantity }];
       }),
@@ -50,25 +76,36 @@ export function useCart() {
   const addItem = useCallback(
     (product: Product, quantity = 1): AddResult => {
       if (product.status !== "published" || product.stock <= 0) return "unavailable";
+      const requested = validQuantity(quantity);
+      if (requested === null) return "unavailable";
       const current = cartStore.get().find((i) => i.productId === product.id)?.quantity ?? 0;
-      const next = Math.min(product.stock, current + quantity);
+      const next = Math.min(product.stock, current + requested);
       cartStore.set((prev) =>
         prev.some((i) => i.productId === product.id)
           ? prev.map((i) => (i.productId === product.id ? { ...i, quantity: next } : i))
           : [...prev, { productId: product.id, quantity: next }],
       );
-      return current + quantity > product.stock ? "limit" : "added";
+      return current + requested > product.stock ? "limit" : "added";
     },
     [],
   );
 
-  const setQuantity = useCallback((productId: string, quantity: number) => {
-    cartStore.set((prev) =>
-      quantity <= 0
-        ? prev.filter((i) => i.productId !== productId)
-        : prev.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
-    );
-  }, []);
+  const setQuantity = useCallback(
+    (productId: string, quantity: number) => {
+      const requested = validQuantity(quantity);
+      const product = products.find((p) => p.id === productId);
+      // Quantité invalide ou produit inconnu/épuisé : la ligne est retirée.
+      if (requested === null || !product || product.stock <= 0) {
+        cartStore.set((prev) => prev.filter((i) => i.productId !== productId));
+        return;
+      }
+      const next = Math.min(requested, product.stock);
+      cartStore.set((prev) =>
+        prev.map((i) => (i.productId === productId ? { ...i, quantity: next } : i)),
+      );
+    },
+    [products],
+  );
 
   const removeItem = useCallback((productId: string) => {
     cartStore.set((prev) => prev.filter((i) => i.productId !== productId));

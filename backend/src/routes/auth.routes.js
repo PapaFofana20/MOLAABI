@@ -6,13 +6,52 @@ import { z } from "zod";
 import { env } from "../config/env.js";
 import { supabase } from "../data/store.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
-import { authenticateToken } from "../middleware/authMiddleware.js";
 import { validate, refreshSchema } from "../middleware/validateMiddleware.js";
 import { issueTokenPair, revokeToken, verifyToken } from "../security/jwt.js";
 import { revoke } from "../security/tokenBlacklist.js";
 
 const router = Router();
 const { compare } = bcrypt;
+
+const REFRESH_COOKIE = "molaabi_refresh";
+const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function refreshCookieAttributes(value = "", maxAge = 0) {
+  const attributes = [
+    `${REFRESH_COOKIE}=${encodeURIComponent(value)}`,
+    "Path=/api/auth",
+    "HttpOnly",
+    "SameSite=Lax",
+    `Max-Age=${Math.floor(maxAge / 1000)}`,
+  ];
+  if (env.nodeEnv === "production") attributes.push("Secure");
+  return attributes.join("; ");
+}
+
+function setRefreshCookie(res, token) {
+  res.setHeader("Set-Cookie", refreshCookieAttributes(token, REFRESH_MAX_AGE_MS));
+}
+
+function clearRefreshCookie(res) {
+  res.setHeader("Set-Cookie", refreshCookieAttributes("", 0));
+}
+
+function refreshFromCookie(req) {
+  const header = req.headers.cookie;
+  if (typeof header !== "string") return null;
+  for (const part of header.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator === -1) continue;
+    if (part.slice(0, separator).trim() !== REFRESH_COOKIE) continue;
+    const value = part.slice(separator + 1).trim();
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+  return null;
+}
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -31,8 +70,7 @@ const refreshLimiter = rateLimit({
   message: { error: "Trop de rafraîchissements. Réessayez plus tard." },
 });
 
-// Lazy-initialized dummy hash for constant-time comparison when no fallback account exists.
-// Generated once on first use to avoid recomputation on every restart (which would break timing consistency).
+// Hash factice initialisé paresseusement pour une comparaison en temps constant.
 let dummyHashPromise = null;
 function getDummyHash() {
   if (!dummyHashPromise) {
@@ -74,72 +112,112 @@ router.post(
       if (!valid) return res.status(401).json({ error: "Identifiants invalides" });
       const user = {
         email: admin.email,
-        role: admin.role || "admin",
+        // Rôle invalide inattendu : privilège minimal plutôt qu'admin par défaut.
+        role: ["admin", "adg", "manager"].includes(admin.role) ? admin.role : "manager",
         adminId: admin.id,
       };
-      return res.json({ authenticated: true, name: admin.name || "Administrateur", ...user, ...issueTokenPair(user) });
+      const { token, refreshToken, expiresAt } = issueTokenPair(user);
+      setRefreshCookie(res, refreshToken);
+      return res.json({ authenticated: true, name: admin.name || "Administrateur", ...user, token, expiresAt });
     }
 
-    // Constant-time fallback check: always run bcrypt.compare first, THEN verify email.
-    // This prevents timing-based enumeration of the fallback admin email.
+    // Comparaison en temps constant avant toute vérification d'email (anti-énumération).
     const dummyHash = await getDummyHash();
     const fallbackHash = env.adminPasswordHash || dummyHash;
     const fallbackValid = await compare(password, fallbackHash);
-    // Only after constant-time comparison, check if fallback account exists and email matches.
     if (!env.adminPasswordHash || email !== env.adminEmail || !fallbackValid) {
       return res.status(401).json({ error: "Identifiants invalides" });
     }
 
     const user = { email: env.adminEmail, role: "admin", adminId: "fallback" };
-    return res.json({ authenticated: true, name: "Aminata", ...user, ...issueTokenPair(user) });
+    const { token, refreshToken, expiresAt } = issueTokenPair(user);
+    setRefreshCookie(res, refreshToken);
+    return res.json({ authenticated: true, name: "Aminata", ...user, token, expiresAt });
   }),
 );
 
-/** Rafraîchissement d'un jeton d'accès avec rotation du jeton de rafraîchissement. */
+/** Rafraîchissement avec rotation, le refresh token étant porté par un cookie httpOnly. */
 router.post(
   "/refresh",
   refreshLimiter,
   validate(refreshSchema),
   asyncHandler(async (req, res) => {
+    const refreshToken =
+      typeof req.body?.refreshToken === "string" ? req.body.refreshToken : refreshFromCookie(req);
+    if (!refreshToken) return res.status(401).json({ error: "Jeton de rafraîchissement invalide" });
+
     let payload;
     try {
-      payload = await verifyToken(req.body.refreshToken, "refresh");
+      payload = await verifyToken(refreshToken, "refresh");
     } catch {
       return res.status(401).json({ error: "Jeton de rafraîchissement invalide" });
     }
 
-    if (payload.adminId && payload.adminId !== "fallback") {
-      const { data, error } = await supabase
+    const isFallback = !payload.adminId || payload.adminId === "fallback";
+    let role = "manager"; // privilège minimal par défaut (fail-closed)
+
+    if (!isFallback) {
+      const { data: account, error: accountError } = await supabase
         .from("admin_users")
-        .select("id")
+        .select("id, role")
         .eq("id", payload.adminId)
         .maybeSingle();
-      if (error || !data) return res.status(401).json({ error: "Compte supprimé ou désactivé" });
+      if (accountError || !account) {
+        return res.status(401).json({ error: "Compte supprimé ou désactivé" });
+      }
+      role = ["admin", "adg", "manager"].includes(account.role) ? account.role : "manager";
     }
 
-    const user = { email: payload.email, role: "admin", adminId: payload.adminId };
-    if (payload.adminId && payload.adminId !== "fallback") {
-      const { data } = await supabase
-        .from("admin_users")
-        .select("role")
-        .eq("id", payload.adminId)
-        .maybeSingle();
-      user.role = data?.role || "admin";
-    }
+    const user = { email: payload.email, role, adminId: payload.adminId };
 
-    await revokeToken(req.body.refreshToken);
-    res.json({ authenticated: true, ...user, ...issueTokenPair(user) });
+    // La rotation doit être persistée AVANT d'émettre un nouveau couple.
+    await revokeToken(refreshToken, "refresh");
+
+    const { token, refreshToken: newRefreshToken, expiresAt } = issueTokenPair(user);
+    setRefreshCookie(res, newRefreshToken);
+    res.json({ authenticated: true, ...user, token, expiresAt });
   }),
 );
 
-/** Déconnexion : révocation immédiate des jetons fournis. */
+/**
+ * Déconnexion : révocation des jetons fournis.
+ * N'exige plus un access token valide : le cookie httpOnly suffit, ce qui
+ * permet de déconnecter proprement même après expiration du jeton d'accès.
+ */
 router.post(
   "/logout",
-  authenticateToken,
   asyncHandler(async (req, res) => {
-    await revoke(req.user.jti, req.user.exp * 1000);
-    const refreshToken = typeof req.body?.refreshToken === "string" ? req.body.refreshToken : null;
-    if (refreshToken) await revokeToken(refreshToken);
+    const refreshToken =
+      typeof req.body?.refreshToken === "string" ? req.body.refreshToken : refreshFromCookie(req);
+
+    let refreshPayload = null;
+    if (refreshToken) {
+      try {
+        refreshPayload = await verifyToken(refreshToken, "refresh");
+      } catch {
+        /* jeton invalide : rien à révoquer */
+      }
+    }
+
+    let accessPayload = null;
+    const authHeader = req.headers["authorization"];
+    const parts = typeof authHeader === "string" ? authHeader.split(" ") : [];
+    if (parts.length === 2 && parts[0] === "Bearer" && parts[1]) {
+      try {
+        accessPayload = await verifyToken(parts[1], "access");
+      } catch {
+        /* jeton invalide : rien à révoquer */
+      }
+    }
+
+    if (!refreshPayload && !accessPayload) {
+      return res.status(401).json({ error: "Aucune session à révoquer" });
+    }
+
+    if (accessPayload?.jti) await revoke(accessPayload.jti, accessPayload.exp * 1000);
+    if (refreshToken) await revokeToken(refreshToken, "refresh");
+
+    clearRefreshCookie(res);
     res.json({ ok: true });
   }),
 );

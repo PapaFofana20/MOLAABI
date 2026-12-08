@@ -1,10 +1,9 @@
 import { STORAGE_KEYS } from "@/utils/constants";
 import { apiUrl } from "./apiConfig";
-import { createPersistedStore } from "./storage";
+import { clearSensitiveStores, createPersistedStore } from "./storage";
 
 export interface AdminSession {
   token: string;
-  refreshToken?: string;
   identifier: string;
   name: string;
   role?: string;
@@ -13,15 +12,30 @@ export interface AdminSession {
 }
 
 interface LoginResponse {
-  token: string;
-  refreshToken?: string;
+  token?: unknown;
   name?: string;
   email?: string;
   expiresAt?: string;
   role?: string;
 }
 
-const store = createPersistedStore<AdminSession | null>(STORAGE_KEYS.session, () => null);
+const store = createPersistedStore<AdminSession | null>(
+  STORAGE_KEYS.session,
+  () => null,
+  (raw) => {
+    if (!raw || typeof raw !== "object") return null;
+    const row = raw as Record<string, unknown>;
+    if (typeof row.token !== "string" || !row.token.trim()) return null;
+    return {
+      token: row.token,
+      identifier: typeof row.identifier === "string" ? row.identifier : "",
+      name: typeof row.name === "string" ? row.name : "Administrateur",
+      role: typeof row.role === "string" ? row.role : undefined,
+      signedAt: typeof row.signedAt === "string" ? row.signedAt : new Date().toISOString(),
+      expiresAt: typeof row.expiresAt === "string" ? row.expiresAt : new Date().toISOString(),
+    };
+  },
+);
 const REFRESH_MARGIN_MS = 60_000;
 
 // Mutex pour éviter les appels refresh() concurrents (H-04)
@@ -34,101 +48,144 @@ async function post(path: string, body: unknown, token?: string): Promise<Respon
     method: "POST",
     headers,
     body: JSON.stringify(body),
+    // Le refresh token est un cookie httpOnly : il doit accompagner chaque appel d'auth.
+    credentials: "include",
   });
+}
+
+function validToken(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+async function login(identifier: string, password: string): Promise<AdminSession> {
+  const response = await post("/api/auth/login", { email: identifier, password });
+  if (!response.ok) {
+    let message = "Identifiants incorrects.";
+    try {
+      const body = await response.json();
+      message = body.error || message;
+    } catch {
+      /* réponse non JSON */
+    }
+    throw new Error(message);
+  }
+  const data = (await response.json()) as LoginResponse;
+  // Le refresh token n'est plus transmis au client : il vit dans un cookie httpOnly.
+  if (!validToken(data.token)) throw new Error("Réponse d'authentification invalide.");
+  const session: AdminSession = {
+    token: data.token,
+    identifier: data.email || identifier,
+    name: data.name || "Administrateur",
+    role: data.role,
+    signedAt: new Date().toISOString(),
+    expiresAt:
+      typeof data.expiresAt === "string" && data.expiresAt
+        ? data.expiresAt
+        : new Date(Date.now() + 15 * 60_000).toISOString(),
+  };
+  store.set(session);
+  return session;
+}
+
+/** Rafraîchit le jeton d'accès via le cookie httpOnly et remplace la session locale. */
+async function refresh(): Promise<string> {
+  // Si un refresh est déjà en cours, l'attendre (mutex)
+  if (refreshMutex) return refreshMutex;
+
+  refreshMutex = (async () => {
+    try {
+      const response = await post("/api/auth/refresh", {});
+      if (!response.ok) throw new Error("Session expirée");
+      const data = (await response.json()) as LoginResponse;
+      if (!validToken(data.token)) throw new Error("Session invalide");
+      const current = store.get();
+      store.set({
+        token: data.token,
+        identifier: current?.identifier || data.email || "",
+        name: current?.name || data.name || "Administrateur",
+        role: data.role || current?.role,
+        signedAt: current?.signedAt || new Date().toISOString(),
+        expiresAt:
+          typeof data.expiresAt === "string" && data.expiresAt
+            ? data.expiresAt
+            : new Date(Date.now() + 15 * 60_000).toISOString(),
+      });
+      return data.token;
+    } catch (error) {
+      // Cookie absent, expiré ou réseau indisponible : plus de session locale.
+      store.set(null);
+      throw error;
+    } finally {
+      refreshMutex = null;
+    }
+  })();
+
+  return refreshMutex;
+}
+
+/** Tente de restaurer une session à partir du cookie, une seule fois au démarrage. */
+async function bootstrap(): Promise<boolean> {
+  if (store.get()?.token) return true;
+  try {
+    await refresh();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Retourne un jeton valide, en le rafraîchissant si nécessaire. */
+async function getAccessToken(): Promise<string | null> {
+  const session = store.get();
+  if (!session?.token) {
+    // Aucune session locale : le cookie peut encore permettre une restauration.
+    try {
+      return await refresh();
+    } catch {
+      return null;
+    }
+  }
+  const expiresAt = Date.parse(session.expiresAt);
+  const needsRefresh = !Number.isFinite(expiresAt) || expiresAt - Date.now() < REFRESH_MARGIN_MS;
+  if (!needsRefresh) return session.token;
+
+  const previousToken = session.token;
+  try {
+    const token = await refresh();
+    // Évite la boucle de rafraîchissements séquentiels : un appel concurrent a
+    // peut-être déjà remplacé le jeton local pendant celui-ci.
+    const current = store.get();
+    if (current?.token && current.token !== previousToken && current.token !== token) {
+      return current.token;
+    }
+    return token;
+  } catch {
+    return null;
+  }
+}
+
+async function isAuthenticated(): Promise<boolean> {
+  return (await getAccessToken()) !== null;
+}
+
+async function logout(): Promise<void> {
+  try {
+    // Le cookie suffit à révoquer la session : aucun token requis.
+    await post("/api/auth/logout", {});
+  } catch {
+    /* déconnexion locale toujours appliquée */
+  } finally {
+    store.set(null);
+    clearSensitiveStores();
+  }
 }
 
 export const authService = {
   store,
-
-  async login(identifier: string, password: string): Promise<AdminSession> {
-    const response = await post("/api/auth/login", { email: identifier, password });
-    if (!response.ok) {
-      let message = "Identifiants incorrects.";
-      try {
-        const body = await response.json();
-        message = body.error || message;
-      } catch {
-        /* réponse non JSON */
-      }
-      throw new Error(message);
-    }
-    const data = (await response.json()) as LoginResponse;
-    const session: AdminSession = {
-      token: data.token,
-      refreshToken: data.refreshToken,
-      identifier: data.email || identifier,
-      name: data.name || "Administrateur",
-      role: data.role,
-      signedAt: new Date().toISOString(),
-      expiresAt: data.expiresAt || new Date(Date.now() + 15 * 60_000).toISOString(),
-    };
-    store.set(session);
-    return session;
-  },
-
-  /** Rafraîchit le jeton d'accès et remplace la session (rotation du refresh token). */
-  async refresh(): Promise<string> {
-    // Si un refresh est déjà en cours, l'attendre (mutex)
-    if (refreshMutex) return refreshMutex;
-
-    const current = store.get();
-    if (!current?.refreshToken) {
-      throw new Error("Session non rafraîchissable");
-    }
-
-    refreshMutex = (async () => {
-      try {
-        const response = await post("/api/auth/refresh", { refreshToken: current.refreshToken });
-        if (!response.ok) {
-          store.set(null);
-          throw new Error("Session expirée");
-        }
-        const data = (await response.json()) as LoginResponse;
-        store.set({
-          ...current,
-          token: data.token,
-          refreshToken: data.refreshToken || current.refreshToken,
-          role: data.role || current.role,
-          expiresAt: data.expiresAt || new Date(Date.now() + 15 * 60_000).toISOString(),
-        });
-        return data.token;
-      } finally {
-        refreshMutex = null;
-      }
-    })();
-
-    return refreshMutex;
-  },
-
-  /** Retourne un jeton valide, en le rafraîchissant si nécessaire. */
-  async getAccessToken(): Promise<string | null> {
-    const session = store.get();
-    if (!session?.token) return null;
-    if (!session.refreshToken) {
-      if (new Date(session.expiresAt).getTime() <= Date.now()) {
-        store.set(null);
-        return null;
-      }
-      return session.token;
-    }
-    if (new Date(session.expiresAt).getTime() - Date.now() < REFRESH_MARGIN_MS) {
-      return this.refresh();
-    }
-    return session.token;
-  },
-
-  async isAuthenticated(): Promise<boolean> {
-    return (await this.getAccessToken()) !== null;
-  },
-
-  async logout(): Promise<void> {
-    const session = store.get();
-    store.set(null);
-    if (!session?.token) return;
-    try {
-      await post("/api/auth/logout", { refreshToken: session.refreshToken }, session.token);
-    } catch {
-      /* déconnexion locale toujours appliquée */
-    }
-  },
+  login,
+  refresh,
+  bootstrap,
+  getAccessToken,
+  isAuthenticated,
+  logout,
 };

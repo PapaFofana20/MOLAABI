@@ -11,13 +11,40 @@ export interface PersistedStore<T> {
   reset: () => void;
 }
 
-export function createPersistedStore<T>(key: string, seed: () => T): PersistedStore<T> {
+const sensitiveClearCallbacks = new Set<() => void>();
+
+/** Enregistre un nettoyage à exécuter lors d'une déconnexion (données personnelles). */
+export function registerSensitiveClear(fn: () => void): () => void {
+  sensitiveClearCallbacks.add(fn);
+  return () => sensitiveClearCallbacks.delete(fn);
+}
+
+/** Vide tous les stores contenant des données sensibles. */
+export function clearSensitiveStores(): void {
+  sensitiveClearCallbacks.forEach((fn) => {
+    try {
+      fn();
+    } catch {
+      /* un store défaillant ne doit pas empêcher les autres d'être nettoyés */
+    }
+  });
+}
+
+export function createPersistedStore<T>(
+  key: string,
+  seed: () => T,
+  validate?: (raw: unknown) => T | null,
+): PersistedStore<T> {
   const listeners = new Set<() => void>();
 
   const read = (): T => {
     try {
       const raw = localStorage.getItem(key);
-      if (raw) return JSON.parse(raw) as T;
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        const value = validate ? validate(parsed) : (parsed as T);
+        if (value !== null) return value;
+      }
     } catch {
       /* stockage indisponible ou corrompu : on repart des données initiales */
     }

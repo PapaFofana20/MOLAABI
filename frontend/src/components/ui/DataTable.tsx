@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/utils/cn";
 
 export interface Column<T> {
@@ -22,11 +22,27 @@ interface DataTableProps<T> {
 
 /**
  * Tableau responsive : table classique dès `md`, cartes empilées sur mobile
- * (aucun défilement horizontal).
+ * (aucun défilement horizontal). Les lignes cliquables sont aussi activables
+ * au clavier (Entrée / Espace).
  */
 export function DataTable<T>({ rows, columns, rowKey, actions, onRowClick, caption }: DataTableProps<T>) {
   const [first, ...rest] = columns;
   const clickable = !!onRowClick;
+
+  const interaction = (row: T) => ({
+    onClick: onRowClick ? () => onRowClick(row) : undefined,
+    onKeyDown: clickable
+      ? (e: KeyboardEvent<HTMLElement>) => {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            onRowClick?.(row);
+          }
+        }
+      : undefined,
+    tabIndex: clickable ? 0 : undefined,
+    role: clickable ? "button" : undefined,
+    "aria-label": clickable ? `${caption} : ${rowKey(row)}` : undefined,
+  });
 
   return (
     <>
@@ -48,7 +64,7 @@ export function DataTable<T>({ rows, columns, rowKey, actions, onRowClick, capti
             {rows.map((row) => (
               <tr
                 key={rowKey(row)}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                {...interaction(row)}
                 className={cn("border-b border-gold/15 last:border-0 transition-colors", clickable && "cursor-pointer hover:bg-champagne/50")}
               >
                 {columns.map((c) => (
@@ -72,7 +88,7 @@ export function DataTable<T>({ rows, columns, rowKey, actions, onRowClick, capti
         {rows.map((row) => (
           <li
             key={rowKey(row)}
-            onClick={onRowClick ? () => onRowClick(row) : undefined}
+            {...interaction(row)}
             className={cn("rounded-3xl border border-gold/25 bg-champagne/35 p-4", clickable && "cursor-pointer active:bg-champagne/60")}
           >
             <div className="flex items-start justify-between gap-3">

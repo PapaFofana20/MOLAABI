@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { COLLECTION_OPTIONS, PRICE_RANGES, SORT_OPTIONS } from "@/components/shop/shopConfig";
 import { categoryStore } from "@/services/productService";
 import type { ProductCollection, ProductSort } from "@/types/product";
+import { useStore } from "./useStore";
 
 export interface ShopFilterState {
   query: string;
@@ -14,12 +15,13 @@ export interface ShopFilterState {
 /** Les filtres vivent dans l'URL : liens partageables et navigation arrière fonctionnelle. */
 export function useShopFilters() {
   const [params, setParams] = useSearchParams();
+  const categories = useStore(categoryStore);
 
   const rawSort = params.get("tri");
   const rawCollection = params.get("collection");
   const rawPrice = params.get("prix");
   const rawCategory = params.get("categorie");
-  const knownCategories = new Set(categoryStore.get().map((c) => c.id));
+  const knownCategories = new Set(categories.map((c) => c.id));
 
   const state: ShopFilterState = {
     query: params.get("q") ?? "",

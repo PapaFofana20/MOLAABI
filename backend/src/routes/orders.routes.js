@@ -1,12 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
+import { hasColumn, hasTable } from "../data/schemaCaps.js";
 import { supabase } from "../data/store.js";
 import { mapOrder, toOrderItemRow, toOrderRow } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { authenticateToken, requireAdminRole } from "../middleware/authMiddleware.js";
 import { isValidOrderId, isUuid } from "../middleware/validateParams.js";
 import { validate, orderSchema, orderStatusSchema } from "../middleware/validateMiddleware.js";
+import { paginationFrom } from "../utils/pagination.js";
 
 const router = Router();
 
@@ -18,11 +20,99 @@ const orderLimiter = rateLimit({
   message: { error: "Trop de commandes. Réessayez plus tard." },
 });
 
+const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+// Bail court de la réservation : si le processus meurt en cours de création,
+// la clé redevient disponible au bout de 2 minutes au lieu de rester bloquée 24 h.
+const IDEMPOTENCY_LEASE_MS = 2 * 60 * 1000;
+
+/** Clé d'idempotence fournie par le client (en-tête ou corps), normalisée. */
+function idempotencyKeyFrom(req) {
+  const raw = req.get("Idempotency-Key");
+  if (typeof raw !== "string") return null;
+  const key = raw.trim();
+  // Bornes larges mais strictes : évite d'écrire des clés arbitrairement longues.
+  return key.length >= 8 && key.length <= 200 ? key : null;
+}
+
+/**
+ * Rejoue la réponse d'une requête identique déjà traitée.
+ * Retourne { replayed } si une réponse est en cache, { pending } si une autre
+ * requête détient la clé, ou null si la clé est libre.
+ */
+async function lookupIdempotent(key) {
+  const { data, error } = await supabase
+    .from("idempotency_keys")
+    .select("response, expires_at")
+    .eq("key", key)
+    .eq("scope", "orders")
+    .maybeSingle();
+  if (error || !data) return null;
+  if (new Date(data.expires_at).getTime() <= Date.now()) return null;
+  return data.response ? { replayed: data.response } : { pending: true };
+}
+
+/**
+ * Réserve la clé (contrainte PRIMARY KEY). Le premier appelant obtient la
+ * réservation ; les suivants voient 23505 et attendent la réponse.
+ * Retourne true (réservée), false (déjà détenue), null (fonctionnalité absente).
+ */
+async function reserveIdempotent(key) {
+  const insert = () =>
+    supabase.from("idempotency_keys").insert({
+      key,
+      scope: "orders",
+      response: null,
+      expires_at: new Date(Date.now() + IDEMPOTENCY_LEASE_MS).toISOString(),
+    });
+
+  const { error } = await insert();
+  if (!error) return true;
+  if (error.code !== "23505") {
+    console.error("[Orders] Idempotency reservation failed:", error.message);
+    return null; // fonctionnalité indisponible : on continue sans idempotence
+  }
+
+  // Clé présente mais peut-être expirée : on la libère et on retente une fois.
+  const { error: purgeError } = await supabase
+    .from("idempotency_keys")
+    .delete()
+    .eq("key", key)
+    .eq("scope", "orders")
+    .lte("expires_at", new Date().toISOString());
+  if (purgeError) return false;
+
+  const { error: retryError } = await insert();
+  return retryError ? false : true;
+}
+
+/** Enregistre la réponse finale sous la clé réservée (best effort). */
+async function rememberIdempotent(key, status, body) {
+  const { error } = await supabase
+    .from("idempotency_keys")
+    .update({
+      response: { status, body },
+      // La réponse est désormais durable : on repasse au TTL long.
+      expires_at: new Date(Date.now() + IDEMPOTENCY_TTL_MS).toISOString(),
+    })
+    .eq("key", key)
+    .eq("scope", "orders");
+  if (error) console.error("[Orders] Idempotency persistence failed:", error.message);
+}
+
+/** Libère la clé quand la commande a échoué : un nouvel essai doit être possible. */
+async function releaseIdempotent(key) {
+  const { error } = await supabase
+    .from("idempotency_keys")
+    .delete()
+    .eq("key", key)
+    .eq("scope", "orders");
+  if (error) console.error("[Orders] Idempotency release failed:", error.message);
+}
+
 /** Génère un numéro de commande unique et collision-résistant. */
 function generateOrderNumber() {
-  // Format: MOL-<base36 timestamp>-<random 8 chars>
   const ts = Date.now().toString(36).toUpperCase();
-  const rand = randomBytes(4).toString("hex").toUpperCase(); // 8 hex chars
+  const rand = randomBytes(4).toString("hex").toUpperCase();
   return `MOL-${ts}-${rand}`;
 }
 
@@ -38,8 +128,9 @@ const ALLOWED_TRANSITIONS = {
 
 const effectivePrice = (product) => {
   const price = Number(product.price) || 0;
-  const sale = Number(product.sale_price) || 0;
-  return sale > 0 && sale < price ? sale : price;
+  const rawSale = product.sale_price == null ? null : Number(product.sale_price);
+  // Un prix promotionnel à 0 est un produit gratuit valide.
+  return rawSale !== null && Number.isFinite(rawSale) && rawSale >= 0 && rawSale < price ? rawSale : price;
 };
 
 /** Création publique d'une commande. Les prix sont toujours recalculés côté serveur. */
@@ -47,11 +138,36 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
   const { customer, delivery, paymentMethod, items } = req.body;
   const ids = [...new Set(items.map((it) => it.productId))];
 
+  // Idempotence : un double-clic ou un retry réseau renvoie la commande déjà
+  // créée au lieu d'en créer une seconde et de décrémenter le stock deux fois.
+  const idempotencyKey = idempotencyKeyFrom(req);
+  let idempotencyEnabled = false;
+  if (idempotencyKey && (await hasTable("idempotency_keys"))) {
+    const found = await lookupIdempotent(idempotencyKey);
+    if (found?.replayed && typeof found.replayed.status === "number") {
+      res.setHeader("Idempotent-Replayed", "true");
+      return res.status(found.replayed.status).json(found.replayed.body);
+    }
+    if (found?.pending) {
+      return res.status(409).json({
+        error: "Cette commande est en cours de traitement. Patientez avant de réessayer.",
+      });
+    }
+    const reserved = await reserveIdempotent(idempotencyKey);
+    idempotencyEnabled = reserved === true;
+  }
+
+  // Toute issue non-2xx libère la clé : un nouvel essai doit rester possible.
+  const fail = async (status, body) => {
+    if (idempotencyEnabled) await releaseIdempotent(idempotencyKey);
+    return res.status(status).json(body);
+  };
+
   const { data: products, error: productsError } = await supabase
     .from("products")
     .select("*")
     .in("id", ids);
-  if (productsError) return res.status(500).json({ error: "Impossible de valider les articles." });
+  if (productsError) return fail(500, { error: "Impossible de valider les articles." });
 
   const byId = new Map((products || []).map((p) => [p.id, p]));
   const orderItems = [];
@@ -60,15 +176,16 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
   for (const item of items) {
     const product = byId.get(item.productId);
     if (!product || product.status !== "published") {
-      return res.status(400).json({ error: `Article indisponible : ${item.productId}` });
+      return fail(400, { error: `Article indisponible : ${item.productId}` });
     }
     if (Number(product.stock) < item.quantity) {
-      return res.status(409).json({ error: `Stock insuffisant pour ${product.name}` });
+      return fail(409, { error: `Stock insuffisant pour ${product.name}` });
     }
     const unitPrice = effectivePrice(product);
     subtotal += unitPrice * item.quantity;
     orderItems.push({
       product_id: product.id,
+      category_id: product.category_id || null,
       name: product.name,
       quantity: item.quantity,
       unit_price: unitPrice,
@@ -77,6 +194,13 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
   }
 
   const { data: settings } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
+  let methods = settings?.payment_methods;
+  if (typeof methods === "string") {
+    try { methods = JSON.parse(methods); } catch { methods = null; }
+  }
+  if (methods && typeof methods === "object" && methods[paymentMethod] === false) {
+    return fail(400, { error: "Ce moyen de paiement est actuellement désactivé." });
+  }
   const threshold = Number(settings?.free_delivery_threshold) || 0;
   const shippingFee = !settings || subtotal >= threshold ? 0 : Number(settings.delivery_fee) || 0;
   const total = subtotal + shippingFee;
@@ -103,44 +227,54 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
   });
 
   const { data: order, error: orderError } = await supabase.from("orders").insert(row).select().single();
-  if (orderError) return res.status(500).json({ error: "Impossible de créer la commande." });
+  if (orderError) return fail(500, { error: "Impossible de créer la commande." });
 
+  const itemRows = orderItems.map((it) => toOrderItemRow(it, order.id));
+  if (!(await hasColumn("order_items", "category_id"))) {
+    for (const row of itemRows) delete row.category_id;
+  }
   const { error: itemsError } = await supabase
     .from("order_items")
-    .insert(orderItems.map((it) => toOrderItemRow(it, order.id)));
+    .insert(itemRows);
   if (itemsError) {
     await supabase.from("orders").delete().eq("id", order.id);
-    return res.status(500).json({ error: "Impossible d'enregistrer les articles." });
+    return fail(500, { error: "Impossible d'enregistrer les articles." });
   }
 
-  // Décrément atomique du stock via RPC PostgreSQL (évite les race conditions).
-  // On passe un tableau d'objets {product_id, quantity} à la fonction batch.
+  // Décrément atomique : la fonction SQL lève une exception et annule TOUS les
+  // décréments dès qu'un article est en rupture (pas de stock partiel).
   const stockItems = items.map((it) => ({ product_id: it.productId, quantity: it.quantity }));
   const { data: failedItems, error: stockError } = await supabase.rpc("decrement_multiple_product_stock", {
     p_items: stockItems,
     p_updated_at: now,
   });
 
-  if (stockError) {
-    console.error("[Orders] Stock decrement RPC error:", stockError.message);
-    // Rollback: supprimer la commande et ses articles
+  // L'ancienne version de la fonction renvoyait les articles en échec sans
+  // annuler les décréments : on gère les deux contrats tant que la migration
+  // n'a pas été appliquée.
+  const partialFailure = !stockError && Array.isArray(failedItems) && failedItems.length > 0;
+  if (stockError || partialFailure) {
+    console.error("[Orders] Stock decrement failed (rolling back):", stockError?.message || "articles en échec");
+    if (partialFailure) {
+      // Compense uniquement les décréments déjà appliqués par l'ancienne fonction.
+      const failedIds = new Set(failedItems.map((f) => String(f?.product_id)));
+      for (const item of items) {
+        if (failedIds.has(String(item.productId))) continue;
+        await supabase.rpc("restore_product_stock", {
+          p_product_id: item.productId,
+          p_quantity: item.quantity,
+          p_updated_at: now,
+        });
+      }
+    }
     await supabase.from("order_items").delete().eq("order_id", order.id);
     await supabase.from("orders").delete().eq("id", order.id);
-    return res.status(500).json({ error: "Erreur lors de la mise à jour du stock." });
+    return fail(409, { error: "Stock insuffisant pour un article de la commande." });
   }
 
-  // failedItems est un tableau JSONB des produits qui ont échoué (stock insuffisant)
-  if (failedItems && failedItems.length > 0) {
-    const failed = failedItems[0];
-    const product = byId.get(failed.product_id);
-    const name = product?.name || failed.product_id;
-    // Rollback
-    await supabase.from("order_items").delete().eq("order_id", order.id);
-    await supabase.from("orders").delete().eq("id", order.id);
-    return res.status(409).json({ error: `Stock insuffisant pour ${name}` });
-  }
-
-  return res.status(201).json(mapOrder(order, orderItems));
+  const responseBody = mapOrder(order, orderItems);
+  if (idempotencyEnabled) await rememberIdempotent(idempotencyKey, 201, responseBody);
+  return res.status(201).json(responseBody);
 }));
 
 /** Liste des commandes (administration). */
@@ -148,11 +282,13 @@ router.get(
   "/",
   authenticateToken,
   requireAdminRole,
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = paginationFrom(req.query);
     const { data, error } = await supabase
       .from("orders")
       .select("*, order_items(*)")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
     if (error) return res.status(500).json({ error: "Impossible de charger les commandes." });
     res.json(
       (data || []).map((row) => mapOrder(row, row.order_items || [])),
@@ -197,42 +333,28 @@ router.patch(
     if (fetchError || !order) return res.status(404).json({ error: "Commande introuvable" });
 
     const patch = { updated_at: new Date().toISOString() };
+    let stockDelta = 0; // >0 : restaurer, <0 : consommer
+    let orderItems = [];
 
     if (req.body.status !== undefined && req.body.status !== order.status) {
       if (!ALLOWED_TRANSITIONS[order.status]?.includes(req.body.status)) {
         return res.status(400).json({ error: "Transition de statut non autorisée" });
       }
       patch.status = req.body.status;
+      // Historique persistant (M-02) : chaque transition est tracée.
+      // Si la colonne n'existe pas encore, on continue sans historique.
+      if (await hasColumn("orders", "history")) {
+        const history = Array.isArray(order.history) ? order.history : [];
+        patch.history = [...history, { status: req.body.status, at: patch.updated_at }];
+      }
 
       const { data: items } = await supabase.from("order_items").select("*").eq("order_id", order.id);
-      const orderItems = items || [];
+      orderItems = items || [];
 
       if (req.body.status === "cancelled" && order.status !== "cancelled") {
-        // Restaurer le stock via RPC atomique pour chaque article
-        for (const item of orderItems) {
-          const { error: stockError } = await supabase.rpc("restore_product_stock", {
-            p_product_id: item.product_id,
-            p_quantity: item.quantity,
-            p_updated_at: patch.updated_at,
-          });
-          if (stockError) {
-            console.error("[Orders] Failed to restore stock for cancelled order:", stockError.message);
-            return res.status(500).json({ error: "Erreur lors de la restauration du stock." });
-          }
-        }
+        stockDelta = 1;
       } else if (order.status === "cancelled" && req.body.status !== "cancelled") {
-        // Réactiver : remettre le stock à la quantité commandée (annule la restauration précédente)
-        for (const item of orderItems) {
-          const { error: stockError } = await supabase.rpc("set_product_stock", {
-            p_product_id: item.product_id,
-            p_quantity: item.quantity,
-            p_updated_at: patch.updated_at,
-          });
-          if (stockError) {
-            console.error("[Orders] Failed to set stock for reactivated order:", stockError.message);
-            return res.status(409).json({ error: "Impossible de réactiver la commande (stock)" });
-          }
-        }
+        stockDelta = -1;
       }
     }
 
@@ -246,13 +368,56 @@ router.patch(
       patch.payment_status = req.body.paymentStatus;
     }
 
-    const { data: updated, error: updateError } = await supabase
-      .from("orders")
-      .update(patch)
-      .eq("id", order.id)
-      .select()
-      .single();
-    if (updateError || !updated) return res.status(500).json({ error: "Impossible de mettre à jour la commande." });
+    // Verrou optimiste : la mise à jour n'aboutit que si le statut en base est
+    // encore celui lu plus haut. Deux annulations concurrentes ne peuvent donc
+    // pas restaurer le stock deux fois ; la seconde ne modifie aucune ligne.
+    let query = supabase.from("orders").update(patch).eq("id", order.id);
+    if (patch.status !== undefined) query = query.eq("status", order.status);
+    const { data: updatedRows, error: updateError } = await query.select();
+
+    if (updateError) return res.status(500).json({ error: "Impossible de mettre à jour la commande." });
+    if (!updatedRows || updatedRows.length === 0) {
+      return res.status(409).json({ error: "La commande a été modifiée entre-temps. Rechargez puis réessayez." });
+    }
+    const updated = updatedRows[0];
+
+    // Mouvement de stock après la réservation atomique du changement de statut.
+    if (stockDelta !== 0) {
+      const moved = [];
+      for (const item of orderItems) {
+        const rpc = stockDelta > 0 ? "restore_product_stock" : "decrement_product_stock";
+        const { data: ok, error: stockError } = await supabase.rpc(rpc, {
+          p_product_id: item.product_id,
+          p_quantity: item.quantity,
+          p_updated_at: patch.updated_at,
+        });
+        if (stockError || (stockDelta < 0 && ok === false)) {
+          // Rollback du mouvement partiel puis du statut : on revient à l'état initial.
+          for (const done of moved) {
+            const undo = stockDelta > 0 ? "decrement_product_stock" : "restore_product_stock";
+            await supabase.rpc(undo, {
+              p_product_id: done.product_id,
+              p_quantity: done.quantity,
+              p_updated_at: patch.updated_at,
+            });
+          }
+          // Rollback du mouvement partiel puis du statut (et de l'historique).
+          await supabase
+            .from("orders")
+            .update({
+              status: order.status,
+              ...(patch.history !== undefined ? { history: order.history ?? [] } : {}),
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", order.id);
+          console.error("[Orders] Stock move failed, status rolled back:", stockError?.message || "stock insuffisant");
+          return stockDelta > 0
+            ? res.status(500).json({ error: "Erreur lors de la restauration du stock." })
+            : res.status(409).json({ error: "Impossible de réactiver la commande (stock insuffisant)" });
+        }
+        moved.push(item);
+      }
+    }
 
     const { data: freshItems } = await supabase.from("order_items").select("*").eq("order_id", order.id);
     res.json(mapOrder(updated, freshItems || []));

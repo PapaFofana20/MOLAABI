@@ -1,6 +1,7 @@
 /**
  * Génère un slug URL-safe à partir d'un texte libre.
- * Aligné sur la même logique que le frontend (utils/helpers.ts → slugify).
+ * Limité à 120 caractères : même borne que la regex de lecture
+ * (validateParams.js) et que productSchema.slug.
  */
 export function slugify(value) {
   return String(value ?? "")
@@ -9,5 +10,6 @@ export function slugify(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 160);
+    .slice(0, 120)
+    .replace(/-+$/g, "");
 }

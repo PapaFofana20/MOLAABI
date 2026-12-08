@@ -6,6 +6,7 @@ import { Logo } from "@/components/ui/Logo";
 import { navLinks } from "@/locales/fr";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
+import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 
 interface MobileMenuProps {
   open: boolean;
@@ -24,10 +25,10 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    lockBodyScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      unlockBodyScroll();
     };
   }, [open, onClose]);
 

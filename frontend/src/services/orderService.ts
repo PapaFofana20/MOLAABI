@@ -2,11 +2,13 @@ import type { CheckoutInput, Order, OrderItem, OrderStatus, PaymentStatus } from
 import { STORAGE_KEYS } from "@/utils/constants";
 import { ApiError, apiJson } from "./api";
 import { orderLoad } from "./loadingState";
-import { createPersistedStore } from "./storage";
+import { createPersistedStore, registerSensitiveClear } from "./storage";
 
 const store = createPersistedStore<Order[]>(STORAGE_KEYS.orders, () => []);
 
-const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+const ORDER_STATUSES: OrderStatus[] = ["new", "pending", "confirmed", "preparing", "shipping", "delivered", "cancelled"];
+
+export const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   new: ["pending", "confirmed", "cancelled"],
   pending: ["confirmed", "cancelled"],
   confirmed: ["preparing", "cancelled"],
@@ -16,10 +18,26 @@ const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   cancelled: ["new"],
 };
 
+/** Transitions autorisées depuis un statut (table vide pour un statut inconnu). */
+export function allowedTransitions(status: OrderStatus): OrderStatus[] {
+  return ALLOWED_TRANSITIONS[status] ?? [];
+}
+
+// Les commandes contiennent des données personnelles : nettoyage à la déconnexion.
+registerSensitiveClear(() => store.reset());
+registerSensitiveClear(() => orderLoad.reset());
+
 const stringOr = (value: unknown, fallback = ""): string => (typeof value === "string" ? value : fallback);
 const numberOr = (value: unknown, fallback = 0): number => {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
+};
+const statusOr = (value: unknown, fallback: OrderStatus = "new"): OrderStatus =>
+  ORDER_STATUSES.includes(value as OrderStatus) ? (value as OrderStatus) : fallback;
+const nonNegative = (value: unknown, fallback = 0): number => Math.max(0, numberOr(value, fallback));
+const positiveInteger = (value: unknown, fallback = 1): number => {
+  const n = Math.floor(numberOr(value, fallback));
+  return Number.isFinite(n) && n >= 1 ? n : fallback;
 };
 
 export function normalizeOrder(raw: unknown): Order | null {
@@ -29,7 +47,7 @@ export function normalizeOrder(raw: unknown): Order | null {
   if (!id) return null;
   const customer = (row.customer && typeof row.customer === "object" ? row.customer : {}) as Record<string, unknown>;
   const delivery = (row.delivery && typeof row.delivery === "object" ? row.delivery : {}) as Record<string, unknown>;
-  const status = stringOr(row.status, "new") as OrderStatus;
+  const status = statusOr(row.status);
   const items: OrderItem[] = Array.isArray(row.items)
     ? row.items
         .map((it): OrderItem | null => {
@@ -40,8 +58,8 @@ export function normalizeOrder(raw: unknown): Order | null {
             categoryId: stringOr(item.categoryId),
             name: stringOr(item.name, "Article"),
             image: stringOr(item.image),
-            unitPrice: numberOr(item.unitPrice),
-            quantity: numberOr(item.quantity, 1),
+            unitPrice: nonNegative(item.unitPrice),
+            quantity: positiveInteger(item.quantity),
           };
         })
         .filter((it): it is OrderItem => it !== null)
@@ -50,7 +68,7 @@ export function normalizeOrder(raw: unknown): Order | null {
   const history = Array.isArray(row.history) && row.history.length
     ? row.history
         .filter((h): h is Record<string, unknown> => !!h && typeof h === "object")
-        .map((h) => ({ status: stringOr(h.status, status) as OrderStatus, at: stringOr(h.at, createdAt) }))
+        .map((h) => ({ status: statusOr(h.status, status), at: stringOr(h.at, createdAt) }))
     : [{ status, at: createdAt }];
 
   return {
@@ -69,9 +87,9 @@ export function normalizeOrder(raw: unknown): Order | null {
       instructions: delivery.instructions == null ? undefined : stringOr(delivery.instructions),
     },
     items,
-    subtotal: numberOr(row.subtotal),
-    shippingFee: numberOr(row.shippingFee),
-    total: numberOr(row.total),
+    subtotal: nonNegative(row.subtotal),
+    shippingFee: nonNegative(row.shippingFee),
+    total: nonNegative(row.total),
     paymentMethod: (["wave", "orange_money", "cash_on_delivery"].includes(stringOr(row.paymentMethod))
       ? row.paymentMethod
       : "cash_on_delivery") as Order["paymentMethod"],
@@ -100,17 +118,19 @@ export function loadOrders(force = false): Promise<void> {
   orderLoad.set({ loading: true, loaded: false, error: null });
   loadPromise = (async () => {
     try {
-      const data = await apiJson<unknown[]>("/api/orders");
+      // limit=200 : borne maximale acceptée par le backend. Sans ce paramètre,
+      // le dashboard et les compteurs ne voyaient que les 50 dernières commandes.
+      const data = await apiJson<unknown[]>("/api/orders?limit=200");
       if (Array.isArray(data)) {
         const normalized = data.map(normalizeOrder).filter((o): o is Order => o !== null);
         store.set(normalized);
       }
       orderLoad.set({ loading: false, loaded: true, error: null });
     } catch (error) {
-      // Visiteur public : aucune commande à charger, comportement attendu.
+      // Échec de charge : on laisse loaded à false pour permettre une nouvelle tentative.
       orderLoad.set({
         loading: false,
-        loaded: true,
+        loaded: false,
         error: error instanceof Error ? error.message : "Impossible de charger les commandes",
       });
     } finally {
@@ -126,11 +146,15 @@ export const orderService = {
   store,
   loadOrders,
   reloadOrders,
+  allowedTransitions,
 
   /** Crée la commande. Le serveur recalcule prix, livraison et statut de paiement. */
-  async create(input: CheckoutInput, items: OrderItem[], _shippingFee: number): Promise<Order> {
+  async create(input: CheckoutInput, items: OrderItem[], idempotencyKey?: string): Promise<Order> {
     const created = await apiJson<unknown>("/api/orders", {
       method: "POST",
+      // Une même clé rejouée renvoie la commande déjà créée au lieu d'en créer
+      // une seconde et de décrémenter le stock deux fois.
+      idempotencyKey,
       body: JSON.stringify({
         customer: {
           firstName: input.customer.firstName,
@@ -157,7 +181,7 @@ export const orderService = {
   async updateStatus(id: string, status: OrderStatus): Promise<void> {
     const order = store.get().find((o) => o.id === id);
     if (!order || order.status === status) return;
-    if (!ALLOWED_TRANSITIONS[order.status]?.includes(status)) {
+    if (!allowedTransitions(order.status).includes(status)) {
       throw new ApiError("Transition de statut non autorisée", 400);
     }
     const updated = await apiJson<unknown>(`/api/orders/${encodeURIComponent(id)}/status`, {

@@ -43,7 +43,9 @@ function toState(p: ProductInput | undefined, firstCategory: string): FormState 
     shortDescription: p?.shortDescription ?? "",
     description: p?.description ?? "",
     price: p ? String(p.price) : "",
-    salePrice: p?.salePrice ? String(p.salePrice) : "",
+    // Un prix promotionnel à 0 est valide (produit offert) : ne pas le confondre
+    // avec une absence de promotion.
+    salePrice: p?.salePrice != null ? String(p.salePrice) : "",
     categoryId: p?.categoryId ?? firstCategory,
     stock: p ? String(p.stock) : "0",
     sku: p?.sku ?? "",
@@ -82,16 +84,30 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
   const submit = () => {
     const e: Errors = {};
     const price = Number(form.price);
-    const sale = form.salePrice ? Number(form.salePrice) : 0;
+    const hasSale = form.salePrice.trim() !== "";
+    const sale = hasSale ? Number(form.salePrice) : null;
     const stock = Number(form.stock);
-    if (form.name.trim().length < 2) e.name = "Le nom du produit est obligatoire.";
-    if (form.shortDescription.trim().length < 5) e.shortDescription = "Ajoutez une courte description.";
-    if (form.description.trim().length < 20) e.description = "La description complète doit contenir au moins 20 caractères.";
-    if (!form.price || Number.isNaN(price) || price <= 0) e.price = "Indiquez un prix valide en FCFA.";
-    if (form.salePrice && (Number.isNaN(sale) || sale <= 0 || sale >= price)) e.salePrice = "Le prix promotionnel doit être inférieur au prix normal.";
-    if (Number.isNaN(stock) || stock < 0 || !Number.isInteger(stock)) e.stock = "Quantité invalide.";
-    if (form.sku.trim().length < 3) e.sku = "La référence (SKU) est obligatoire.";
-    if (form.images.length === 0) e.images = "Ajoutez au moins une image.";
+    const notes = form.notes.split(",").map((n) => n.trim()).filter(Boolean);
+
+    const nameLength = form.name.trim().length;
+    if (nameLength < 2 || nameLength > 160) e.name = "Le nom doit contenir entre 2 et 160 caractères.";
+    const shortLength = form.shortDescription.trim().length;
+    if (shortLength < 5 || shortLength > 400) e.shortDescription = "La courte description doit contenir entre 5 et 400 caractères.";
+    const descriptionLength = form.description.trim().length;
+    if (descriptionLength < 20 || descriptionLength > 20000) e.description = "La description doit contenir entre 20 et 20 000 caractères.";
+    if (form.price.trim() === "" || !Number.isFinite(price) || price <= 0) e.price = "Indiquez un prix valide en FCFA.";
+    // Une promotion à 0 est valide (produit offert) : seul un prix négatif ou
+    // supérieur/égal au prix normal est refusé.
+    if (hasSale && (sale === null || !Number.isFinite(sale) || sale < 0 || sale >= price)) {
+      e.salePrice = "Le prix promotionnel doit être positif ou nul et inférieur au prix normal.";
+    }
+    if (form.stock.trim() === "" || !Number.isFinite(stock) || !Number.isInteger(stock) || stock < 0) e.stock = "Quantité entière invalide.";
+    const skuLength = form.sku.trim().length;
+    if (skuLength < 3 || skuLength > 80) e.sku = "La référence (SKU) doit contenir entre 3 et 80 caractères.";
+    if (form.images.length < 1 || form.images.length > 12) e.images = "Ajoutez entre 1 et 12 images.";
+    if (form.volume.trim().length > 40) e.volume = "La contenance ne doit pas dépasser 40 caractères.";
+    if (notes.length > 20 || notes.some((n) => n.length > 160)) e.notes = "20 notes maximum, 160 caractères par note.";
+    if (!categories.some((c) => c.id === form.categoryId)) e.categoryId = "Choisissez une catégorie valide.";
     setErrors(e);
     if (Object.keys(e).length) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid='true'], [role='alert']")?.scrollIntoView({ behavior: "smooth", block: "center" }));
@@ -102,7 +118,7 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
       shortDescription: form.shortDescription.trim(),
       description: form.description.trim(),
       price,
-      salePrice: form.salePrice ? sale : null,
+      salePrice: hasSale ? sale : null,
       categoryId: form.categoryId,
       stock,
       sku: form.sku.trim().toUpperCase(),
@@ -111,12 +127,12 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
       isNew: form.isNew,
       isBestSeller: form.isBestSeller,
       volume: form.volume.trim() || undefined,
-      notes: form.notes.split(",").map((n) => n.trim()).filter(Boolean),
+      notes,
     });
   };
 
   const preview = useMemo(
-    () => ({ price: Number(form.price) || 0, salePrice: form.salePrice ? Number(form.salePrice) : null }),
+    () => ({ price: Number(form.price) || 0, salePrice: form.salePrice.trim() !== "" ? Number(form.salePrice) : null }),
     [form.price, form.salePrice],
   );
 
@@ -137,8 +153,8 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
             <TextInput variant="admin" label="Description courte" value={form.shortDescription} error={errors.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} hint="Affichée sur la fiche produit, sous le titre." />
             <TextArea variant="admin" label="Description complète" rows={7} value={form.description} error={errors.description} onChange={(e) => set("description", e.target.value)} />
             <div className="grid gap-5 sm:grid-cols-2">
-              <TextInput variant="admin" label="Contenance" optional value={form.volume} onChange={(e) => set("volume", e.target.value)} placeholder="50 ml" />
-              <TextInput variant="admin" label="Notes olfactives" optional value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Rose, ambre, vanille" hint="Séparées par des virgules." />
+              <TextInput variant="admin" label="Contenance" optional value={form.volume} error={errors.volume} onChange={(e) => set("volume", e.target.value)} placeholder="50 ml" />
+              <TextInput variant="admin" label="Notes olfactives" optional value={form.notes} error={errors.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Rose, ambre, vanille" hint="Séparées par des virgules." />
             </div>
           </div>
         </AdminCard>
@@ -203,7 +219,7 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
         </AdminCard>
 
         <AdminCard title="Catégorie" icon="category">
-          <SelectInput variant="admin" label="Catégorie" value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
+          <SelectInput variant="admin" label="Catégorie" value={form.categoryId} error={errors.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}

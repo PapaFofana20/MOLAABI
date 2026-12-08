@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { StockRow } from "@/components/admin-inventory/StockRow";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { AdminCard } from "@/components/ui/AdminCard";
@@ -7,16 +7,26 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useToast } from "@/components/ui/Toast";
-import { useProducts } from "@/hooks/useProducts";
+import { useStore } from "@/hooks/useStore";
+import { productLoad } from "@/services/loadingState";
+import { productService } from "@/services/productService";
 import { LOW_STOCK_THRESHOLD } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
 
 type Filter = "all" | "available" | "low" | "out";
 
 export default function InventoryPage() {
-  const { products, categories, setStock } = useProducts();
+  const products = useStore(productService.store);
+  const categories = useStore(productService.categoryStore);
+  const load = useStore(productLoad);
+  const loading = load.loading || !load.loaded;
   const toast = useToast();
   const [filter, setFilter] = useState<Filter>("all");
+
+  // Vue administration : tous les statuts, y compris brouillons et archivés.
+  useEffect(() => {
+    void productService.loadAdminProducts();
+  }, []);
 
   const active = useMemo(() => products.filter((p) => p.status !== "archived"), [products]);
   const available = active.filter((p) => p.stock > LOW_STOCK_THRESHOLD);
@@ -27,7 +37,7 @@ export default function InventoryPage() {
   const rows = (filter === "all" ? [...active] : filter === "available" ? available : filter === "low" ? low : out).sort((a, b) => a.stock - b.stock);
 
   const update = async (id: string, stock: number) => {
-    await setStock(id, stock);
+    await productService.setStock(id, stock);
     toast({ title: "Stock mis à jour", description: `Nouvelle quantité : ${stock}` });
   };
 
@@ -41,6 +51,8 @@ export default function InventoryPage() {
         <StatCard icon="block" label="Épuisés" value={String(out.length)} hint="À réapprovisionner" tone="dark" />
         <StatCard icon="payments" label="Valeur du stock" value={formatCurrency(value)} />
       </div>
+
+      {loading && <p role="status" className="mb-5 text-sm text-brown/60">Chargement des stocks…</p>}
 
       {(low.length > 0 || out.length > 0) && (
         <div role="alert" className="mb-5 flex items-start gap-4 rounded-[1.75rem] border border-gold-deep/50 bg-champagne p-5">

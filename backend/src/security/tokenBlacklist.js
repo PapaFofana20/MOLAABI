@@ -1,17 +1,19 @@
 /**
  * Liste de révocation persistée des jetons (JTI) via Supabase.
- * Remplace l'ancienne Map en mémoire qui se perdait au redémarrage.
  * Utilise des fonctions RPC PostgreSQL pour atomicité et performance.
+ *
+ * Deux couches :
+ *  - une table persistante (source de vérité) ;
+ *  - un cache local court + un ensemble des JTI révoqués connus du processus,
+ *    pour absorber une panne DB brève sans verrouiller tout le back-office
+ *    ni ressusciter un jeton déjà révoqué dans ce processus.
  */
 import { supabase } from "../data/store.js";
 
-/**
- * Cache local à court terme : absorbe les pannes DB brèves sans ouvrir la porte
- * aux jetons révoqués. TTL volontairement court (30 s) pour borner la fenêtre.
- */
 const CACHE_TTL_MS = 30_000;
 const CACHE_MAX_ENTRIES = 5_000;
 const cache = new Map(); // jti -> { revoked: boolean, expires: number }
+const knownRevoked = new Map(); // jti -> expiresAtMs (révocations vues par ce processus)
 
 function readCache(jti) {
   const hit = cache.get(jti);
@@ -25,34 +27,46 @@ function readCache(jti) {
 
 function writeCache(jti, revoked) {
   if (cache.size >= CACHE_MAX_ENTRIES) {
-    // Éviction FIFO simple : la Map conserve l'ordre d'insertion.
     const oldest = cache.keys().next().value;
     if (oldest !== undefined) cache.delete(oldest);
   }
   cache.set(jti, { revoked, expires: Date.now() + CACHE_TTL_MS });
 }
 
-/**
- * Révoque un jeton en insérant son JTI avec sa date d'expiration.
- * Upsert : si le JTI existe déjà, met à jour l'expiration.
- */
-export async function revoke(jti, expiresAtMs) {
-  if (!jti || !Number.isFinite(expiresAtMs)) return;
-  // Effet immédiat dans ce processus, même si l'écriture DB échoue ci-dessous.
-  writeCache(jti, true);
-  const expiresAt = new Date(expiresAtMs).toISOString();
-  const { error } = await supabase.rpc("revoke_token", { p_jti: jti, p_expires_at: expiresAt });
-  if (error) {
-    console.error("[TokenBlacklist] Failed to revoke token:", error.message);
-    // Ne pas lever : la révocation est best-effort, le token expirera naturellement.
+function pruneKnownRevoked() {
+  const now = Date.now();
+  for (const [jti, expiresAtMs] of knownRevoked) {
+    if (expiresAtMs <= now) knownRevoked.delete(jti);
   }
 }
 
 /**
+ * Révoque un jeton : l'écriture DB est la source de vérité.
+ * En cas d'échec, on lève une erreur : le cache ne doit jamais faire croire
+ * qu'une révocation a réussi alors qu'elle n'a pas été persistée (E-02).
+ */
+export async function revoke(jti, expiresAtMs) {
+  if (!jti || !Number.isFinite(expiresAtMs)) return;
+  const expiresAt = new Date(expiresAtMs).toISOString();
+  const { error } = await supabase.rpc("revoke_token", { p_jti: jti, p_expires_at: expiresAt });
+  if (error) {
+    console.error("[TokenBlacklist] Failed to persist revocation:", error.message);
+    const failure = new Error("Impossible de persister la révocation du jeton");
+    failure.status = 503;
+    throw failure;
+  }
+  writeCache(jti, true);
+  pruneKnownRevoked();
+  knownRevoked.set(jti, expiresAtMs);
+}
+
+/**
  * Vérifie si un JTI est révoqué.
- * Fail-closed : si la DB est injoignable et que le cache ne répond pas,
- * le jeton est considéré comme révoqué (refus) — une panne ne doit pas
- * ressusciter des jetons déjà révoqués.
+ * - cache positif/négatif court : évite un RPC par requête ;
+ * - DB indisponible : on refuse si le JTI est connu comme révoqué par ce
+ *   processus, sinon on échoue ouvert (fail-open borné) pour ne pas rendre
+ *   tout le back-office indisponible (M-01). Le jeton a déjà été vérifié
+ *   cryptographiquement avant cet appel.
  */
 export async function isRevoked(jti) {
   if (!jti) return false;
@@ -62,18 +76,20 @@ export async function isRevoked(jti) {
 
   const { data, error } = await supabase.rpc("is_token_revoked", { p_jti: jti });
   if (error) {
-    console.error("[TokenBlacklist] Failed to check revocation (fail-closed):", error.message);
-    return true;
+    console.error("[TokenBlacklist] Revocation check unavailable (degraded):", error.message);
+    pruneKnownRevoked();
+    return knownRevoked.has(jti);
   }
   const revoked = data === true;
   writeCache(jti, revoked);
+  if (revoked) {
+    pruneKnownRevoked();
+    knownRevoked.set(jti, Date.now() + CACHE_TTL_MS);
+  }
   return revoked;
 }
 
-/**
- * Nettoie les tokens expirés (appelable via cron ou manuellement).
- * Retourne le nombre d'entrées supprimées.
- */
+/** Nettoie les tokens expirés (appelable via cron ou manuellement). */
 export async function cleanupExpired() {
   const { data, error } = await supabase.rpc("cleanup_expired_revoked_tokens");
   if (error) {
@@ -83,10 +99,7 @@ export async function cleanupExpired() {
   return data ?? 0;
 }
 
-/**
- * Pour compatibilité : ancien clearRevoked (vidait la Map).
- * Maintenant : nettoie les expirés.
- */
+/** Ancien alias, conservé pour compatibilité. */
 export async function clearRevoked() {
   return cleanupExpired();
 }

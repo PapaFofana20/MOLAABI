@@ -3,8 +3,15 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ROUTES } from "@/utils/constants";
 import { Reveal } from "@/components/ui/Reveal";
+import { useStore } from "@/hooks/useStore";
+import { categoryStore } from "@/services/productService";
+import { findCategoryId } from "@/utils/helpers";
 
 export function EditorialBanner() {
+  const categories = useStore(categoryStore);
+  const incenseId = findCategoryId(categories, "encens");
+  const incenseHref = incenseId ? `${ROUTES.shop}?categorie=${encodeURIComponent(incenseId)}` : ROUTES.shop;
+
   return (
     <section className="relative isolate overflow-hidden bg-ivory text-brown" aria-labelledby="editorial-title">
       <img
@@ -39,7 +46,7 @@ export function EditorialBanner() {
               Découvrir l'univers
             </Button>
             <Button
-              to={`${ROUTES.shop}?categorie=encens`}
+              to={incenseHref}
               variant="dark"
               size="lg"
               className="hover:bg-gold hover:text-brown"

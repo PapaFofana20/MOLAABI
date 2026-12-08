@@ -13,6 +13,7 @@ interface ImageManagerProps {
   error?: string;
 }
 
+const MAX_IMAGES = 12;
 const iconBtn =
   "flex size-8 items-center justify-center rounded-full bg-ivory/95 text-brown shadow-soft transition-colors hover:bg-gold-deep hover:text-ivory disabled:pointer-events-none disabled:opacity-40";
 
@@ -26,6 +27,9 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const toast = useToast();
 
+  const tooMany = () =>
+    toast({ title: "Maximum 12 images", description: "Un produit ne peut contenir que 12 photographies.", icon: "error" });
+
   const move = (from: number, to: number) => {
     if (to < 0 || to >= images.length || from === to) return;
     const next = [...images];
@@ -35,17 +39,36 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
   };
 
   const remove = (index: number) => onChange(images.filter((_, i) => i !== index));
-  const toggleLibrary = (src: string) => onChange(images.includes(src) ? images.filter((i) => i !== src) : [...images, src]);
+
+  // Le backend n'accepte que des URL absolues http(s) ou des data-URL.
+  const toggleLibrary = (absolute: string, relative: string) => {
+    if (images.includes(absolute) || images.includes(relative)) {
+      onChange(images.filter((src) => src !== absolute && src !== relative));
+      return;
+    }
+    if (images.length >= MAX_IMAGES) return tooMany();
+    onChange([...images, absolute]);
+  };
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
+    const remaining = MAX_IMAGES - images.length;
+    if (remaining <= 0) return tooMany();
+    const accepted = [...files].slice(0, remaining);
     setUploading(true);
     try {
-      const urls = await Promise.all([...files].map((f) => fileToDataUrl(f)));
+      const urls = await Promise.all(accepted.map((f) => fileToDataUrl(f, 900, 40)));
       onChange([...images, ...urls]);
-      toast({ title: `${urls.length} image(s) ajoutée(s)` });
-    } catch {
-      toast({ title: "Import impossible", description: "Le fichier n'est pas une image valide.", icon: "error" });
+      toast({
+        title: `${urls.length} image(s) ajoutée(s)`,
+        ...(files.length > accepted.length ? { description: "Maximum 12 images — les autres ont été ignorées." } : {}),
+      });
+    } catch (error) {
+      toast({
+        title: "Import impossible",
+        description: error instanceof Error ? error.message : "Le fichier n'est pas une image valide.",
+        icon: "error",
+      });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -54,11 +77,21 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
 
   const addUrl = () => {
     const value = url.trim();
-    // En dev, autoriser http://localhost et http://127.0.0.1 pour les images locales
+    // En production, une URL http:// serait bloquée par la politique de
+    // contenu mixte du navigateur : on la refuse avant l'enregistrement.
+    if (import.meta.env.PROD && !/^https:\/\/.+/i.test(value)) {
+      return toast({
+        title: "Adresse invalide",
+        description: "Seules les adresses en https:// sont acceptées (contenu mixte bloqué).",
+        icon: "error",
+      });
+    }
+    // En dev, autoriser http://localhost et http://127.0.0.1 pour les images locales.
     const isLocalDev = import.meta.env.DEV && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(value);
     if (!isLocalDev && !/^https?:\/\/.+/i.test(value)) {
       return toast({ title: "Adresse invalide", description: "Saisissez une URL commençant par https:// (ou http://localhost en dev)", icon: "error" });
     }
+    if (images.length >= MAX_IMAGES) return tooMany();
     onChange([...images, value]);
     setUrl("");
   };
@@ -133,19 +166,24 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
               </div>
             </li>
           ))}
-          <li className="aspect-square">
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="flex size-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-gold bg-champagne/40 text-gold-deep transition-colors hover:bg-champagne/80"
-            >
-              <Icon name="add_photo_alternate" className="text-[30px]" />
-              <span className="text-xs font-bold">Ajouter</span>
-            </button>
-          </li>
+          {images.length < MAX_IMAGES && (
+            <li className="aspect-square">
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="flex size-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-gold bg-champagne/40 text-gold-deep transition-colors hover:bg-champagne/80"
+              >
+                <Icon name="add_photo_alternate" className="text-[30px]" />
+                <span className="text-xs font-bold">Ajouter</span>
+              </button>
+            </li>
+          )}
         </ul>
       )}
       {error && <p role="alert" className="mt-3 flex items-center gap-1.5 text-xs font-semibold"><Icon name="error" filled className="text-[16px] text-gold-deep" />{error}</p>}
+      {images.length >= MAX_IMAGES && (
+        <p role="status" className="mt-3 text-xs font-semibold text-gold-deep">Maximum de 12 images atteint. Supprimez une image pour en ajouter une autre.</p>
+      )}
       {images.length > 1 && <p className="mt-3 text-xs text-brown/55">Glissez-déposez les images ou utilisez les flèches pour les réorganiser. La première est l'image principale.</p>}
 
       <Modal
@@ -154,7 +192,7 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
         tone="admin"
         size="lg"
         title="Ajouter des images"
-        description="Sélectionnez dans la bibliothèque, importez un fichier ou collez un lien."
+        description="Sélectionnez dans la bibliothèque, importez un fichier ou collez un lien. 12 images maximum."
         footer={<Button shape="pill" onClick={() => setOpen(false)}>Terminer ({images.length})</Button>}
       >
         <div className="space-y-7">
@@ -162,12 +200,13 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
             <p className="mb-3 text-sm font-bold">Bibliothèque de la maison</p>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
               {IMAGE_LIBRARY.map((img) => {
-                const selected = images.includes(img.url);
+                const src = new URL(img.url, window.location.origin).href;
+                const selected = images.includes(src) || images.includes(img.url);
                 return (
                   <li key={img.url}>
                     <button
                       type="button"
-                      onClick={() => toggleLibrary(img.url)}
+                      onClick={() => toggleLibrary(src, img.url)}
                       aria-pressed={selected}
                       className={cn("relative block aspect-square w-full overflow-hidden rounded-2xl bg-champagne ring-offset-2 ring-offset-ivory transition-all", selected ? "ring-2 ring-gold-deep" : "ring-1 ring-gold/30 hover:ring-gold-deep")}
                     >

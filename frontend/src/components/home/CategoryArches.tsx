@@ -3,9 +3,12 @@ import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
 import { ROUTES } from "@/utils/constants";
 import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
+import { useStore } from "@/hooks/useStore";
+import { categoryStore } from "@/services/productService";
+import { findCategoryId } from "@/utils/helpers";
 
-// Sélections éditoriales fixes de la maison : elles ne dépendent pas des
-// catégories créées dans l'administration.
+// Sélections éditoriales fixes de la maison : seules les futures catégories
+// sont résolues dynamiquement (repli vers la boutique entière si introuvable).
 const selections = [
   {
     title: "Senteurs",
@@ -28,6 +31,12 @@ const selections = [
 ];
 
 export function CategoryArches() {
+  const categories = useStore(categoryStore);
+  const hrefFor = (...keys: string[]) => {
+    const id = findCategoryId(categories, ...keys);
+    return id ? `${ROUTES.shop}?categorie=${encodeURIComponent(id)}` : ROUTES.shop;
+  };
+
   return (
     <section className="bg-ivory py-20 sm:py-28" aria-labelledby="categories-title">
       <Container>
@@ -48,7 +57,7 @@ export function CategoryArches() {
         <StaggeredReveal as="ul" className="mt-14 grid grid-cols-1 gap-y-14 sm:grid-cols-3 sm:gap-x-8 lg:gap-x-14" staggerDelay={150}>
           {selections.map((selection) => (
             <li key={selection.title}>
-              <Link to={`${ROUTES.shop}?categorie=${selection.category}`} className="block text-center transition-none">
+              <Link to={hrefFor(selection.category, selection.title)} className="block text-center transition-none">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-champagne ring-1 ring-gold/40">
                   <img
                     src={selection.image}

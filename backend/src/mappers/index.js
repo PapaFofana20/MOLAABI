@@ -124,12 +124,16 @@ export function mapOrderItem(row = {}) {
 }
 
 export function toOrderItemRow(item = {}, orderId) {
+  // Accepte les deux conventions : les routes construisent des objets snake_case
+  // alors que ce mapper est né camelCase. Sans ce repli, product_id et
+  // unit_price étaient silencieusement perdus à l'insertion (audit 2026-12-08).
   return {
     order_id: orderId,
-    product_id: item.productId,
+    product_id: item.product_id ?? item.productId,
+    category_id: item.category_id ?? item.categoryId ?? null,
     name: item.name,
     quantity: item.quantity,
-    unit_price: item.unitPrice,
+    unit_price: item.unit_price ?? item.unitPrice,
     image: item.image || null,
   };
 }

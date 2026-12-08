@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Router } from "express";
+import { env } from "../config/env.js";
 import { dbFail } from "../data/dbError.js";
 import { supabase } from "../data/store.js";
 import { mapAdmin } from "../mappers/index.js";
@@ -26,6 +27,10 @@ router.post(
   "/",
   validate(adminUserSchema),
   asyncHandler(async (req, res) => {
+    // Cohérence avec DELETE : le compte de secours ne peut pas gérer les admins.
+    if (req.user?.adminId === "fallback") {
+      return res.status(403).json({ error: "Compte de secours : gestion des admins interdite." });
+    }
     const { email, password, name, role } = req.body;
 
     const { data: existing } = await supabase
@@ -59,6 +64,33 @@ router.delete(
     if (req.params.id === req.user?.adminId) {
       return res.status(400).json({ error: "Impossible de supprimer son propre compte." });
     }
+
+    // Garde-fou : sans compte administrateur ni compte de secours configuré,
+    // le back-office deviendrait définitivement inaccessible.
+    const hasFallback = Boolean(env.adminPasswordHash);
+    if (!hasFallback) {
+      const { data: target, error: targetError } = await supabase
+        .from("admin_users")
+        .select("id, role")
+        .eq("id", req.params.id)
+        .maybeSingle();
+      if (targetError) return res.status(500).json({ error: "Impossible de supprimer le compte." });
+      if (!target) return res.status(404).json({ error: "Compte introuvable." });
+
+      if (target.role === "admin") {
+        const { count, error: countError } = await supabase
+          .from("admin_users")
+          .select("id", { count: "exact", head: true })
+          .eq("role", "admin");
+        if (countError) return res.status(500).json({ error: "Impossible de supprimer le compte." });
+        if ((count ?? 0) <= 1) {
+          return res.status(409).json({
+            error: "Impossible de supprimer le dernier administrateur : le back-office deviendrait inaccessible.",
+          });
+        }
+      }
+    }
+
     const { error } = await supabase.from("admin_users").delete().eq("id", req.params.id);
     if (error) return res.status(500).json({ error: "Impossible de supprimer le compte." });
     res.status(204).end();

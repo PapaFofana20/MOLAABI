@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { authService } from "@/services/authService";
 import { customerService } from "@/services/customerService";
 import { orderLoad } from "@/services/loadingState";
@@ -8,13 +8,18 @@ import { useStore } from "./useStore";
 export function useOrders() {
   const orders = useStore(orderService.store);
   const load = useStore(orderLoad);
+  const session = useStore(authService.store);
+  const wasAuthenticated = useRef(false);
   const getById = useCallback((id: string) => orderSelectors.byId(orders, id), [orders]);
   const getByNumber = useCallback((n: string) => orderSelectors.byNumber(orders, n), [orders]);
 
   useEffect(() => {
-    // Les commandes privées ne sont accessibles qu'à une session admin.
-    if (authService.store.get()) void orderService.loadOrders();
-  }, []);
+    // Les commandes privées ne sont accessibles qu'à une session admin :
+    // charger au montage si elle existe déjà, puis à chaque transition false -> true.
+    const authenticated = session !== null;
+    if (authenticated && !wasAuthenticated.current) void orderService.loadOrders();
+    wasAuthenticated.current = authenticated;
+  }, [session]);
 
   return {
     orders,

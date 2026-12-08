@@ -6,6 +6,7 @@ import { mapProduct, toProductRow } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { isUuid, isValidProductId } from "../middleware/validateParams.js";
 import { validate, productSchema } from "../middleware/validateMiddleware.js";
+import { paginationFrom } from "../utils/pagination.js";
 import { slugify } from "../utils/slugify.js";
 
 /** Routes publiques : lecture des seuls produits publiés. */
@@ -13,12 +14,14 @@ export const publicProductsRoutes = Router();
 
 publicProductsRoutes.get(
   "/",
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = paginationFrom(req.query);
     const { data, error } = await supabase
       .from("products")
       .select("*")
       .eq("status", "published")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
     if (error) return res.status(500).json({ error: "Impossible de charger les produits." });
     res.json((data || []).map(mapProduct));
   }),
@@ -34,6 +37,23 @@ publicProductsRoutes.get(
     const { data, error } = await query.limit(1).maybeSingle();
     if (error || !data) return res.status(404).json({ error: "Produit introuvable" });
     res.json(mapProduct(data));
+  }),
+);
+
+/** Liste administrative : tous les statuts, protégée dans app.js. */
+export const adminProductsListRoutes = Router();
+
+adminProductsListRoutes.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = paginationFrom(req.query);
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+    if (error) return res.status(500).json({ error: "Impossible de charger les produits." });
+    res.json((data || []).map(mapProduct));
   }),
 );
 
@@ -69,12 +89,14 @@ adminProductsRoutes.put(
   "/:id",
   validate(productSchema.partial()),
   asyncHandler(async (req, res) => {
-    if (!isValidProductId(req.params.id)) return res.status(400).json({ error: "Identifiant invalide" });
+    const id = req.params.id;
+    if (!isValidProductId(id)) return res.status(400).json({ error: "Identifiant invalide" });
+    const column = isUuid(id) ? "id" : "slug";
     const patch = { ...toProductRow(req.body, true), updated_at: new Date().toISOString() };
     const { data, error } = await supabase
       .from("products")
       .update(patch)
-      .eq("id", req.params.id)
+      .eq(column, id)
       .select()
       .maybeSingle();
     if (error || !data) return res.status(404).json({ error: "Produit introuvable" });
@@ -85,9 +107,13 @@ adminProductsRoutes.put(
 adminProductsRoutes.delete(
   "/:id",
   asyncHandler(async (req, res) => {
-    if (!isValidProductId(req.params.id)) return res.status(400).json({ error: "Identifiant invalide" });
-    const { error } = await supabase.from("products").delete().eq("id", req.params.id);
-    if (error) return res.status(500).json({ error: "Impossible de supprimer le produit." });
+    const id = req.params.id;
+    if (!isValidProductId(id)) return res.status(400).json({ error: "Identifiant invalide" });
+    const column = isUuid(id) ? "id" : "slug";
+    const { error } = await supabase.from("products").delete().eq(column, id);
+    if (error) return dbFail(res, error, "Impossible de supprimer le produit.", {
+      fallbackMessage: "Impossible de supprimer le produit.",
+    });
     res.status(204).end();
   }),
 );

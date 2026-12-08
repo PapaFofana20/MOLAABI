@@ -6,9 +6,12 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useProducts } from "@/hooks/useProducts";
+import { useStore } from "@/hooks/useStore";
 import { about } from "@/locales/fr";
+import { categoryStore } from "@/services/productService";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
+import { findCategoryId } from "@/utils/helpers";
 
 interface SplitProps {
   eyebrow: string;
@@ -38,6 +41,9 @@ function Split({ eyebrow, title, image, imageAlt, reverse, children }: SplitProp
 
 export default function AboutPage() {
   const { published } = useProducts();
+  const categories = useStore(categoryStore);
+  const incenseId = findCategoryId(categories, "encens");
+  const incenseHref = incenseId ? `${ROUTES.shop}?categorie=${encodeURIComponent(incenseId)}` : ROUTES.shop;
   const picks = published.filter((p) => p.isBestSeller && p.stock > 0).slice(0, 4);
 
   return (
@@ -151,7 +157,7 @@ export default function AboutPage() {
                   <li key={t} className="flex gap-3"><Icon name="local_fire_department" className="text-[22px] text-gold-deep" />{t}</li>
                 ))}
               </ul>
-              <Button to={`${ROUTES.shop}?categorie=encens`} variant="secondary" iconRight="arrow_forward">Découvrir les encens</Button>
+              <Button to={incenseHref} variant="secondary" iconRight="arrow_forward">Découvrir les encens</Button>
             </StaggeredReveal>
           </Split>
         </Container>

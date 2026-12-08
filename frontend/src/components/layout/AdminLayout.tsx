@@ -4,6 +4,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Icon } from "@/components/ui/Icon";
 import { ROUTES } from "@/utils/constants";
+import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminTopbar } from "./AdminTopbar";
 
@@ -18,10 +19,9 @@ export function AdminLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = drawer ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (!drawer) return;
+    lockBodyScroll();
+    return () => unlockBodyScroll();
   }, [drawer]);
 
   // Validation réelle du jeton (expiration + révocation) avant tout accès à l'UI.

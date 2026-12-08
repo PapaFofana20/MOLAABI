@@ -6,6 +6,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { effectivePrice, productSelectors } from "@/services/productService";
 import { ROUTES } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
+import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 
 interface SearchOverlayProps {
   open: boolean;
@@ -15,19 +16,22 @@ interface SearchOverlayProps {
 export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const focusTimer = useRef<number | null>(null);
   const navigate = useNavigate();
   const { published, categories } = useProducts();
 
   useEffect(() => {
     if (!open) return;
     setQuery("");
-    setTimeout(() => inputRef.current?.focus(), 50);
+    focusTimer.current = window.setTimeout(() => inputRef.current?.focus(), 50);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    lockBodyScroll();
     return () => {
+      if (focusTimer.current !== null) window.clearTimeout(focusTimer.current);
+      focusTimer.current = null;
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      unlockBodyScroll();
     };
   }, [open, onClose]);
 

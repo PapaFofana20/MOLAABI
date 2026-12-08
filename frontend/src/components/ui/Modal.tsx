@@ -1,6 +1,7 @@
 import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
+import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 import { Icon } from "./Icon";
 
 interface ModalProps {
@@ -24,11 +25,10 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockBodyScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
+      unlockBodyScroll();
     };
   }, [open, onClose]);
 

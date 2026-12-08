@@ -25,3 +25,6 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Artefacts du CLI Supabase (état local, pas du projet)
+backend/supabase/.temp/

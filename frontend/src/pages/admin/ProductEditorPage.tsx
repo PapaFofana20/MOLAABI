@@ -2,7 +2,9 @@ import { useCallback, useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { ProductForm } from "@/components/admin-products/ProductForm";
-import { useProducts } from "@/hooks/useProducts";
+import { useStore } from "@/hooks/useStore";
+import { productLoad } from "@/services/loadingState";
+import { productService } from "@/services/productService";
 import type { ProductInput } from "@/types/product";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast";
@@ -12,28 +14,43 @@ export default function ProductEditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { products, categories, loading, error: loadError, create, update } = useProducts();
+  const products = useStore(productService.store);
+  const categories = useStore(productService.categoryStore);
+  const load = useStore(productLoad);
+  const loadError = load.error;
   const [saving, setSaving] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  // L'éditeur doit aussi trouver les brouillons et les produits archivés.
+  useEffect(() => {
+    let active = true;
+    void productService.loadAdminProducts().finally(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const product = id ? products.find((p) => p.id === id) : undefined;
   const isEdit = !!product;
 
   useEffect(() => {
-    if (id && !product && !loading && !loadError) {
+    if (id && ready && !product && !loadError) {
       toast({ title: "Produit introuvable", icon: "error" });
       navigate(ROUTES.admin.products, { replace: true });
     }
-  }, [id, product, loading, loadError, navigate, toast]);
+  }, [id, ready, product, loadError, navigate, toast]);
 
   const handleSubmit = useCallback(
     async (values: ProductInput) => {
       setSaving(true);
       try {
         if (isEdit && product) {
-          await update(product.id, values);
+          await productService.update(product.id, values);
           toast({ title: "Produit mis à jour", description: values.name });
         } else {
-          await create(values);
+          await productService.create(values);
           toast({ title: "Produit créé", description: values.name });
         }
         navigate(ROUTES.admin.products, { replace: true });
@@ -47,10 +64,10 @@ export default function ProductEditorPage() {
         setSaving(false);
       }
     },
-    [isEdit, product, create, update, navigate, toast]
+    [isEdit, product, navigate, toast]
   );
 
-  if (loading) return null;
+  if (!ready) return null;
 
   return (
     <>
@@ -67,7 +84,10 @@ export default function ProductEditorPage() {
       />
 
       {loadError && (
-        <p role="alert" className="mb-5 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>
+        <div role="alert" className="error-banner mb-5 flex items-center justify-between gap-3 rounded-xl p-3 text-sm">
+          <span>{loadError}</span>
+          <button type="button" onClick={() => void productService.reloadAdminProducts()} className="shrink-0 font-bold underline">Réessayer</button>
+        </div>
       )}
 
       <ProductForm

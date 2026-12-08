@@ -20,14 +20,30 @@ export default function CategoriesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    const cleanName = name.trim();
+    if (cleanName.length < 2 || cleanName.length > 120) {
+      return toast({ title: "Nom invalide", description: "Le nom doit contenir entre 2 et 120 caractères.", icon: "error" });
+    }
+    if (tagline.trim().length > 200) {
+      return toast({ title: "Sous-titre trop long", description: "200 caractères maximum.", icon: "error" });
+    }
+    if (description.trim().length > 4000) {
+      return toast({ title: "Description trop longue", description: "4 000 caractères maximum.", icon: "error" });
+    }
     setSaving(true);
     try {
-      await productService.createCategory({ name, tagline, description });
+      // Pas de tagline ni d'image fabriquée : le serveur décide de leurs valeurs.
+      await productService.createCategory({ name: cleanName, tagline: tagline.trim() || undefined, description: description.trim() || undefined });
       toast({ title: "Catégorie créée avec succès." });
       setName("");
       setTagline("");
       setDescription("");
+    } catch (error) {
+      toast({
+        title: "Création impossible",
+        description: error instanceof Error ? error.message : "La catégorie n'a pas pu être créée.",
+        icon: "error",
+      });
     } finally {
       setSaving(false);
     }
@@ -39,8 +55,16 @@ export default function CategoriesPage() {
       toast({ title: `Impossible de supprimer "${catName}"`, description: `${usedCount} produit(s) y sont associés.`, icon: "error" });
       return;
     }
-    await productService.deleteCategory(id);
-    toast({ title: `Catégorie "${catName}" supprimée.` });
+    try {
+      await productService.deleteCategory(id);
+      toast({ title: `Catégorie "${catName}" supprimée.` });
+    } catch (error) {
+      toast({
+        title: "Suppression impossible",
+        description: error instanceof Error ? error.message : "La catégorie n'a pas pu être supprimée.",
+        icon: "error",
+      });
+    }
   };
 
   return (

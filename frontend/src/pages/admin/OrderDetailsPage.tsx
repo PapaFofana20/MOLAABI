@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast";
 import { useOrders } from "@/hooks/useOrders";
+import { orderService } from "@/services/orderService";
 import type { OrderStatus, PaymentStatus } from "@/types/order";
 import { ORDER_STATUS_FLOW, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, ROUTES } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
@@ -23,6 +24,7 @@ export default function OrderDetailsPage() {
   const order = getById(id);
   const [status, setStatus] = useState<OrderStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [paymentBusy, setPaymentBusy] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   if (!order) {
@@ -32,14 +34,42 @@ export default function OrderDetailsPage() {
   }
 
   const selected = status ?? order.status;
+  const allowed = orderService.allowedTransitions(order.status);
+  const statusOptions = [order.status, ...allowed.filter((s) => s !== order.status)];
   const nextStep = ORDER_STATUS_FLOW[ORDER_STATUS_FLOW.indexOf(order.status) + 1];
 
-  const apply = async (next: OrderStatus) => {
+  const showError = (error: unknown, title: string) =>
+    toast({ title, description: error instanceof Error ? error.message : "Opération impossible", icon: "error" });
+
+  /** Applique une transition légale ; rembourse aussi lors d'une annulation confirmée. */
+  const apply = async (next: OrderStatus, refund = false): Promise<boolean> => {
+    if (busy) return false;
     setBusy(true);
-    await updateStatus(order.id, next);
-    setBusy(false);
-    setStatus(null);
-    toast({ title: "Statut mis à jour", description: `${order.number} → ${ORDER_STATUS_LABELS[next]}` });
+    try {
+      await updateStatus(order.id, next);
+      if (refund) await updatePaymentStatus(order.id, "refunded");
+      setStatus(null);
+      toast({ title: "Statut mis à jour", description: `${order.number} → ${ORDER_STATUS_LABELS[next]}` });
+      return true;
+    } catch (error) {
+      showError(error, "Mise à jour impossible");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changePayment = async (next: PaymentStatus) => {
+    if (paymentBusy || next === order.paymentStatus) return;
+    setPaymentBusy(true);
+    try {
+      await updatePaymentStatus(order.id, next);
+      toast({ title: "Paiement mis à jour" });
+    } catch (error) {
+      showError(error, "Mise à jour du paiement impossible");
+    } finally {
+      setPaymentBusy(false);
+    }
   };
 
   return (
@@ -96,16 +126,16 @@ export default function OrderDetailsPage() {
         <div className="space-y-5">
           <AdminCard title="Statut de la commande" icon="published_with_changes">
             <SelectInput variant="admin" label="Changer le statut" value={selected} onChange={(e) => setStatus(e.target.value as OrderStatus)}>
-              {(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((s) => (
+              {statusOptions.map((s) => (
                 <option key={s} value={s}>{ORDER_STATUS_LABELS[s]}</option>
               ))}
             </SelectInput>
             <div className="mt-4 flex flex-col gap-2.5">
-              <Button shape="pill" loading={busy} disabled={selected === order.status} onClick={() => (selected === "cancelled" ? setConfirmCancel(true) : apply(selected))} icon="save">
+              <Button shape="pill" loading={busy} disabled={busy || selected === order.status} onClick={() => (selected === "cancelled" ? setConfirmCancel(true) : apply(selected))} icon="save">
                 Mettre à jour le statut
               </Button>
-              {nextStep && order.status !== "cancelled" && selected === order.status && (
-                <Button variant="soft" shape="pill" loading={busy} onClick={() => apply(nextStep)} iconRight="arrow_forward">
+              {nextStep && allowed.includes(nextStep) && order.status !== "cancelled" && selected === order.status && (
+                <Button variant="soft" shape="pill" loading={busy} disabled={busy} onClick={() => apply(nextStep)} iconRight="arrow_forward">
                   Passer à « {ORDER_STATUS_LABELS[nextStep]} »
                 </Button>
               )}
@@ -119,13 +149,13 @@ export default function OrderDetailsPage() {
                 variant="admin"
                 label="Statut du paiement"
                 value={order.paymentStatus}
-                onChange={async (e) => {
-                  await updatePaymentStatus(order.id, e.target.value as PaymentStatus);
-                  toast({ title: "Paiement mis à jour" });
-                }}
+                disabled={paymentBusy}
+                onChange={(e) => changePayment(e.target.value as PaymentStatus)}
               >
                 {(Object.keys(PAYMENT_STATUS_LABELS) as PaymentStatus[]).map((s) => (
-                  <option key={s} value={s}>{PAYMENT_STATUS_LABELS[s]}</option>
+                  <option key={s} value={s} disabled={s === "paid" && order.paymentMethod !== "cash_on_delivery"}>
+                    {PAYMENT_STATUS_LABELS[s]}
+                  </option>
                 ))}
               </SelectInput>
             </div>
@@ -146,8 +176,8 @@ export default function OrderDetailsPage() {
         loading={busy}
         onCancel={() => setConfirmCancel(false)}
         onConfirm={async () => {
-          await apply("cancelled");
-          setConfirmCancel(false);
+          const ok = await apply("cancelled", true);
+          if (ok) setConfirmCancel(false);
         }}
       />
     </>

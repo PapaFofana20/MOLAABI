@@ -3,11 +3,33 @@ import type { Category, Product, ProductCollection, ProductInput, ProductSort, P
 import { STORAGE_KEYS } from "@/utils/constants";
 import { slugify, uid } from "@/utils/helpers";
 import { ApiError, apiJson } from "./api";
-import { productLoad } from "./loadingState";
-import { createPersistedStore } from "./storage";
+import { type LoadState, productLoad } from "./loadingState";
+import { type PersistedStore, createPersistedStore } from "./storage";
 
 const store = createPersistedStore<Product[]>(STORAGE_KEYS.products, () => []);
 const nowIso = () => new Date().toISOString();
+
+/** État de chargement admin, séparé de productLoad pour ne pas perturber la boutique. */
+function createAdminLoadStore(): PersistedStore<LoadState> {
+  const initial: LoadState = { loading: false, loaded: false, error: null };
+  let state: LoadState = { ...initial };
+  const listeners = new Set<() => void>();
+  const set = (next: LoadState | ((prev: LoadState) => LoadState)) => {
+    state = typeof next === "function" ? next(state) : next;
+    listeners.forEach((listener) => listener());
+  };
+  return {
+    get: () => state,
+    set,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    reset: () => set({ ...initial }),
+  };
+}
+
+export const adminLoad = createAdminLoadStore();
 
 const numberOr = (value: unknown, fallback = 0): number => {
   const n = Number(value);
@@ -15,6 +37,14 @@ const numberOr = (value: unknown, fallback = 0): number => {
 };
 const stringOr = (value: unknown, fallback = ""): string => (typeof value === "string" ? value : fallback);
 const arrayOr = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []);
+
+/** Fusionne par identifiant : les données déjà présentes (ex. brouillons) ne sont pas écrasées à tort. */
+function mergeById<T extends { id: string }>(previous: T[], incoming: T[]): T[] {
+  if (!incoming.length) return previous;
+  const byId = new Map(previous.map((item) => [item.id, item]));
+  for (const item of incoming) byId.set(item.id, item);
+  return [...byId.values()];
+}
 
 /** Normalise une ligne API, même partielle ou mal typée, en Product valide. */
 export function normalizeProduct(raw: unknown): Product | null {
@@ -26,9 +56,10 @@ export function normalizeProduct(raw: unknown): Product | null {
   const status: ProductStatus = ["draft", "published", "archived"].includes(stringOr(row.status))
     ? (row.status as ProductStatus)
     : "draft";
-  const price = numberOr(row.price);
+  const price = Math.max(0, numberOr(row.price));
   const rawSalePrice = row.salePrice == null ? null : numberOr(row.salePrice);
-  const salePrice = rawSalePrice !== null && rawSalePrice > 0 && rawSalePrice < price ? rawSalePrice : null;
+  // 0 est un prix promotionnel valide (article offert), pas l'absence de remise.
+  const salePrice = rawSalePrice !== null && rawSalePrice >= 0 && rawSalePrice < price ? rawSalePrice : null;
   return {
     id,
     slug: stringOr(row.slug, slugify(name) || id),
@@ -69,7 +100,7 @@ export const categoryStore = createPersistedStore<Category[]>(STORAGE_KEYS.categ
 
 let loadPromise: Promise<void> | null = null;
 
-/** Charge une seule fois les données publiques. Ne vide jamais le store existant. */
+/** Charge une seule fois les données publiques (publiées uniquement). Ne vide jamais le store existant. */
 export function loadProducts(force = false): Promise<void> {
   if (!force && productLoad.get().loaded) return Promise.resolve();
   if (!force && loadPromise) return loadPromise;
@@ -83,17 +114,19 @@ export function loadProducts(force = false): Promise<void> {
       ]);
       if (Array.isArray(products)) {
         const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
-        store.set(normalized);
+        store.set((prev) => mergeById(prev, normalized));
       }
       if (Array.isArray(categories)) {
         const normalized = categories.map(normalizeCategory).filter((c): c is Category => c !== null);
-        categoryStore.set(normalized);
+        // Les catégories de démonstration ne doivent pas cohabiter avec celles
+        // de la base : on remplace intégralement ce jeu de données.
+        categoryStore.set(normalized.length ? normalized : seedCategories);
       }
       productLoad.set({ loading: false, loaded: true, error: null });
     } catch (error) {
       productLoad.set({
         loading: false,
-        loaded: true,
+        loaded: false,
         error: error instanceof Error ? error.message : "Impossible de charger la boutique",
       });
     } finally {
@@ -105,8 +138,49 @@ export function loadProducts(force = false): Promise<void> {
 
 export const reloadProducts = () => loadProducts(true);
 
+let adminLoadPromise: Promise<void> | null = null;
+
+/** Charge tous les statuts pour l'administration et fusionne sans écraser les brouillons locaux. */
+export function loadAdminProducts(force = false): Promise<void> {
+  if (!force && adminLoad.get().loaded) return Promise.resolve();
+  if (!force && adminLoadPromise) return adminLoadPromise;
+
+  adminLoad.set({ loading: true, loaded: false, error: null });
+  adminLoadPromise = (async () => {
+    try {
+      const [products, categories] = await Promise.all([
+        // limit=200 : borne maximale du backend, sinon la liste admin était tronquée à 50.
+        apiJson<unknown[]>("/api/admin/products?limit=200", { auth: true }),
+        apiJson<unknown[]>("/api/categories", { auth: false }),
+      ]);
+      if (Array.isArray(products)) {
+        const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
+        store.set((prev) => mergeById(prev, normalized));
+      }
+      if (Array.isArray(categories)) {
+        const normalized = categories.map(normalizeCategory).filter((c): c is Category => c !== null);
+        // Les catégories de démonstration ne doivent pas cohabiter avec celles
+        // de la base : on remplace intégralement ce jeu de données.
+        categoryStore.set(normalized.length ? normalized : seedCategories);
+      }
+      adminLoad.set({ loading: false, loaded: true, error: null });
+    } catch (error) {
+      adminLoad.set({
+        loading: false,
+        loaded: false,
+        error: error instanceof Error ? error.message : "Impossible de charger les produits",
+      });
+    } finally {
+      adminLoadPromise = null;
+    }
+  })();
+  return adminLoadPromise;
+}
+
+export const reloadAdminProducts = () => loadAdminProducts(true);
+
 export const effectivePrice = (p: Pick<Product, "price" | "salePrice">): number =>
-  p.salePrice && p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price;
+  p.salePrice != null && p.salePrice >= 0 && p.salePrice < p.price ? p.salePrice : p.price;
 
 export const isOnSale = (p: Pick<Product, "price" | "salePrice">): boolean => effectivePrice(p) < p.price;
 
@@ -160,6 +234,8 @@ export const productService = {
   categories: seedCategories as Category[],
   loadProducts,
   reloadProducts,
+  loadAdminProducts,
+  reloadAdminProducts,
   loadCategories: loadProducts,
 
   async createCategory(input: { name: string; tagline?: string; description?: string }): Promise<Category> {
@@ -191,7 +267,7 @@ export const productService = {
         ...input,
         // Le backend exige un slug ; il le régénère de toute façon s'il manque.
         slug: slugify(input.name) || uid("prod"),
-        salePrice: input.salePrice || null,
+        salePrice: input.salePrice == null ? null : input.salePrice,
         notes: input.notes || [],
         volume: input.volume || null,
       }),

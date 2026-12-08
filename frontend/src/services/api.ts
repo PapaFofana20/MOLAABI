@@ -22,18 +22,18 @@ export interface ApiFetchOptions extends Omit<RequestInit, "headers"> {
   idempotencyKey?: string;
 }
 
-// Mutex global pour éviter les rafraîchissements de token concurrents (H-04)
-let refreshPromise: Promise<string> | null = null;
-async function getRefreshedToken(): Promise<string> {
-  if (refreshPromise) return refreshPromise;
-  refreshPromise = authService.refresh().finally(() => { refreshPromise = null; });
-  return refreshPromise;
-}
-
-/** Détermine si une méthode HTTP est idempotente (sûre à réessayer automatiquement). */
+/** Détermine si une méthode HTTP est sûre à réessayer automatiquement. */
 function isIdempotentMethod(method?: string): boolean {
   const m = (method || "GET").toUpperCase();
-  return ["GET", "HEAD", "OPTIONS", "PUT", "DELETE", "PATCH"].includes(m);
+  return ["GET", "HEAD", "OPTIONS"].includes(m);
+}
+
+/** Réponse 401 synthétique : jamais de replay anonyme d'une requête authentifiée. */
+function unauthorizedResponse(): Response {
+  return new Response(JSON.stringify({ error: "Session expirée" }), {
+    status: 401,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 /** Fetch centralisé : token à jour, erreurs HTTP détectées, une seule config d'URL. */
@@ -47,22 +47,27 @@ export async function apiFetch(path: string, options: ApiFetchOptions = {}): Pro
     }
     if (auth && token) requestHeaders.set("Authorization", `Bearer ${token}`);
     if (idempotencyKey) requestHeaders.set("Idempotency-Key", idempotencyKey);
-    return fetch(apiUrl(path), { ...init, headers: requestHeaders });
+    return fetch(apiUrl(path), { ...init, headers: requestHeaders, credentials: "include" });
   };
 
   let token = auth ? await authService.getAccessToken() : null;
   let response = await send(token);
 
-  // Ne réessayer qu'avec une méthode idempotente pour éviter les doubles exécutions (M-04)
-  const shouldRetry = auth && retryOnUnauthorized && response.status === 401 && token && isIdempotentMethod(init.method);
+  // Ne réessayer que sur une méthode sans effet de bord (M-04).
+  const shouldRetry = auth && retryOnUnauthorized && response.status === 401 && !!token && isIdempotentMethod(init.method);
 
   if (shouldRetry) {
     try {
-      token = await getRefreshedToken(); // Utilise le mutex pour éviter les refresh concurrents
+      // authService.refresh() possède déjà son propre mutex : pas de mutex local ici.
+      token = await authService.refresh();
       response = await send(token);
     } catch {
-      authService.logout();
-      response = await send(null);
+      await authService.logout();
+      return unauthorizedResponse();
+    }
+    if (response.status === 401) {
+      await authService.logout();
+      return unauthorizedResponse();
     }
   }
 
@@ -82,5 +87,13 @@ export async function apiJson<T>(path: string, options: ApiFetchOptions = {}): P
     throw new ApiError(payload.error || `Erreur ${response.status}`, response.status, payload.details);
   }
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  const contentType = response.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    throw new ApiError("Réponse non JSON du serveur (Content-Type inattendu)", 502);
+  }
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ApiError("Réponse JSON invalide du serveur", 502);
+  }
 }

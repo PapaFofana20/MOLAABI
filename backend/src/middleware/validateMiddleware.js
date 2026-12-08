@@ -24,16 +24,29 @@ const phone = z
   .regex(/^\+?[0-9\s().-]{9,20}$/, "Numéro de téléphone invalide")
   .refine((v) => v.replace(/\D/g, "").length >= 9 && v.replace(/\D/g, "").length <= 15, "Numéro de téléphone invalide");
 
-/** Accepte les URLs HTTP(S) et les data URLs (base64) pour les uploads locaux. */
-const imageUrlSchema = z.string().refine(
-  (v) => /^https?:\/\//.test(v) || /^data:image\/[a-z]+;base64,/.test(v),
-  "L'image doit être une URL (http/https) ou une data URL base64",
-);
+/**
+ * Accepte les URLs HTTP(S) et les data URLs (base64) compressées pour les uploads locaux.
+ *
+ * Plafond choisi pour rester sous la limite de corps de requête (2 Mo dans
+ * app.js) : 12 images × 120 000 caractères ≈ 1,4 Mo, contre 8,4 Mo avec
+ * l'ancienne limite de 700 000, qui produisait un 413 illisible côté client.
+ */
+export const imageUrlSchema = z
+  .string()
+  .max(120_000, "Image trop volumineuse")
+  .refine(
+    (v) => /^https?:\/\//.test(v) || /^data:image\/[a-z]+;base64,/.test(v),
+    "L'image doit être une URL (http/https) ou une data URL base64",
+  );
+
+/** Limite de taille d'une image isolée (logo, bannière) : data URL compressée côté client. */
+const SINGLE_IMAGE_MAX = 400_000;
 
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(160),
   // Optionnel : généré côté serveur depuis le nom s'il est absent (voir products.routes.js).
-  slug: z.string().trim().min(2).max(160).optional(),
+  // 120 caractères : même limite que la regex de lecture (validateParams.js).
+  slug: z.string().trim().min(2).max(120).optional(),
   shortDescription: z.string().trim().min(5).max(400),
   description: z.string().trim().min(20).max(20000),
   price: z.number().positive().finite(),
@@ -67,7 +80,14 @@ export const orderSchema = z.object({
   items: z
     .array(
       z.object({
-        productId: z.string().min(1).max(80),
+        // UUID uniquement : products.routes.js interroge la colonne uuid via
+        // .in("id", …). Un slug y provoquerait 22P02 (500) au lieu d'un 400.
+        productId: z
+          .string()
+          .regex(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+            "Identifiant de produit invalide",
+          ),
         quantity: z.number().int().positive().max(99),
       }),
     )
@@ -88,7 +108,9 @@ export const categorySchema = z.object({
   slug: z.string().trim().min(2).max(120),
   tagline: z.string().max(200).nullable().optional(),
   description: z.string().max(4000).nullable().optional(),
-  image: z.string().max(500).nullable().optional(),
+  // Le frontend envoie une data URL compressée (voir fileToDataUrl) :
+  // une limite de 500 caractères rendait tout upload impossible.
+  image: imageUrlSchema.max(SINGLE_IMAGE_MAX).nullable().optional(),
 });
 
 export const adminUserSchema = z.object({
@@ -101,7 +123,9 @@ export const adminUserSchema = z.object({
 export const settingsSchema = z.object({
   shopName: z.string().trim().min(2).max(120).optional(),
   tagline: z.string().max(200).optional(),
-  logoUrl: z.string().max(500).optional(),
+  // Le logo est une data URL compressée côté client (~54 000 caractères) :
+  // la limite précédente de 500 caractères faisait échouer tout upload en 400.
+  logoUrl: imageUrlSchema.max(SINGLE_IMAGE_MAX).optional(),
   email: z.string().email().optional(),
   phone: z.string().max(60).optional(),
   whatsapp: z.string().max(40).optional(),
@@ -124,6 +148,8 @@ export const settingsSchema = z.object({
     .optional(),
 });
 
+// Le refresh token est normalement porté par un cookie httpOnly : le corps
+// peut donc être vide. Le champ reste accepté pour compatibilité.
 export const refreshSchema = z.object({
-  refreshToken: z.string().min(10),
+  refreshToken: z.string().min(10).optional(),
 });

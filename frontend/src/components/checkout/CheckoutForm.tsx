@@ -16,7 +16,10 @@ export interface CheckoutFormValues {
   paymentMethod: PaymentMethod;
 }
 
-export type CheckoutErrors = Partial<Record<keyof CheckoutFormValues, string>>;
+export type CheckoutErrors = Partial<Record<keyof CheckoutFormValues, string>> & {
+  /** Erreur globale renvoyée par le backend (details non rattachés à un champ). */
+  form?: string;
+};
 
 interface CheckoutFormProps {
   id: string;
@@ -50,12 +53,13 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
       }}
       className="space-y-10"
     >
+      {errors.form && <p role="alert" className="error-banner rounded-xl p-3 text-sm font-semibold">{errors.form}</p>}
       <Section number="01" title="Vos coordonnées">
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextInput label="Prénom" name="firstName" autoComplete="given-name" value={values.firstName} error={errors.firstName} onChange={(e) => onChange("firstName", e.target.value)} />
-          <TextInput label="Nom" name="lastName" autoComplete="family-name" value={values.lastName} error={errors.lastName} onChange={(e) => onChange("lastName", e.target.value)} />
-          <TextInput label="Téléphone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+221 77 000 00 00" value={values.phone} error={errors.phone} onChange={(e) => onChange("phone", e.target.value)} />
-          <TextInput label="Adresse e-mail" name="email" type="email" autoComplete="email" optional placeholder="vous@exemple.com" value={values.email} error={errors.email} onChange={(e) => onChange("email", e.target.value)} />
+          <TextInput label="Prénom" name="firstName" autoComplete="given-name" maxLength={80} value={values.firstName} error={errors.firstName} onChange={(e) => onChange("firstName", e.target.value)} />
+          <TextInput label="Nom" name="lastName" autoComplete="family-name" maxLength={80} value={values.lastName} error={errors.lastName} onChange={(e) => onChange("lastName", e.target.value)} />
+          <TextInput label="Téléphone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} placeholder="+221 77 000 00 00" value={values.phone} error={errors.phone} onChange={(e) => onChange("phone", e.target.value)} />
+          <TextInput label="Adresse e-mail" name="email" type="email" autoComplete="email" maxLength={160} optional placeholder="vous@exemple.com" value={values.email} error={errors.email} onChange={(e) => onChange("email", e.target.value)} />
         </div>
       </Section>
 
@@ -67,9 +71,9 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
               <option key={r} value={r}>{r}</option>
             ))}
           </SelectInput>
-          <TextInput label="Ville ou commune" name="city" autoComplete="address-level2" value={values.city} error={errors.city} onChange={(e) => onChange("city", e.target.value)} />
-          <TextInput fieldClassName="sm:col-span-2" label="Adresse de livraison" name="address" autoComplete="street-address" placeholder="Quartier, rue, repère…" value={values.address} error={errors.address} onChange={(e) => onChange("address", e.target.value)} />
-          <TextArea fieldClassName="sm:col-span-2" label="Instructions de livraison" name="instructions" optional rows={3} className="min-h-24" placeholder="Étage, code d'accès, horaire souhaité…" value={values.instructions} onChange={(e) => onChange("instructions", e.target.value)} />
+          <TextInput label="Ville ou commune" name="city" autoComplete="address-level2" maxLength={80} value={values.city} error={errors.city} onChange={(e) => onChange("city", e.target.value)} />
+          <TextInput fieldClassName="sm:col-span-2" label="Adresse de livraison" name="address" autoComplete="street-address" maxLength={300} placeholder="Quartier, rue, repère…" value={values.address} error={errors.address} onChange={(e) => onChange("address", e.target.value)} />
+          <TextArea fieldClassName="sm:col-span-2" label="Instructions de livraison" name="instructions" optional rows={3} maxLength={500} className="min-h-24" placeholder="Étage, code d'accès, horaire souhaité…" value={values.instructions} error={errors.instructions} onChange={(e) => onChange("instructions", e.target.value)} />
         </div>
       </Section>
 

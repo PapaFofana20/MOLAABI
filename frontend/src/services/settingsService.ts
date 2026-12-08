@@ -1,5 +1,6 @@
 import { defaultSettings } from "@/data/settings";
 import type { ShopSettings } from "@/types/dashboard";
+import type { PaymentMethod } from "@/types/order";
 import { STORAGE_KEYS } from "@/utils/constants";
 import { apiJson } from "./api";
 import { settingsLoad } from "./loadingState";
@@ -9,10 +10,11 @@ const store = createPersistedStore<ShopSettings>(STORAGE_KEYS.settings, () => de
 
 const stringOr = (value: unknown, fallback: string): string =>
   typeof value === "string" && value.length > 0 ? value : fallback;
-const numberOr = (value: unknown, fallback: number): number => {
+const nonNegative = (value: unknown, fallback: number): number => {
   const n = Number(value);
-  return Number.isFinite(n) ? n : fallback;
+  return Number.isFinite(n) ? Math.max(0, n) : fallback;
 };
+const PAYMENT_METHOD_KEYS: PaymentMethod[] = ["wave", "orange_money", "cash_on_delivery"];
 
 /** Fusionne la réponse API avec les valeurs par défaut : jamais de remplacement aveugle. */
 export function normalizeSettings(raw: unknown): ShopSettings {
@@ -20,11 +22,8 @@ export function normalizeSettings(raw: unknown): ShopSettings {
   const methods = row.paymentMethods && typeof row.paymentMethods === "object"
     ? (row.paymentMethods as Record<string, unknown>)
     : {};
-  const paymentMethods: ShopSettings["paymentMethods"] = {
-    wave: methods.wave === true,
-    orange_money: methods.orange_money === true,
-    cash_on_delivery: methods.cash_on_delivery === true,
-  };
+  const paymentMethods = {} as ShopSettings["paymentMethods"];
+  for (const key of PAYMENT_METHOD_KEYS) paymentMethods[key] = methods[key] === true;
   if (!Object.values(paymentMethods).some(Boolean)) paymentMethods.cash_on_delivery = true;
 
   return {
@@ -40,8 +39,8 @@ export function normalizeSettings(raw: unknown): ShopSettings {
     instagram: stringOr(row.instagram, defaultSettings.instagram),
     facebook: stringOr(row.facebook, defaultSettings.facebook),
     tiktok: stringOr(row.tiktok, defaultSettings.tiktok),
-    deliveryFee: numberOr(row.deliveryFee, defaultSettings.deliveryFee),
-    freeDeliveryThreshold: numberOr(row.freeDeliveryThreshold, defaultSettings.freeDeliveryThreshold),
+    deliveryFee: nonNegative(row.deliveryFee, defaultSettings.deliveryFee),
+    freeDeliveryThreshold: nonNegative(row.freeDeliveryThreshold, defaultSettings.freeDeliveryThreshold),
     deliveryInfo: stringOr(row.deliveryInfo, defaultSettings.deliveryInfo),
     paymentMethods,
   };
@@ -63,7 +62,7 @@ export function loadSettings(force = false): Promise<void> {
       // Valeurs par défaut conservées ; l'erreur est exposée à l'UI.
       settingsLoad.set({
         loading: false,
-        loaded: true,
+        loaded: false,
         error: error instanceof Error ? error.message : "Impossible de charger les paramètres",
       });
     } finally {
@@ -87,6 +86,10 @@ export const settingsService = {
     store.set(normalizeSettings(updated));
   },
   async reset(): Promise<void> {
-    store.set(defaultSettings);
+    const updated = await apiJson<unknown>("/api/settings", {
+      method: "PUT",
+      body: JSON.stringify(defaultSettings),
+    });
+    store.set(normalizeSettings(updated));
   },
 };

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ProductStatusBadge } from "@/components/admin-products/ProductStatusBadge";
 import { StockBadge } from "@/components/admin-inventory/StockBadge";
@@ -13,7 +13,9 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
-import { useProducts } from "@/hooks/useProducts";
+import { useStore } from "@/hooks/useStore";
+import { productLoad } from "@/services/loadingState";
+import { productService } from "@/services/productService";
 import type { Product, ProductStatus } from "@/types/product";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
@@ -24,7 +26,15 @@ type Filter = "all" | ProductStatus;
 export default function ProductsPage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const { products, categories, loading, error: loadError, setStatus, remove, duplicate } = useProducts();
+  const products = useStore(productService.store);
+  const categories = useStore(productService.categoryStore);
+  const load = useStore(productLoad);
+  const loading = load.loading || !load.loaded;
+  const loadError = load.error;
+  // Administration : charger TOUS les statuts, pas seulement les produits publiés.
+  useEffect(() => {
+    void productService.loadAdminProducts();
+  }, []);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -55,7 +65,7 @@ export default function ProductsPage() {
 
   const changeStatus = async (p: Product, status: ProductStatus, message: string) => {
     try {
-      await setStatus(p.id, status);
+      await productService.setStatus(p.id, status);
       toast({ title: message, description: p.name });
     } catch (error) {
       showError(error);
@@ -100,7 +110,10 @@ export default function ProductsPage() {
 
       <AdminCard>
         {loadError && (
-          <p role="alert" className="mb-5 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>
+          <div role="alert" className="error-banner mb-5 flex items-center justify-between gap-3 rounded-xl p-3 text-sm">
+            <span>{loadError}</span>
+            <button type="button" onClick={() => void productService.reloadAdminProducts()} className="shrink-0 font-bold underline">Réessayer</button>
+          </div>
         )}
         <div className="mb-6 flex flex-col gap-4">
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
@@ -175,7 +188,7 @@ export default function ProductsPage() {
                     icon: "content_copy",
                     onClick: async () => {
                       try {
-                        await duplicate(p.id);
+                        await productService.duplicate(p.id);
                         toast({ title: "Produit dupliqué", description: "Une copie a été créée en brouillon." });
                       } catch (error) {
                         showError(error);
@@ -205,7 +218,7 @@ export default function ProductsPage() {
           if (!toDelete) return;
           setDeleting(true);
           try {
-            await remove(toDelete.id);
+            await productService.remove(toDelete.id);
             toast({ title: "Produit supprimé", description: toDelete.name });
             setToDelete(null);
           } catch (error) {

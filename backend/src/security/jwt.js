@@ -78,19 +78,23 @@ export async function verifyToken(token, expectedType = "access") {
 /**
  * Révoque un jeton après avoir vérifié sa signature.
  * Empêche la révocation arbitraire via jwt.decode() non vérifié (H-03).
+ * Une erreur de persistance est propagée : le appelant ne doit jamais croire
+ * qu'un jeton a été révoqué alors que l'écriture a échoué.
  */
-export async function revokeToken(token) {
+export async function revokeToken(token, expectedType = null) {
+  let payload;
   try {
-    // Vérifier la signature AVANT de révoquer
-    const payload = jwt.verify(token, env.jwtSecret, {
+    payload = jwt.verify(token, env.jwtSecret, {
       algorithms: ["HS256"],
       issuer: env.jwtIssuer,
       audience: env.jwtAudience,
     });
-    if (payload?.jti && payload?.exp) {
-      await revoke(payload.jti, payload.exp * 1000);
-    }
   } catch {
-    // Jeton invalide ou expiré : rien à révoquer (déjà inutilisable)
+    // Jeton invalide ou expiré : rien à révoquer (déjà inutilisable).
+    return;
+  }
+  if (expectedType && payload?.type !== expectedType) return;
+  if (payload?.jti && payload?.exp) {
+    await revoke(payload.jti, payload.exp * 1000);
   }
 }

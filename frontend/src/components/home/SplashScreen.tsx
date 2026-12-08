@@ -1,15 +1,34 @@
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
+import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 
 type Phase = "visible" | "fading" | "hidden";
+const SPLASH_KEY = "molaabi:splash-seen";
 
 export function SplashScreen() {
-  const [phase, setPhase] = useState<Phase>("visible");
+  // L'attente de 4 s n'est imposée qu'une fois par session de navigation.
+  const [phase, setPhase] = useState<Phase>(() => {
+    try {
+      return sessionStorage.getItem(SPLASH_KEY) === "1" ? "hidden" : "visible";
+    } catch {
+      return "visible";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(SPLASH_KEY, "1");
+    } catch {
+      /* stockage de session indisponible : comportement normal conservé */
+    }
+  }, []);
 
   // Le splash s'affiche pendant 4 secondes, puis s'efface progressivement.
   useEffect(() => {
+    if (phase === "hidden") return;
     const timer = window.setTimeout(() => setPhase("fading"), 4000);
     return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // On ne démonte l'écran qu'une fois le fondu terminé.
@@ -22,11 +41,10 @@ export function SplashScreen() {
   // Verrouillage du scroll jusqu'à la disparition complète du splash.
   useEffect(() => {
     if (phase === "hidden") return;
-    document.body.style.overflow = "hidden";
+    lockBodyScroll();
     document.documentElement.style.overflow = "hidden";
-
     return () => {
-      document.body.style.overflow = "";
+      unlockBodyScroll();
       document.documentElement.style.overflow = "";
     };
   }, [phase]);

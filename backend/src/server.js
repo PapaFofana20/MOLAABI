@@ -1,15 +1,43 @@
 import app from "./app.js";
 import { env } from "./config/env.js";
+import { cleanupExpired } from "./security/tokenBlacklist.js";
+
+let server;
+
+/** Purge périodique des jetons révoqués expirés (sinon la table croît sans fin). */
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // 1 h
+
+function scheduleTokenCleanup() {
+  const run = () => {
+    cleanupExpired().catch((error) => {
+      console.error("[TokenBlacklist] Scheduled cleanup failed:", error?.message ?? error);
+    });
+  };
+  // Premier passage différé : ne pas ralentir le démarrage.
+  const timer = setInterval(run, CLEANUP_INTERVAL_MS);
+  timer.unref();
+  return timer;
+}
 
 process.on("unhandledRejection", (reason) => {
   console.error("[Unhandled rejection]", reason);
 });
+
+//node recommande de ne pas poursuivre après une exception non capturée :
+//le processus peut être dans un état incohérent (F-05).
 process.on("uncaughtException", (error) => {
   console.error("[Uncaught exception]", error);
+  if (server) {
+    server.close(() => process.exit(1));
+  } else {
+    process.exit(1);
+  }
+  setTimeout(() => process.exit(1), 5_000).unref();
 });
 
-const server = app.listen(env.port, () => {
+server = app.listen(env.port, () => {
   console.log(`[MOLAABI Backend] Serveur démarré sur http://localhost:${env.port}`);
+  scheduleTokenCleanup();
 });
 
 function shutdown(signal) {

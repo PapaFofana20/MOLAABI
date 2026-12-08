@@ -12,9 +12,10 @@ import { useToast } from "@/components/ui/Toast";
 import { useCart } from "@/hooks/useCart";
 import { useOrders } from "@/hooks/useOrders";
 import { useSettings } from "@/hooks/useSettings";
+import { ApiError } from "@/services/api";
 import type { PaymentMethod } from "@/types/order";
 import { ROUTES } from "@/utils/constants";
-import { isEmail, isPhone } from "@/utils/helpers";
+import { isEmail, isPhone, uid } from "@/utils/helpers";
 
 const FORM_ID = "checkout-form";
 
@@ -30,16 +31,45 @@ const initial: CheckoutFormValues = {
   paymentMethod: "wave",
 };
 
+const FORM_KEYS: (keyof CheckoutFormValues)[] = [
+  "firstName", "lastName", "phone", "email", "region", "city", "address", "instructions", "paymentMethod",
+];
+
 function validate(v: CheckoutFormValues, available: PaymentMethod[]): CheckoutErrors {
   const e: CheckoutErrors = {};
   if (v.firstName.trim().length < 2) e.firstName = "Veuillez renseigner votre prénom.";
+  else if (v.firstName.trim().length > 80) e.firstName = "80 caractères maximum.";
   if (v.lastName.trim().length < 2) e.lastName = "Veuillez renseigner votre nom.";
-  if (!isPhone(v.phone)) e.phone = "Numéro de téléphone invalide (9 chiffres minimum).";
+  else if (v.lastName.trim().length > 80) e.lastName = "80 caractères maximum.";
+  if (!isPhone(v.phone)) e.phone = "Numéro de téléphone invalide (9 à 15 chiffres).";
   if (v.email.trim() && !isEmail(v.email)) e.email = "Adresse e-mail invalide.";
   if (!v.region) e.region = "Sélectionnez votre région.";
+  else if (v.region.length > 80) e.region = "80 caractères maximum.";
   if (v.city.trim().length < 2) e.city = "Indiquez votre ville ou commune.";
+  else if (v.city.trim().length > 80) e.city = "80 caractères maximum.";
   if (v.address.trim().length < 5) e.address = "Indiquez une adresse de livraison précise.";
+  else if (v.address.trim().length > 300) e.address = "300 caractères maximum.";
+  if (v.instructions.trim().length > 500) e.instructions = "500 caractères maximum.";
   if (!available.includes(v.paymentMethod)) e.paymentMethod = "Choisissez un moyen de paiement.";
+  return e;
+}
+
+/** Transforme les `details` du backend ({ field, message }) en erreurs de formulaire. */
+function backendErrors(error: unknown): CheckoutErrors {
+  const details = error instanceof ApiError && Array.isArray(error.details) ? error.details : null;
+  const e: CheckoutErrors = {};
+  if (!details) return e;
+  for (const item of details) {
+    if (!item || typeof item !== "object") continue;
+    const { field, message } = item as { field?: unknown; message?: unknown };
+    if (typeof message !== "string") continue;
+    const name = typeof field === "string" ? field.split(".").pop() ?? "" : "";
+    if (FORM_KEYS.includes(name as keyof CheckoutFormValues)) {
+      e[name as keyof CheckoutFormValues] = message;
+    } else {
+      e.form = e.form ? `${e.form} ${message}` : message;
+    }
+  }
   return e;
 }
 
@@ -52,6 +82,9 @@ export default function CheckoutPage() {
   const [values, setValues] = useState<CheckoutFormValues>(initial);
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  // Généré une fois par tentative de commande : un double-clic ou un retry
+  // réseau rejoue la même clé et ne crée pas de commande en double.
+  const [idempotencyKey] = useState(() => `order_${uid("k")}`);
 
   const available = (Object.keys(settings.paymentMethods) as PaymentMethod[]).filter((m) => settings.paymentMethods[m]);
   const method = available.includes(values.paymentMethod) ? values.paymentMethod : available[0];
@@ -95,20 +128,22 @@ export default function CheckoutPage() {
           },
           paymentMethod: current.paymentMethod,
         },
-        cart.lines.map((l) => ({
-          productId: l.product.id,
-          categoryId: l.product.categoryId,
-          name: l.product.name,
-          image: l.product.images[0],
-          unitPrice: l.unitPrice,
-          quantity: l.quantity,
-        })),
-        cart.shipping,
+        cart.lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })) as Parameters<typeof create>[1],
+        idempotencyKey,
       );
       navigate(ROUTES.confirmation(order.number));
       cart.clear();
-    } catch {
-      toast({ title: "Une erreur est survenue", description: "Votre commande n'a pas pu être enregistrée. Réessayez.", icon: "error" });
+    } catch (error) {
+      const mapped = backendErrors(error);
+      if (Object.keys(mapped).length) setErrors(mapped);
+      toast({
+        title: "Commande non enregistrée",
+        description: Object.keys(mapped).length
+          ? "Veuillez corriger les champs signalés."
+          : error instanceof Error ? error.message : "Votre commande n'a pas pu être enregistrée. Réessayez.",
+        icon: "error",
+      });
+    } finally {
       setSubmitting(false);
     }
   };
@@ -135,7 +170,7 @@ export default function CheckoutPage() {
         <Container className="grid gap-12 lg:grid-cols-[1fr_420px] lg:gap-16">
           <div>
             {available.length === 0 && (
-              <p role="alert" className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+              <p role="alert" className="error-banner mb-6 rounded-xl p-4 text-sm">
                 Aucun moyen de paiement n'est actuellement disponible. Contactez la maison pour passer commande.
               </p>
             )}
