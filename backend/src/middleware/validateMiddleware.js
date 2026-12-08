@@ -32,7 +32,8 @@ const imageUrlSchema = z.string().refine(
 
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(160),
-  slug: z.string().trim().min(2).max(160),
+  // Optionnel : généré côté serveur depuis le nom s'il est absent (voir products.routes.js).
+  slug: z.string().trim().min(2).max(160).optional(),
   shortDescription: z.string().trim().min(5).max(400),
   description: z.string().trim().min(20).max(20000),
   price: z.number().positive().finite(),

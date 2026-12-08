@@ -62,7 +62,7 @@ export function AdminSidebar({ onNavigate, className }: AdminSidebarProps) {
       </nav>
 
       <div className="mt-4 space-y-1.5 border-t border-gold/25 pt-4">
-        <Link to={ROUTES.home} target="_blank" className="flex items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold text-brown/75 transition-colors hover:bg-champagne hover:text-brown lg:justify-center lg:px-0 lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:px-4">
+        <Link to={ROUTES.home} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold text-brown/75 transition-colors hover:bg-champagne hover:text-brown lg:justify-center lg:px-0 lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:px-4">
           <Icon name="storefront" className="shrink-0 text-[22px]" />
           <span className="whitespace-nowrap lg:hidden lg:group-hover/sidebar:inline">Voir la boutique</span>
           <Icon name="north_east" className="ml-auto text-[16px] text-gold-deep lg:hidden lg:group-hover/sidebar:inline" />

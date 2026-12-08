@@ -59,6 +59,7 @@ export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
             <Link
               to={ROUTES.home}
               target="_blank"
+              rel="noopener noreferrer"
               aria-label="Voir la boutique"
               className="hidden size-12 items-center justify-center rounded-full border border-gold/30 bg-ivory text-brown transition-colors hover:bg-champagne sm:flex"
             >

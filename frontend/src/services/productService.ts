@@ -189,6 +189,8 @@ export const productService = {
       method: "POST",
       body: JSON.stringify({
         ...input,
+        // Le backend exige un slug ; il le régénère de toute façon s'il manque.
+        slug: slugify(input.name) || uid("prod"),
         salePrice: input.salePrice || null,
         notes: input.notes || [],
         volume: input.volume || null,

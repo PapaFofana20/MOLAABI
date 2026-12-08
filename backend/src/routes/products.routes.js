@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import { dbFail } from "../data/dbError.js";
 import { supabase } from "../data/store.js";
@@ -5,6 +6,7 @@ import { mapProduct, toProductRow } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { isUuid, isValidProductId } from "../middleware/validateParams.js";
 import { validate, productSchema } from "../middleware/validateMiddleware.js";
+import { slugify } from "../utils/slugify.js";
 
 /** Routes publiques : lecture des seuls produits publiés. */
 export const publicProductsRoutes = Router();
@@ -42,8 +44,15 @@ adminProductsRoutes.post(
   "/",
   validate(productSchema),
   asyncHandler(async (req, res) => {
+    // Slug : fourni par le client, sinon dérivé du nom. La contrainte UNIQUE de la
+    // table reste le filet de sécurité (409 explicite ci-dessous).
+    const baseSlug = req.body.slug || slugify(req.body.name);
+    let slug = baseSlug || `produit-${randomUUID().slice(0, 8)}`;
+    const { data: existing } = await supabase.from("products").select("id").eq("slug", slug).maybeSingle();
+    if (existing) slug = `${slug}-${randomUUID().slice(0, 6)}`;
+
     const row = {
-      ...toProductRow(req.body),
+      ...toProductRow({ ...req.body, slug }),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
