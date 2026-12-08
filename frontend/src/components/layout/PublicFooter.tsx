@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
+import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { useSettings } from "@/hooks/useSettings";
 import { type InfoModalKey } from "@/locales/fr";
 import { ROUTES } from "@/utils/constants";
@@ -25,59 +26,68 @@ export function PublicFooter() {
       <Container className="relative pb-8 pt-16 lg:pt-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Logo tone="light" size="lg" />
+            <Reveal className="lg:pl-1">
+              <Logo tone="light" size="lg" />
+            </Reveal>
           </div>
 
           <div className="space-y-10 lg:grid lg:grid-cols-6 lg:gap-x-8 lg:gap-y-10 lg:space-y-0 lg:col-span-8">
-            <nav aria-label="Navigation du pied de page" className="lg:col-span-3">
-              <h3 className={headingClass}>Navigation</h3>
-              <ul className="space-y-3">
-                <li><Link to={ROUTES.home} className={linkClass}>Accueil</Link></li>
-                <li><Link to={ROUTES.shop} className={linkClass}>Boutique</Link></li>
-                <li><Link to={ROUTES.about} className={linkClass}>A Propos</Link></li>
-                <li><Link to={ROUTES.contact} className={linkClass}>Contact</Link></li>
-              </ul>
-            </nav>
+            <StaggeredReveal as="div" staggerDelay={120}>
+              <nav aria-label="Navigation du pied de page" className="lg:col-span-3">
+                <h3 className={headingClass}>Navigation</h3>
+                <ul className="space-y-3">
+                  <li><Link to={ROUTES.home} className={linkClass}>Accueil</Link></li>
+                  <li><Link to={ROUTES.shop} className={linkClass}>Boutique</Link></li>
+                  <li><Link to={ROUTES.about} className={linkClass}>A Propos</Link></li>
+                  <li><Link to={ROUTES.contact} className={linkClass}>Contact</Link></li>
+                </ul>
+              </nav>
 
-            <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
-              <h3 className={headingClass}>Showroom &amp; Contact</h3>
-              <ul className="space-y-3 text-sm text-ivory/75">
-                <li className="flex gap-2.5"><Icon name="location_on" className="shrink-0 text-[20px] text-gold" />{settings.address}, {settings.city}</li>
-                <li className="flex gap-2.5"><Icon name="call" className="shrink-0 text-[20px] text-gold" /><a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="transition-colors hover:text-gold">Tel : {settings.phone}</a></li>
-                <li className="flex gap-2.5"><Icon name="mail" className="shrink-0 text-[20px] text-gold" /><a href={`mailto:${settings.email}`} className="transition-colors hover:text-gold">{settings.email}</a></li>
-              </ul>
-            </div>
+              <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
+                <h3 className={headingClass}>Showroom &amp; Contact</h3>
+                <ul className="space-y-3 text-sm text-ivory/75">
+                  <li className="flex gap-2.5"><Icon name="location_on" className="shrink-0 text-[20px] text-gold" />{settings.address}, {settings.city}</li>
+                  <li className="flex gap-2.5"><Icon name="call" className="shrink-0 text-[20px] text-gold" /><a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="transition-colors hover:text-gold">Tel : {settings.phone}</a></li>
+                  <li className="flex gap-2.5"><Icon name="mail" className="shrink-0 text-[20px] text-gold" /><a href={`mailto:${settings.email}`} className="transition-colors hover:text-gold">{settings.email}</a></li>
+                </ul>
+              </div>
 
-            <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
-              <h3 className={headingClass}>Horaires</h3>
-              <p className="text-sm leading-relaxed text-ivory/75" dangerouslySetInnerHTML={{__html: settings.openingHours.replace(/ · /g, '<br />')}}></p>
-            </div>
+              <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
+                <h3 className={headingClass}><Icon name="schedule" className="shrink-0 text-[20px] text-gold" /> Horaires</h3>
+                <Reveal className="mt-3 space-y-1 text-sm leading-relaxed text-ivory/90" delay={60} blur={false}>
+                  {settings.openingHours.split(" · ").map((slot, i) => (
+                    <p key={i}>{slot}</p>
+                  ))}
+                </Reveal>
+              </div>
 
-            <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
-              <h3 className={headingClass}>Nos Politiques</h3>
-              <ul className="space-y-3">
-                <li><Link to={ROUTES.privacy} className={linkClass}>Politique de Confidentialité</Link></li>
-                <li><Link to={ROUTES.terms} className={linkClass}>Conditions Générales de Vente</Link></li>
-              </ul>
-            </div>
-
+              <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
+                <h3 className={headingClass}>Nos Politiques</h3>
+                <ul className="space-y-3">
+                  <li><Link to={ROUTES.privacy} className={linkClass}>Politique de Confidentialité</Link></li>
+                  <li><Link to={ROUTES.terms} className={linkClass}>Conditions Générales de Vente</Link></li>
+                </ul>
+              </div>
+            </StaggeredReveal>
           </div>
         </div>
 
         <div className="mt-16 pt-10 border-t border-gold/20">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
-            <p className="text-xs text-ivory/60">
-              © {new Date().getFullYear()} {settings.shopName} — {settings.tagline}. Tous droits réservés.
-            </p>
-            <div className="flex items-center gap-1.5">
-              <span className="font-serif text-[13px] font-bold tracking-[0.1em] text-ivory/70 leading-none">By</span>
-              <img
-                src="/images/BluePixel-logo.png"
-                alt="Blue Pixel"
-                className="h-7 w-auto opacity-80 hover:opacity-100 transition-opacity duration-300"
-              />
+          <Reveal className="mt-6" delay={180} blur={false}>
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
+              <p className="text-xs text-ivory/60">
+                © {new Date().getFullYear()} {settings.shopName} — {settings.tagline}. Tous droits réservés.
+              </p>
+              <div className="flex items-center gap-1.5">
+                <span className="font-serif text-[13px] font-bold tracking-[0.1em] text-ivory/70 leading-none">By</span>
+                <img
+                  src="/images/BluePixel-logo.png"
+                  alt="Blue Pixel"
+                  className="h-7 w-auto opacity-80 hover:opacity-100 transition-opacity duration-300"
+                />
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </Container>
       <InfoModal active={modal} onClose={() => setModal(null)} />

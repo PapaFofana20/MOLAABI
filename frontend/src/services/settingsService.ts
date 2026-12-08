@@ -7,7 +7,8 @@ import { createPersistedStore } from "./storage";
 
 const store = createPersistedStore<ShopSettings>(STORAGE_KEYS.settings, () => defaultSettings);
 
-const stringOr = (value: unknown, fallback: string): string => (typeof value === "string" ? value : fallback);
+const stringOr = (value: unknown, fallback: string): string =>
+  typeof value === "string" && value.length > 0 ? value : fallback;
 const numberOr = (value: unknown, fallback: number): number => {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
