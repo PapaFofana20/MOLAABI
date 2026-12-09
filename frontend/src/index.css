@@ -315,18 +315,18 @@
 }
 
 /* ------------------------------------------------------------------
-   Écran d'ouverture — fond textile
+   Motif textile (splash et sections de la page d'accueil)
    Trame de diagonales croisées et losanges dorés, inspirée du tissu de
    référence, dans les seules teintes de la charte (ivoire, champagne,
    or), en variations d'opacité.
 ------------------------------------------------------------------- */
-.splash-motif {
-  animation: splash-drift 38s ease-in-out infinite alternate;
+.motif-drift {
+  animation: motif-drift 38s ease-in-out infinite alternate;
   transform-origin: center;
   will-change: transform;
 }
 
-@keyframes splash-drift {
+@keyframes motif-drift {
   from {
     transform: translate3d(-1%, -1%, 0) scale(1.06);
   }
@@ -362,7 +362,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash-motif {
+  .motif-drift {
     animation: none !important;
     transform: none !important;
   }

@@ -42,8 +42,11 @@ export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
   return (
     <>
       <header className="px-4 py-5 sm:px-8 sm:py-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
+        {/* Trois colonnes de largeur égale autour du logo : celui-ci reste
+            parfaitement centré, quelle que soit la largeur des blocs latéraux.
+            Les notifications prennent la place qu'occupait le logo, à gauche. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={onMenu}
@@ -52,10 +55,22 @@ export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
             >
               <Icon name="menu" />
             </button>
-            <Logo to={ROUTES.admin.dashboard} />
+            {/* Compact sur mobile (pastille), pastille + compteur dès sm pour
+                ne jamais déséquilibrer le centrage du logo. */}
+            <Link
+              to={`${ROUTES.admin.orders}`}
+              aria-label={`${pending} commande(s) à traiter`}
+              className="relative flex size-12 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-ivory text-brown transition-colors hover:bg-champagne sm:w-auto sm:gap-2 sm:px-4"
+            >
+              <Icon name="notifications" />
+              <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-gold-deep sm:hidden" aria-hidden="true" />
+              <span className="hidden rounded-full bg-gold-deep px-2 py-0.5 text-xs font-bold text-ivory sm:inline">{pending}</span>
+            </Link>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <Logo to={ROUTES.admin.dashboard} className="justify-self-center" />
+
+          <div className="flex items-center justify-end gap-2.5">
             <Link
               to={ROUTES.home}
               target="_blank"
@@ -64,14 +79,6 @@ export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
               className="hidden size-12 items-center justify-center rounded-full border border-gold/30 bg-ivory text-brown transition-colors hover:bg-champagne sm:flex"
             >
               <Icon name="storefront" />
-            </Link>
-            <Link
-              to={`${ROUTES.admin.orders}`}
-              aria-label={`${pending} commande(s) à traiter`}
-              className="relative flex h-12 items-center gap-2 rounded-full border border-gold/30 bg-ivory px-4 text-brown transition-colors hover:bg-champagne"
-            >
-              <Icon name="notifications" />
-              <span className="rounded-full bg-gold-deep px-2 py-0.5 text-xs font-bold text-ivory">{pending}</span>
             </Link>
             <button
               type="button"
