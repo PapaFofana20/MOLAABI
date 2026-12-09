@@ -60,7 +60,7 @@ export function PublicFooter() {
               </div>
 
               <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
-                <h3 className={headingClass}><Icon name="schedule" className="shrink-0 text-[20px] text-gold" /> Horaires</h3>
+                <h3 className={headingClass}>Nos Horaires</h3>
                 <Reveal className="mt-3 space-y-1 text-sm leading-relaxed text-ivory/90" delay={60} blur={false}>
                   {settings.openingHours.split(" · ").map((slot, i) => (
                     <p key={i}>{slot}</p>
