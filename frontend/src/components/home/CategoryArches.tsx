@@ -15,6 +15,12 @@ const selections = [
     tagline: "Parfums & encens",
     image: IMAGES.collections.senteurs,
     category: "encens",
+    // Le flacon est entouré de beaucoup d'espace dans le cliché d'origine.
+    // On le recadre (object-position rapproché du sujet) plutôt que de
+    // simplement agrandir l'image, sinon le bouchon sort du cadre et la base
+    // est coupée par l'arche.
+    imageScale: 1.18,
+    imagePosition: "50% 42%",
   },
   {
     title: "Accessoires",
@@ -64,6 +70,14 @@ export function CategoryArches() {
                     alt=""
                     loading="lazy"
                     className="size-full object-cover"
+                    style={
+                      selection.imageScale || selection.imagePosition
+                        ? {
+                            ...(selection.imageScale ? { transform: `scale(${selection.imageScale})` } : {}),
+                            ...(selection.imagePosition ? { objectPosition: selection.imagePosition } : {}),
+                          }
+                        : undefined
+                    }
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-brown/25 via-transparent to-transparent" />
                 </div>
