@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/ui/Logo";
 import { ROUTES } from "@/utils/constants";
 import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 import { AdminSidebar } from "./AdminSidebar";
@@ -25,7 +26,24 @@ export function AdminLayout() {
   }, [drawer]);
 
   // Validation réelle du jeton (expiration + révocation) avant tout accès à l'UI.
-  if (checking) return null;
+  // Pendant cette vérification, on affiche un chargement explicite : jamais de
+  // page blanche (constaté au rafraîchissement ou au réveil du serveur Render).
+  if (checking) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex min-h-screen flex-col items-center justify-center gap-5 bg-ivory font-admin"
+      >
+        <Logo to={null} size="md" />
+        <span
+          aria-hidden="true"
+          className="size-7 animate-spin rounded-full border-2 border-gold/30 border-t-gold-deep"
+        />
+        <p className="text-sm text-brown/60">Vérification de votre session…</p>
+      </div>
+    );
+  }
   if (!isAuthenticated) return <Navigate to={ROUTES.admin.login} replace state={{ from: location.pathname }} />;
 
   return (

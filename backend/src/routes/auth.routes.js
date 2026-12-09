@@ -15,16 +15,22 @@ const { compare } = bcrypt;
 
 const REFRESH_COOKIE = "molaabi_refresh";
 const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const isProduction = env.nodeEnv === "production";
 
 function refreshCookieAttributes(value = "", maxAge = 0) {
   const attributes = [
     `${REFRESH_COOKIE}=${encodeURIComponent(value)}`,
     "Path=/api/auth",
     "HttpOnly",
-    "SameSite=Lax",
+    // En production, le front (molaabi.onrender.com) et l'API
+    // (molaabi-backend.onrender.com) sont deux sites distincts : onrender.com
+    // figure dans la Public Suffix List. SameSite=Lax empêcherait alors le
+    // cookie d'accompagner les requêtes de rafraîchissement, ce qui déconnecte
+    // l'administrateur dès l'expiration du jeton d'accès (15 min).
+    `SameSite=${isProduction ? "None" : "Lax"}`,
     `Max-Age=${Math.floor(maxAge / 1000)}`,
   ];
-  if (env.nodeEnv === "production") attributes.push("Secure");
+  if (isProduction) attributes.push("Secure");
   return attributes.join("; ");
 }
 

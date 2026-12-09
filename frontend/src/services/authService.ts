@@ -38,6 +38,17 @@ const store = createPersistedStore<AdminSession | null>(
 );
 const REFRESH_MARGIN_MS = 60_000;
 
+/** Erreur d'authentification portant le statut HTTP (401 = session refusée). */
+class AuthRequestError extends Error {
+  constructor(
+    message: string,
+    public status?: number,
+  ) {
+    super(message);
+    this.name = "AuthRequestError";
+  }
+}
+
 // Mutex pour éviter les appels refresh() concurrents (H-04)
 let refreshMutex: Promise<string> | null = null;
 
@@ -95,9 +106,9 @@ async function refresh(): Promise<string> {
   refreshMutex = (async () => {
     try {
       const response = await post("/api/auth/refresh", {});
-      if (!response.ok) throw new Error("Session expirée");
+      if (!response.ok) throw new AuthRequestError("Session expirée", response.status);
       const data = (await response.json()) as LoginResponse;
-      if (!validToken(data.token)) throw new Error("Session invalide");
+      if (!validToken(data.token)) throw new AuthRequestError("Session invalide");
       const current = store.get();
       store.set({
         token: data.token,
@@ -112,8 +123,11 @@ async function refresh(): Promise<string> {
       });
       return data.token;
     } catch (error) {
-      // Cookie absent, expiré ou réseau indisponible : plus de session locale.
-      store.set(null);
+      // Seul un refus explicite du serveur (401/403) invalide la session locale.
+      // Un incident réseau ou un 5xx est transitoire (réveil Render, coupure) :
+      // on conserve la session pour pouvoir réessayer, sans déconnexion forcée.
+      const status = error instanceof AuthRequestError ? error.status : undefined;
+      if (status === 401 || status === 403) store.set(null);
       throw error;
     } finally {
       refreshMutex = null;
