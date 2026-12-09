@@ -617,3 +617,32 @@
 .select-option-check {
   margin-top: 0.125rem;
 }
+
+/* Impression du reçu de commande : seul le bloc « receipt-sheet » est
+   conservé, couleurs et typographies de la marque préservées. */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt-sheet,
+  .receipt-sheet * {
+    visibility: visible;
+  }
+
+  /* Le reçu démarre en haut de page, sur toute la largeur. */
+  .receipt-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

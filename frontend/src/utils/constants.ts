@@ -18,6 +18,7 @@ export const ROUTES = {
   terms: "/conditions-generales-de-vente",
   product: (slug: string) => `/produit/${slug}`,
   confirmation: (number: string) => `/commande/confirmation/${number}`,
+  receipt: (number: string) => `/commande/${number}/recu`,
   admin: {
     login: "/admin/login",
     dashboard: "/admin",

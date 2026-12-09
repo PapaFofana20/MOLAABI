@@ -1,18 +1,34 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { CheckoutSteps } from "@/components/checkout/CheckoutSteps";
 import { Button } from "@/components/ui/Button";
+import { Confetti } from "@/components/ui/Confetti";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { useOrders } from "@/hooks/useOrders";
+import { useSettings } from "@/hooks/useSettings";
 import { PAYMENT_METHOD_LABELS, ROUTES } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { formatDateTime } from "@/utils/formatDate";
+import { generateReceiptPdf } from "@/utils/receiptPdf";
 
 export default function OrderConfirmationPage() {
   const { orderNumber = "" } = useParams();
   const { getByNumber } = useOrders();
+  const { settings } = useSettings();
+  const [downloading, setDownloading] = useState(false);
   const order = getByNumber(orderNumber);
+
+  const downloadReceipt = async () => {
+    if (!order || downloading) return;
+    setDownloading(true);
+    try {
+      await generateReceiptPdf(order, settings);
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   if (!order) {
     return (
@@ -29,17 +45,22 @@ export default function OrderConfirmationPage() {
 
   return (
     <section className="bg-ivory py-14 sm:py-20">
+      <Confetti />
       <Container className="max-w-4xl">
         <div className="flex flex-col items-center text-center">
           <div className="flex size-24 animate-pop items-center justify-center rounded-full border border-gold bg-champagne">
             <Icon name="check" className="text-[48px] text-gold-deep" weight={300} />
           </div>
-          <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">Commande confirmée</p>
-          <h1 className="mt-3 font-serif text-5xl text-brown sm:text-6xl">Merci, {order.customer.firstName}</h1>
-          <p className="mt-4 max-w-lg text-brown/75">
-            Votre commande a bien été enregistrée. Notre équipe vous contactera très bientôt au {order.customer.phone} pour confirmer la livraison.
+          <p className="mt-8 animate-fade-up text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep" style={{ animationDelay: "0.15s" }}>
+            Commande confirmée
           </p>
-          <div className="mt-8 border border-gold-deep/60 bg-champagne/70 px-8 py-5">
+          <h1 className="mt-3 animate-fade-up font-serif text-5xl text-brown sm:text-6xl" style={{ animationDelay: "0.25s" }}>
+            Votre commande a bien été reçue&nbsp;!
+          </h1>
+          <p className="mt-4 max-w-lg animate-fade-up text-brown/75" style={{ animationDelay: "0.35s" }}>
+            Merci pour votre confiance, {order.customer.firstName}. Nous avons bien reçu votre commande et nous allons procéder à sa préparation. Notre équipe vous contactera très bientôt au {order.customer.phone} pour confirmer la livraison.
+          </p>
+          <div className="mt-8 animate-fade-up border border-gold-deep/60 bg-champagne/70 px-8 py-5" style={{ animationDelay: "0.45s" }}>
             <p className="text-[11px] uppercase tracking-[0.26em] text-brown/60">Numéro de commande</p>
             <p className="mt-1 font-serif text-3xl tracking-wider text-brown">{order.number}</p>
           </div>
@@ -89,6 +110,8 @@ export default function OrderConfirmationPage() {
 
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Button to={ROUTES.shop} size="lg" iconRight="arrow_forward">Continuer mes achats</Button>
+          <Button icon="download" size="lg" loading={downloading} onClick={downloadReceipt}>Télécharger mon reçu</Button>
+          <Button to={ROUTES.receipt(order.number)} variant="secondary" size="lg" icon="receipt_long">Voir mon reçu</Button>
           <Button to={ROUTES.home} variant="secondary" size="lg">Retour à l'accueil</Button>
         </div>
       </Container>
