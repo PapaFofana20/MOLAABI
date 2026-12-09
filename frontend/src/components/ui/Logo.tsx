@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useSettings } from "@/hooks/useSettings";
 import { cn } from "@/utils/cn";
-import { BRAND_LOGO_URL, ROUTES } from "@/utils/constants";
+import { ROUTES } from "@/utils/constants";
 
 interface LogoProps {
   tone?: "dark" | "light";
@@ -19,10 +19,21 @@ interface LogoProps {
  *
  * Les classes de taille sont écrites en dur : Tailwind ne génère pas de
  * classes construites dynamiquement.
+ * 
+ * Le logo utilise une URL absolue basée sur l'origine courante pour éviter
+ * les conflits de chemin lorsque l'utilisateur navigue entre le front-office
+ * et l'administration (notamment sur Render où /admin/images/logo.png peut
+ * être incorrect par rapport à /images/logo.png).
  */
 export function Logo({ tone = "dark", size = "md", to = ROUTES.home, className }: LogoProps) {
   const { settings } = useSettings();
-  const src = settings.logoUrl || BRAND_LOGO_URL;
+  // Construit une URL absolue pour le logo
+  // Si le paramètre logoUrl est déjà une URL absolue, on l'utilise tel quel
+  // Sinon on construit l'URL à partir de l'origine courante + le chemin par défaut
+  const logoUrl = settings.logoUrl;
+  const src = logoUrl && logoUrl.startsWith('http') 
+    ? logoUrl 
+    : `${window.location.origin}/images/logo.png`;
 
   const imageSize =
     size === "xl"
