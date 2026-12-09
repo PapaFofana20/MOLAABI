@@ -15,6 +15,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { ApiError } from "@/services/api";
 import type { PaymentMethod } from "@/types/order";
 import { ROUTES } from "@/utils/constants";
+import { findZoneById } from "@/utils/deliveryZones";
 import { isEmail, isPhone, uid } from "@/utils/helpers";
 
 const FORM_ID = "checkout-form";
@@ -43,8 +44,8 @@ function validate(v: CheckoutFormValues, available: PaymentMethod[]): CheckoutEr
   else if (v.lastName.trim().length > 80) e.lastName = "80 caractères maximum.";
   if (!isPhone(v.phone)) e.phone = "Numéro de téléphone invalide (9 à 15 chiffres).";
   if (v.email.trim() && !isEmail(v.email)) e.email = "Adresse e-mail invalide.";
-  if (!v.region) e.region = "Sélectionnez votre région.";
-  else if (v.region.length > 80) e.region = "80 caractères maximum.";
+  if (!v.region) e.region = "Sélectionnez votre zone de livraison.";
+  else if (!findZoneById(v.region)) e.region = "Zone de livraison inconnue.";
   if (v.city.trim().length < 2) e.city = "Indiquez votre ville ou commune.";
   else if (v.city.trim().length > 80) e.city = "80 caractères maximum.";
   if (v.address.trim().length < 5) e.address = "Indiquez une adresse de livraison précise.";
@@ -88,6 +89,13 @@ export default function CheckoutPage() {
 
   const available = (Object.keys(settings.paymentMethods) as PaymentMethod[]).filter((m) => settings.paymentMethods[m]);
   const method = available.includes(values.paymentMethod) ? values.paymentMethod : available[0];
+
+  // Frais de livraison : tarif de la zone choisie, offert au-delà du seuil.
+  const selectedZone = findZoneById(values.region);
+  const zoneFee = selectedZone?.fee ?? settings.deliveryFee;
+  const shipping = cart.lines.length === 0 || cart.subtotal >= settings.freeDeliveryThreshold ? 0 : zoneFee;
+  const total = cart.subtotal + shipping;
+  const remainingForFreeShipping = Math.max(0, settings.freeDeliveryThreshold - cart.subtotal);
 
   const handleChange = <K extends keyof CheckoutFormValues>(key: K, value: CheckoutFormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -189,9 +197,9 @@ export default function CheckoutPage() {
               showItems
               lines={cart.lines}
               subtotal={cart.subtotal}
-              shipping={cart.shipping}
-              total={cart.total}
-              remainingForFreeShipping={cart.remainingForFreeShipping}
+              shipping={shipping}
+              total={total}
+              remainingForFreeShipping={remainingForFreeShipping}
             >
               <Button type="submit" form={FORM_ID} size="lg" fullWidth loading={submitting} icon="lock">
                 Confirmer la commande

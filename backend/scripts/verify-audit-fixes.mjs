@@ -248,7 +248,9 @@ db.settings.push({ id: 1, delivery_fee: 0, free_delivery_threshold: 0, payment_m
 
 const orderPayload = {
   customer: { firstName: "Awa", lastName: "Diop", phone: "+221771234567" },
-  delivery: { region: "Dakar", city: "Dakar", address: "Rue 10, Plateau" },
+  // « zone-1 » = zone de livraison valide (1 000 FCFA). Le backend refuse
+  // désormais toute zone inconnue et recalcule le frais lui-même.
+  delivery: { region: "zone-1", city: "Dakar", address: "Rue 10, Plateau" },
   paymentMethod: "wave",
   items: [{ productId: PRODUCT_ID, quantity: 2 }],
 };

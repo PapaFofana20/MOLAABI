@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SelectInput, TextArea, TextInput } from "@/components/ui/FormField";
 import type { PaymentMethod } from "@/types/order";
-import { REGIONS } from "@/utils/constants";
+import { DELIVERY_ZONES, findZoneById } from "@/utils/deliveryZones";
 import { PaymentMethodPicker } from "./PaymentMethodPicker";
 
 export interface CheckoutFormValues {
@@ -43,6 +43,8 @@ function Section({ number, title, children }: { number: string; title: string; c
 }
 
 export function CheckoutForm({ id, values, errors, availableMethods, onChange, onSubmit }: CheckoutFormProps) {
+  const selectedZone = findZoneById(values.region);
+
   return (
     <form
       id={id}
@@ -65,16 +67,28 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
 
       <Section number="02" title="Livraison">
         <div className="grid gap-5 sm:grid-cols-2">
-          <SelectInput label="Région" name="region" value={values.region} error={errors.region} onChange={(e) => onChange("region", e.target.value)}>
-            <option value="">Sélectionner une région</option>
-            {REGIONS.map((r) => (
-              <option key={r} value={r}>{r}</option>
+          <SelectInput label="Zone de livraison" name="region" value={values.region} error={errors.region} onChange={(e) => onChange("region", e.target.value)}>
+            <option value="">Sélectionner une zone</option>
+            {DELIVERY_ZONES.map((zone) => (
+              <option key={zone.id} value={zone.id}>
+                {zone.label} — {zone.fee.toLocaleString("fr-FR")} FCFA ({zone.areas.slice(0, 3).join(", ")}…)
+              </option>
             ))}
           </SelectInput>
           <TextInput label="Ville ou commune" name="city" autoComplete="address-level2" maxLength={80} value={values.city} error={errors.city} onChange={(e) => onChange("city", e.target.value)} />
           <TextInput fieldClassName="sm:col-span-2" label="Adresse de livraison" name="address" autoComplete="street-address" maxLength={300} placeholder="Quartier, rue, repère…" value={values.address} error={errors.address} onChange={(e) => onChange("address", e.target.value)} />
           <TextArea fieldClassName="sm:col-span-2" label="Instructions de livraison" name="instructions" optional rows={3} maxLength={500} className="min-h-24" placeholder="Étage, code d'accès, horaire souhaité…" value={values.instructions} error={errors.instructions} onChange={(e) => onChange("instructions", e.target.value)} />
         </div>
+        {/* Rappel des quartiers couverts par la zone choisie : évite les erreurs
+            de saisie et les appels au service client pour se situer. */}
+        {selectedZone && (
+          <div className="mt-5 rounded-xl border border-gold/40 bg-champagne/40 p-4">
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">
+              {selectedZone.label} — quartiers desservis
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-brown/75">{selectedZone.areas.join(" · ")}</p>
+          </div>
+        )}
       </Section>
 
       <Section number="03" title="Paiement">

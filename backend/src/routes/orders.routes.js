@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { hasColumn, hasTable } from "../data/schemaCaps.js";
+import { zoneFee } from "../data/deliveryZones.js";
 import { supabase } from "../data/store.js";
 import { mapOrder, toOrderItemRow, toOrderRow } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
@@ -203,7 +204,14 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
     return fail(400, { error: "Ce moyen de paiement est actuellement désactivé." });
   }
   const threshold = Number(settings?.free_delivery_threshold) || 0;
-  const shippingFee = !settings || subtotal >= threshold ? 0 : Number(settings.delivery_fee) || 0;
+
+  // Frais de livraison recalculés depuis la zone déclarée par le client.
+  // Le montant n'est jamais lu depuis la requête : seule la zone compte.
+  const declaredFee = zoneFee(delivery.region);
+  if (declaredFee === null) {
+    return fail(400, { error: "Zone de livraison inconnue." });
+  }
+  const shippingFee = !settings || subtotal >= threshold ? 0 : declaredFee;
   const total = subtotal + shippingFee;
   const now = new Date().toISOString();
 
