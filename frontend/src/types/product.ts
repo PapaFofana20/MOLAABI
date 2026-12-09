@@ -34,7 +34,16 @@ export interface Product {
   updatedAt: string;
 }
 
-export type ProductInput = Omit<Product, "id" | "slug" | "createdAt" | "updatedAt">;
+/**
+ * Entrée de création/modification d'un produit.
+ * Les textes facultatifs sont omissibles : le formulaire les envoie en
+ * `undefined` quand ils sont vides, et le backend les traite comme absents.
+ */
+export type ProductInput = Omit<Product, "id" | "slug" | "createdAt" | "updatedAt" | "shortDescription" | "description" | "sku"> & {
+  shortDescription?: string;
+  description?: string;
+  sku?: string;
+};
 
 export type ProductSort = "newest" | "price-asc" | "price-desc";
 export type ProductCollection = "all" | "new" | "bestsellers" | "promo";

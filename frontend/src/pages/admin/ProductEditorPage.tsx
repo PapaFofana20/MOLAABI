@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { ProductForm } from "@/components/admin-products/ProductForm";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useStore } from "@/hooks/useStore";
-import { productLoad } from "@/services/loadingState";
-import { productService } from "@/services/productService";
+import { adminLoad, productService } from "@/services/productService";
 import type { ProductInput } from "@/types/product";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast";
@@ -17,7 +16,7 @@ export default function ProductEditorPage() {
   const toast = useToast();
   const products = useStore(productService.store);
   const categories = useStore(productService.categoryStore);
-  const load = useStore(productLoad);
+  const load = useStore(adminLoad);
   const loadError = load.error;
   const [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false);

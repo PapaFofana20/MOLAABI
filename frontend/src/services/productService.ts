@@ -40,10 +40,24 @@ const arrayOr = (value: unknown): string[] => (Array.isArray(value) ? value.filt
 
 /** Fusionne par identifiant : les données déjà présentes (ex. brouillons) ne sont pas écrasées à tort. */
 function mergeById<T extends { id: string }>(previous: T[], incoming: T[]): T[] {
-  if (!incoming.length) return previous;
   const byId = new Map(previous.map((item) => [item.id, item]));
   for (const item of incoming) byId.set(item.id, item);
   return [...byId.values()];
+}
+
+/**
+ * Réconcilie la liste publique avec le cache local.
+ *
+ * `/api/products` ne renvoie que les produits publiés : il ne doit pas effacer
+ * les brouillons et archivés que l'administration a chargés. En revanche, un
+ * produit auparavant publié et absent de cette réponse a été supprimé ou
+ * dépublié côté serveur : il doit disparaître du cache (sinon un produit
+ * supprimé continuait de s'afficher dans la boutique).
+ */
+function reconcilePublished(previous: Product[], incoming: Product[]): Product[] {
+  const publishedIds = new Set(incoming.map((p) => p.id));
+  const kept = previous.filter((p) => p.status !== "published" || publishedIds.has(p.id));
+  return mergeById(kept, incoming);
 }
 
 /** Normalise une ligne API, même partielle ou mal typée, en Product valide. */
@@ -114,7 +128,7 @@ export function loadProducts(force = false): Promise<void> {
       ]);
       if (Array.isArray(products)) {
         const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
-        store.set((prev) => mergeById(prev, normalized));
+        store.set((prev) => reconcilePublished(prev, normalized));
       }
       if (Array.isArray(categories)) {
         const normalized = categories.map(normalizeCategory).filter((c): c is Category => c !== null);
@@ -155,7 +169,8 @@ export function loadAdminProducts(force = false): Promise<void> {
       ]);
       if (Array.isArray(products)) {
         const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
-        store.set((prev) => mergeById(prev, normalized));
+        // Même logique que loadProducts : la liste admin fait foi.
+        store.set(normalized);
       }
       if (Array.isArray(categories)) {
         const normalized = categories.map(normalizeCategory).filter((c): c is Category => c !== null);

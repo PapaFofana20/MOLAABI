@@ -12,14 +12,17 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
   const list = images.length ? images : [""];
   const current = Math.min(active, list.length - 1);
   const go = (dir: number) => setActive((current + dir + list.length) % list.length);
+  // Sans vignettes, la colonne de 88 px resterait vide et l'image serait
+  // écrasée dans le coin au lieu d'occuper toute la largeur disponible.
+  const hasThumbs = list.length > 1;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[88px_1fr]">
-      <div className="relative order-1 aspect-[4/5] overflow-hidden bg-champagne lg:order-2">
+    <div className={cn("grid gap-4", hasThumbs && "lg:grid-cols-[88px_1fr]")}>
+      <div className={cn("relative aspect-[4/5] overflow-hidden bg-champagne", hasThumbs && "order-1 lg:order-2")}>
         {list[current] && (
           <img key={list[current]} src={list[current]} alt={`${name} — vue ${current + 1}`} className="size-full animate-fade-in object-cover" />
         )}
-        {list.length > 1 && (
+        {hasThumbs && (
           <>
             <button
               type="button"
@@ -40,7 +43,7 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
           </>
         )}
       </div>
-      {list.length > 1 && (
+      {hasThumbs && (
         <div className="order-2 flex gap-3 lg:order-1 lg:flex-col">
           {list.map((src, i) => (
             <button

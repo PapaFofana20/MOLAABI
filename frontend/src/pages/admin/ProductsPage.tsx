@@ -15,8 +15,7 @@ import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { useStore } from "@/hooks/useStore";
-import { productLoad } from "@/services/loadingState";
-import { productService } from "@/services/productService";
+import { adminLoad, productService } from "@/services/productService";
 import type { Product, ProductStatus } from "@/types/product";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
@@ -29,10 +28,11 @@ export default function ProductsPage() {
   const toast = useToast();
   const products = useStore(productService.store);
   const categories = useStore(productService.categoryStore);
-  const load = useStore(productLoad);
+  // Administration : charger TOUS les statuts, pas seulement les produits publiés.
+  // L'état de chargement est `adminLoad` (et non `productLoad`, réservé à la boutique).
+  const load = useStore(adminLoad);
   const loading = load.loading || !load.loaded;
   const loadError = load.error;
-  // Administration : charger TOUS les statuts, pas seulement les produits publiés.
   useEffect(() => {
     void productService.loadAdminProducts();
   }, []);

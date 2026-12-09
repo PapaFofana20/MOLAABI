@@ -8,8 +8,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useToast } from "@/components/ui/Toast";
 import { useStore } from "@/hooks/useStore";
-import { productLoad } from "@/services/loadingState";
-import { productService } from "@/services/productService";
+import { adminLoad, productService } from "@/services/productService";
 import { LOW_STOCK_THRESHOLD } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
 
@@ -18,7 +17,7 @@ type Filter = "all" | "available" | "low" | "out";
 export default function InventoryPage() {
   const products = useStore(productService.store);
   const categories = useStore(productService.categoryStore);
-  const load = useStore(productLoad);
+  const load = useStore(adminLoad);
   const loading = load.loading || !load.loaded;
   const toast = useToast();
   const [filter, setFilter] = useState<Filter>("all");

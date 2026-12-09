@@ -315,6 +315,60 @@
 }
 
 /* ------------------------------------------------------------------
+   Écran d'ouverture — fond textile
+   Trame de diagonales croisées et losanges dorés, inspirée du tissu de
+   référence, dans les seules teintes de la charte (ivoire, champagne,
+   or), en variations d'opacité.
+------------------------------------------------------------------- */
+.splash-motif {
+  animation: splash-drift 38s ease-in-out infinite alternate;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes splash-drift {
+  from {
+    transform: translate3d(-1%, -1%, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(1%, 1%, 0) scale(1.06);
+  }
+}
+
+/* Halo ivoire derrière le logo : le motif s'efface sous le logo, qui garde
+   un fond net. Il est dimensionné en pourcentage du logo, donc identique
+   quelle que soit la taille de l'écran. */
+.splash-logo-halo {
+  position: absolute;
+  inset: -32%;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--color-ivory) 0%,
+    var(--color-ivory) 45%,
+    color-mix(in srgb, var(--color-ivory) 70%, transparent) 68%,
+    transparent 100%
+  );
+}
+
+/* Diaphragme très léger sur les bords, pour cadrer la composition. */
+.splash-vignette {
+  background: radial-gradient(
+    130% 100% at 50% 50%,
+    transparent 62%,
+    color-mix(in srgb, var(--color-champagne) 60%, transparent) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-motif {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
    Apparition au défilement (pages publiques)
    Fondu + léger déplacement + flou, avec une courbe douce et une cascade
    optionnelle. Les enfants des conteneurs gardent leur mise en page d'origine.

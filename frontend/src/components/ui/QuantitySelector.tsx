@@ -16,7 +16,11 @@ export function QuantitySelector({ value, min = 1, max = 99, onChange, size = "m
     size === "md" ? "size-12" : "size-9",
   );
   return (
-    <div role="group" aria-label={label} className="inline-flex items-center border border-gold/60 bg-ivory">
+    // Sur mobile, le conteneur parent en `flex-col` étire ce groupe sur toute la
+    // largeur : sans justify-center, les boutons restent collés à gauche. Le
+    // groupe n'est pas forcé en pleine largeur pour ne pas casser le panier, où
+    // il partage une ligne avec « Retirer ».
+    <div role="group" aria-label={label} className="inline-flex items-center justify-center border border-gold/60 bg-ivory sm:justify-start">
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="Diminuer la quantité">
         <Icon name="remove" className="text-[18px]" />
       </button>

@@ -27,7 +27,7 @@ interface AdminForm {
 const emptyForm: AdminForm = { email: "", password: "", name: "", role: "admin" };
 
 export default function AdminUsersPage() {
-  const { session, isAuthenticated } = useAuth();
+  const { session, isAuthenticated, checking } = useAuth();
   const [admins, setAdmins] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -52,6 +52,9 @@ export default function AdminUsersPage() {
     if (isAuthenticated) void loadAdmins();
   }, [isAuthenticated, loadAdmins]);
 
+  // Chaque appel de useAuth revalide la session : tant que la vérification
+  // n'est pas terminée, ne pas rediriger (sinon la page se ferme d'elle-même).
+  if (checking) return null;
   if (!isAuthenticated) return <Navigate to={ROUTES.admin.login} replace />;
   if (session?.role && session.role !== "admin") {
     return (

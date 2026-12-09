@@ -26,8 +26,11 @@ export function PublicFooter() {
       <Container className="relative pb-8 pt-16 lg:pt-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Reveal className="lg:pl-1">
-              <Logo tone="light" size="xl" />
+            {/* Sur mobile, le logo occupe 55vh (≈350 px) : trop imposant, et
+                aligné à gauche. Il est réduit et centré ; l'échelle d'origine
+                reprend à partir de lg, où la colonne dédiée l'accueille. */}
+            <Reveal className="flex justify-center lg:block lg:pl-1">
+              <Logo tone="light" size="xl" className="[&>img]:h-40 sm:[&>img]:h-56 lg:[&>img]:h-[clamp(12rem,55vh,22rem)]" />
             </Reveal>
           </div>
 
@@ -71,8 +74,8 @@ export function PublicFooter() {
               <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
                 <h3 className={headingClass}>Nos Politiques</h3>
                 <Reveal className="mt-3 space-y-3" delay={60} blur={false}>
-                  <Link to={ROUTES.privacy} className={linkClass} block>Politique de Confidentialité</Link>
-                  <Link to={ROUTES.terms} className={linkClass} block>Conditions Générales de Vente</Link>
+                  <Link to={ROUTES.privacy} className={`${linkClass} block`}>Politique de Confidentialité</Link>
+                  <Link to={ROUTES.terms} className={`${linkClass} block`}>Conditions Générales de Vente</Link>
                 </Reveal>
               </div>
             </StaggeredReveal>
