@@ -93,18 +93,18 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
     const nameLength = form.name.trim().length;
     if (nameLength < 2 || nameLength > 160) e.name = "Le nom doit contenir entre 2 et 160 caractères.";
     const shortLength = form.shortDescription.trim().length;
-    if (shortLength < 5 || shortLength > 400) e.shortDescription = "La courte description doit contenir entre 5 et 400 caractères.";
+    if (shortLength > 0 && (shortLength < 5 || shortLength > 400)) e.shortDescription = "La courte description doit contenir entre 5 et 400 caractères.";
     const descriptionLength = form.description.trim().length;
-    if (descriptionLength < 20 || descriptionLength > 20000) e.description = "La description doit contenir entre 20 et 20 000 caractères.";
+    if (descriptionLength > 0 && (descriptionLength < 20 || descriptionLength > 20000)) e.description = "La description doit contenir entre 20 et 20 000 caractères.";
     if (form.price.trim() === "" || !Number.isFinite(price) || price <= 0) e.price = "Indiquez un prix valide en FCFA.";
     // Une promotion à 0 est valide (produit offert) : seul un prix négatif ou
     // supérieur/égal au prix normal est refusé.
     if (hasSale && (sale === null || !Number.isFinite(sale) || sale < 0 || sale >= price)) {
       e.salePrice = "Le prix promotionnel doit être positif ou nul et inférieur au prix normal.";
     }
-    if (form.stock.trim() === "" || !Number.isFinite(stock) || !Number.isInteger(stock) || stock < 0) e.stock = "Quantité entière invalide.";
+    if (form.stock.trim() !== "" && (!Number.isFinite(stock) || !Number.isInteger(stock) || stock < 0)) e.stock = "Quantité entière invalide.";
     const skuLength = form.sku.trim().length;
-    if (skuLength < 3 || skuLength > 80) e.sku = "La référence (SKU) doit contenir entre 3 et 80 caractères.";
+    if (skuLength > 0 && (skuLength < 3 || skuLength > 80)) e.sku = "La référence (SKU) doit contenir entre 3 et 80 caractères.";
     if (form.images.length < 1 || form.images.length > 12) e.images = "Ajoutez entre 1 et 12 images.";
     if (form.volume.trim().length > 40) e.volume = "La contenance ne doit pas dépasser 40 caractères.";
     if (notes.length > 20 || notes.some((n) => n.length > 160)) e.notes = "20 notes maximum, 160 caractères par note.";
@@ -116,19 +116,19 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
     }
     onSubmit({
       name: form.name.trim(),
-      shortDescription: form.shortDescription.trim(),
-      description: form.description.trim(),
+      shortDescription: form.shortDescription.trim() || undefined,
+      description: form.description.trim() || undefined,
       price,
       salePrice: hasSale ? sale : null,
       categoryId: form.categoryId,
-      stock,
-      sku: form.sku.trim().toUpperCase(),
+      stock: form.stock.trim() ? Number(form.stock) : undefined,
+      sku: form.sku.trim() || undefined,
       images: form.images,
       status: form.status,
       isNew: form.isNew,
       isBestSeller: form.isBestSeller,
       volume: form.volume.trim() || undefined,
-      notes,
+      notes: notes.length > 0 ? notes : undefined,
     });
   };
 
