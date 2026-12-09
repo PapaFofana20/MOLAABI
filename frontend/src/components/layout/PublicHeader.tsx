@@ -17,7 +17,7 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-gold/25 bg-ivory/92 backdrop-blur-md">
-      <Container className="grid h-[64px] grid-cols-[1fr_auto_1fr] items-center sm:h-[84px]">
+      <Container className="grid h-[88px] grid-cols-[1fr_auto_1fr] items-center sm:h-[104px]">
         <div className="flex items-center">
           <button
             type="button"

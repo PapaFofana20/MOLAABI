@@ -30,7 +30,7 @@ export function Logo({ tone = "dark", size = "md", to = ROUTES.home, className }
       : size === "lg"
         ? "h-20 sm:h-24"
         : size === "sm"
-          ? "h-12 sm:h-16"
+          ? "h-[72px] sm:h-20"
           : "h-14 sm:h-16";
 
   const inner = (

@@ -15,12 +15,11 @@ const selections = [
     tagline: "Parfums & encens",
     image: IMAGES.collections.senteurs,
     category: "encens",
-    // Le flacon est entouré de beaucoup d'espace dans le cliché d'origine.
-    // On le recadre (object-position rapproché du sujet) plutôt que de
-    // simplement agrandir l'image, sinon le bouchon sort du cadre et la base
-    // est coupée par l'arche.
-    imageScale: 1.18,
-    imagePosition: "50% 42%",
+    // Le pot est entouré de beaucoup d'espace dans le cliché d'origine :
+    // on zoome dessus pour qu'il occupe davantage l'arche, tout en gardant
+    // le couvercle et la base visibles dans le cadre.
+    imageScale: 1.55,
+    imagePosition: "50% 45%",
   },
   {
     title: "Accessoires",
