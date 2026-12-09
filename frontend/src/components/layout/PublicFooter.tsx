@@ -71,8 +71,8 @@ export function PublicFooter() {
               <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">
                 <h3 className={headingClass}>Nos Politiques</h3>
                 <Reveal className="mt-3 space-y-3" delay={60} blur={false}>
-                  <Link to={ROUTES.privacy} className={linkClass}>Politique de Confidentialité</Link>
-                  <Link to={ROUTES.terms} className={linkClass}>Conditions Générales de Vente</Link>
+                  <Link to={ROUTES.privacy} className={linkClass} block>Politique de Confidentialité</Link>
+                  <Link to={ROUTES.terms} className={linkClass} block>Conditions Générales de Vente</Link>
                 </Reveal>
               </div>
             </StaggeredReveal>
