@@ -9,8 +9,6 @@ import { useSettings } from "@/hooks/useSettings";
 import { generateReceiptPdf } from "@/utils/receiptPdf";
 import {
   ORDER_STATUS_LABELS,
-  PAYMENT_METHOD_LABELS,
-  PAYMENT_STATUS_LABELS,
   ROUTES,
 } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
@@ -164,21 +162,6 @@ export default function OrderReceiptPage() {
                 <dd className="text-xl font-medium tabular-nums text-gold-deep">{formatCurrency(order.total)}</dd>
               </div>
             </dl>
-          </div>
-
-          <div className="mx-8 mb-8 border border-gold/40 bg-champagne/60 px-5 py-4 print:bg-[#f7f3ea]">
-            <p className="text-sm text-brown/85">
-              <span className="uppercase tracking-wider text-brown/55">Paiement : </span>
-              {PAYMENT_METHOD_LABELS[order.paymentMethod]}
-            </p>
-            <p className="mt-1 text-sm text-brown/85">
-              <span className="uppercase tracking-wider text-brown/55">Statut du paiement : </span>
-              {PAYMENT_STATUS_LABELS[order.paymentStatus]}
-            </p>
-            <p className="mt-1 text-sm text-brown/85">
-              <span className="uppercase tracking-wider text-brown/55">Statut de la commande : </span>
-              {ORDER_STATUS_LABELS[order.status]}
-            </p>
           </div>
 
           <footer className="border-t border-gold/40 px-8 py-6 text-center">

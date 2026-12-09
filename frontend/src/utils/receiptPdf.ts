@@ -1,12 +1,7 @@
 import { jsPDF } from "jspdf";
 import type { Order } from "@/types/order";
 import type { ShopSettings } from "@/types/dashboard";
-import {
-  BRAND_LOGO_URL,
-  ORDER_STATUS_LABELS,
-  PAYMENT_METHOD_LABELS,
-  PAYMENT_STATUS_LABELS,
-} from "@/utils/constants";
+import { BRAND_LOGO_URL } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { formatDateTime } from "@/utils/formatDate";
 
@@ -45,10 +40,6 @@ async function toDataUrl(url: string): Promise<{ data: string; format: "PNG" | "
   } catch {
     return null;
   }
-}
-
-function label(map: Record<string, string>, key: string): string {
-  return map[key] ?? key;
 }
 
 export async function generateReceiptPdf(order: Order, settings: ShopSettings): Promise<void> {
@@ -185,20 +176,10 @@ export async function generateReceiptPdf(order: Order, settings: ShopSettings): 
   doc.text(formatCurrency(order.total), PAGE_W - MARGIN, y, { align: "right" });
   y += 12;
 
-  // ——— Paiement & statuts ———
-  doc.setFillColor(...hex(CHAMPAGNE));
-  doc.setDrawColor(...hex(GOLD));
-  doc.setLineWidth(0.3);
-  doc.rect(MARGIN, y, CONTENT_W, 26, "FD");
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(...hex(BROWN));
-  doc.text(`Mode de paiement : ${label(PAYMENT_METHOD_LABELS, order.paymentMethod)}`, MARGIN + 5, y + 7);
-  doc.text(`Statut du paiement : ${label(PAYMENT_STATUS_LABELS, order.paymentStatus)}`, MARGIN + 5, y + 13);
-  doc.text(`Statut de la commande : ${label(ORDER_STATUS_LABELS, order.status)}`, MARGIN + 5, y + 19);
-  y += 36;
-
   // ——— Pied de page ———
+  // Le détail du paiement et les statuts ne sont pas repris sur le reçu
+  // remis au client : seuls les produits, les totaux et la boutique figurent.
+  y += 18;
   doc.setDrawColor(...hex(GOLD));
   doc.setLineWidth(0.4);
   doc.line(MARGIN, y, PAGE_W - MARGIN, y);
