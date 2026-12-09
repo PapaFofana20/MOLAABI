@@ -3,18 +3,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
-import { SocialIcon } from "@/components/ui/SocialIcon";
 import { useSettings } from "@/hooks/useSettings";
-
-/** N'autorise que des URL http(s) bien formées ; empêche javascript:/data: et les domaines arbitraires injectés. */
-function safeHttpUrl(value: string): string | undefined {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 export default function ContactPage() {
   const { settings } = useSettings();
@@ -67,23 +56,6 @@ export default function ContactPage() {
                 <li className="flex gap-3"><Icon name="local_shipping" className="text-[20px] text-gold" />Suivi de livraison par téléphone</li>
                 <li className="flex gap-3"><Icon name="auto_awesome" className="text-[20px] text-gold" />Conseils olfactifs personnalisés</li>
               </ul>
-              <div>
-                <p className="mt-7 text-[11px] uppercase tracking-[0.26em] text-gold">Suivez-nous</p>
-                <div className="mt-3 flex gap-3">
-                  {[
-                    { n: "instagram" as const, href: safeHttpUrl(settings.instagram), l: "Instagram" },
-                    { n: "facebook" as const, href: safeHttpUrl(settings.facebook), l: "Facebook" },
-                    { n: "tiktok" as const, href: safeHttpUrl(settings.tiktok), l: "TikTok" },
-                    { n: "whatsapp" as const, href: safeHttpUrl(`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`), l: "WhatsApp" },
-                  ]
-                    .filter((s): s is { n: "instagram" | "facebook" | "tiktok" | "whatsapp"; href: string; l: string } => Boolean(s.href))
-                    .map((s) => (
-                    <a key={s.l} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.l} className="flex size-11 items-center justify-center rounded-full border border-gold/60 text-gold transition-colors hover:bg-gold hover:text-brown">
-                      <SocialIcon network={s.n} />
-                    </a>
-                  ))}
-                </div>
-              </div>
             </StaggeredReveal>
           </Reveal>
         </Container>
