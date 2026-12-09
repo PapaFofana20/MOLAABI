@@ -63,6 +63,13 @@ interface RevealProps extends HTMLAttributes<HTMLElement> {
   direction?: Direction;
   /** Flou léger au départ, retiré à l'apparition. Désactive pour les longs textes. */
   blur?: boolean;
+  /**
+   * Marge de la zone de détection. Par défaut le bas est réduit de 6 % pour
+   * déclencher un peu avant l'entrée réelle. Un élément situé dans les 6 %
+   * inférieurs de la page ne peut alors jamais être révélé (butée de
+   * défilement) : passer "0px" pour les blocs de bas de page.
+   */
+  rootMargin?: string;
 }
 
 /**
@@ -76,10 +83,11 @@ export function Reveal({
   delay = 0,
   direction = "up",
   blur = true,
+  rootMargin = "0px 0px -6% 0px",
   style,
   ...rest
 }: RevealProps) {
-  const { ref, inView } = useInView<HTMLElement>();
+  const { ref, inView } = useInView<HTMLElement>({ rootMargin });
 
   return createElement(
     as,

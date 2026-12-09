@@ -31,8 +31,15 @@ export function PublicFooter() {
             </Reveal>
           </div>
 
-          <div className="space-y-10 lg:grid lg:grid-cols-6 lg:gap-x-8 lg:gap-y-10 lg:space-y-0 lg:col-span-8">
-            <StaggeredReveal as="div" staggerDelay={120}>
+          <div className="lg:col-span-8">
+            {/* La grille doit être portée par le conteneur de stagger lui-même :
+                c'est lui qui contient directement les 4 blocs à placer
+                (4 × lg:col-span-3 = 2 lignes de 2 colonnes sur 6 pistes). */}
+            <StaggeredReveal
+              as="div"
+              staggerDelay={120}
+              className="space-y-10 lg:grid lg:grid-cols-6 lg:gap-x-8 lg:gap-y-10 lg:space-y-0"
+            >
               <nav aria-label="Navigation du pied de page" className="lg:col-span-3">
                 <h3 className={headingClass}>Navigation</h3>
                 <ul className="space-y-3">
@@ -73,7 +80,10 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-16 pt-10 border-t border-gold/20">
-          <Reveal className="mt-6" delay={180} blur={false}>
+          {/* rootMargin="0px" : ce bloc est le dernier de la page. Avec la marge
+              par défaut (-6%), il tombait dans la zone exclue du viewport et ne
+              pouvait jamais être révélé (butée de défilement atteinte). */}
+          <Reveal delay={180} blur={false} rootMargin="0px">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8">
               <p className="text-xs text-ivory/60">
                 © {new Date().getFullYear()} {settings.shopName} — {settings.tagline}. Tous droits réservés.
