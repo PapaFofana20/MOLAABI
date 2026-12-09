@@ -3,6 +3,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { PRICE_RANGES, SORT_OPTIONS } from "@/components/shop/shopConfig";
+import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -115,19 +116,13 @@ export default function ShopPage() {
               <Button variant="secondary" size="sm" icon="tune" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
                 Filtres{activeCount > 0 && ` (${activeCount})`}
               </Button>
-              <div className="relative flex-1 sm:flex-none">
-                <label htmlFor="shop-sort" className="sr-only">Trier par</label>
-                <select
-                  id="shop-sort"
+              <div className="flex-1 sm:w-56">
+                <Select
+                  ariaLabel="Trier par"
                   value={state.sort}
-                  onChange={(e) => setFilter({ tri: e.target.value })}
-                  className="w-full appearance-none border border-gold/60 bg-ivory py-3 pl-4 pr-10 text-sm text-brown outline-none focus:border-gold-deep sm:w-52"
-                >
-                  {SORT_OPTIONS.map((o) => (
-                    <option key={o.id} value={o.id}>{o.label}</option>
-                  ))}
-                </select>
-                <Icon name="expand_more" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gold-deep" />
+                  onChange={(value) => setFilter({ tri: value })}
+                  options={SORT_OPTIONS.map((o) => ({ value: o.id, label: o.label }))}
+                />
               </div>
             </div>
           </StaggeredReveal>

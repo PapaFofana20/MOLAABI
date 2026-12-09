@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { PriceTag } from "@/components/products/PriceTag";
 import { AdminCard } from "@/components/ui/AdminCard";
 import { Button } from "@/components/ui/Button";
-import { SelectInput, TextArea, TextInput } from "@/components/ui/FormField";
+import { TextArea, TextInput } from "@/components/ui/FormField";
+import { Select } from "@/components/ui/Select";
 import { Icon } from "@/components/ui/Icon";
 import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/utils/cn";
@@ -219,11 +220,15 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
         </AdminCard>
 
         <AdminCard title="Catégorie" icon="category">
-          <SelectInput variant="admin" label="Catégorie" value={form.categoryId} error={errors.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </SelectInput>
+          <Select
+            variant="admin"
+            label="Catégorie"
+            value={form.categoryId}
+            error={errors.categoryId}
+            onChange={(value) => set("categoryId", value)}
+            searchable={categories.length > 6}
+            options={categories.map((c) => ({ value: c.id, label: c.name }))}
+          />
         </AdminCard>
 
         <AdminCard title="Aperçu boutique" icon="visibility">

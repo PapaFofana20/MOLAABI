@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Select } from "@/components/ui/Select";
 import { useAuth } from "@/hooks/useAuth";
 import { ROUTES } from "@/utils/constants";
 import { ApiError, apiJson } from "@/services/api";
@@ -133,11 +134,16 @@ export default function AdminUsersPage() {
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.18em] text-brown/70">Rôle</label>
-              <select name="role" value={form.role} onChange={handleChange} className="w-full rounded-full border border-gold/55 bg-ivory px-4 py-3 text-[15px]">
-                <option value="admin">Administrateur</option>
-                <option value="manager">Gérant</option>
-                <option value="adg">ADG</option>
-              </select>
+              <Select
+                ariaLabel="Rôle"
+                value={form.role}
+                onChange={(value) => setForm((f) => ({ ...f, role: value as typeof form.role }))}
+                options={[
+                  { value: "admin", label: "Administrateur" },
+                  { value: "manager", label: "Gérant" },
+                  { value: "adg", label: "ADG" },
+                ]}
+              />
             </div>
             <Button type="submit" variant="primary" loading={saving} fullWidth>Créer l'accès</Button>
           </form>

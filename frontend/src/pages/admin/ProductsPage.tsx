@@ -11,6 +11,7 @@ import { DataTable, type Column } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { useStore } from "@/hooks/useStore";
@@ -147,19 +148,16 @@ export default function ProductsPage() {
               />
             </div>
             <div className="relative">
-              <label htmlFor="category-filter" className="sr-only">Catégorie</label>
-              <select
-                id="category-filter"
+              <Select
+                variant="admin"
+                ariaLabel="Filtrer par catégorie"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full appearance-none rounded-full border border-gold/50 bg-ivory py-3 pl-4 pr-10 text-sm font-medium outline-none focus:border-gold-deep"
-              >
-                <option value="all">Toutes les catégories</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-              <Icon name="expand_more" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gold-deep" />
+                onChange={setCategory}
+                options={[
+                  { value: "all", label: "Toutes les catégories" },
+                  ...categories.map((c) => ({ value: c.id, label: c.name })),
+                ]}
+              />
             </div>
           </div>
         </div>

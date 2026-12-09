@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { SelectInput, TextArea, TextInput } from "@/components/ui/FormField";
+import { TextArea, TextInput } from "@/components/ui/FormField";
 import { Icon } from "@/components/ui/Icon";
+import { Select } from "@/components/ui/Select";
 import { contactReasons } from "@/locales/fr";
 import { isEmail, isPhone, wait } from "@/utils/helpers";
 
@@ -67,12 +68,14 @@ export function ContactForm() {
       <TextInput label="Nom complet" autoComplete="name" value={values.name} error={errors.name} onChange={(e) => set("name", e.target.value)} />
       <TextInput label="Adresse e-mail" type="email" autoComplete="email" value={values.email} error={errors.email} onChange={(e) => set("email", e.target.value)} />
       <TextInput label="Téléphone" type="tel" autoComplete="tel" optional placeholder="+221 77 000 00 00" value={values.phone} error={errors.phone} onChange={(e) => set("phone", e.target.value)} />
-      <SelectInput label="Sujet" value={values.subject} error={errors.subject} onChange={(e) => set("subject", e.target.value)}>
-        <option value="">Sélectionner un sujet</option>
-        {contactReasons.map((r) => (
-          <option key={r} value={r}>{r}</option>
-        ))}
-      </SelectInput>
+      <Select
+        label="Sujet"
+        value={values.subject}
+        error={errors.subject}
+        onChange={(value) => set("subject", value)}
+        placeholder="Sélectionner un sujet"
+        options={contactReasons.map((reason) => ({ value: reason, label: reason }))}
+      />
       <TextArea fieldClassName="sm:col-span-2" label="Message" rows={6} placeholder="Comment pouvons-nous vous accompagner ?" value={values.message} error={errors.message} onChange={(e) => set("message", e.target.value)} />
       <div className="sm:col-span-2">
         <Button type="submit" size="lg" loading={status === "sending"} iconRight="send" className="w-full sm:w-auto">

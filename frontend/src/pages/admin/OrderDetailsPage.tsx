@@ -6,7 +6,7 @@ import { AdminCard } from "@/components/ui/AdminCard";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SelectInput } from "@/components/ui/FormField";
+import { Select } from "@/components/ui/Select";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast";
@@ -125,11 +125,13 @@ export default function OrderDetailsPage() {
 
         <div className="space-y-5">
           <AdminCard title="Statut de la commande" icon="published_with_changes">
-            <SelectInput variant="admin" label="Changer le statut" value={selected} onChange={(e) => setStatus(e.target.value as OrderStatus)}>
-              {statusOptions.map((s) => (
-                <option key={s} value={s}>{ORDER_STATUS_LABELS[s]}</option>
-              ))}
-            </SelectInput>
+            <Select
+              variant="admin"
+              label="Changer le statut"
+              value={selected}
+              onChange={(value) => setStatus(value as OrderStatus)}
+              options={statusOptions.map((s) => ({ value: s, label: ORDER_STATUS_LABELS[s] }))}
+            />
             <div className="mt-4 flex flex-col gap-2.5">
               <Button shape="pill" loading={busy} disabled={busy || selected === order.status} onClick={() => (selected === "cancelled" ? setConfirmCancel(true) : apply(selected))} icon="save">
                 Mettre à jour le statut
@@ -145,19 +147,18 @@ export default function OrderDetailsPage() {
           <AdminCard title="Paiement" icon="payments">
             <p className="text-sm"><PaymentMethodLabel method={order.paymentMethod} /></p>
             <div className="mt-4">
-              <SelectInput
+              <Select
                 variant="admin"
                 label="Statut du paiement"
                 value={order.paymentStatus}
                 disabled={paymentBusy}
-                onChange={(e) => changePayment(e.target.value as PaymentStatus)}
-              >
-                {(Object.keys(PAYMENT_STATUS_LABELS) as PaymentStatus[]).map((s) => (
-                  <option key={s} value={s} disabled={s === "paid" && order.paymentMethod !== "cash_on_delivery"}>
-                    {PAYMENT_STATUS_LABELS[s]}
-                  </option>
-                ))}
-              </SelectInput>
+                onChange={(value) => changePayment(value as PaymentStatus)}
+                options={(Object.keys(PAYMENT_STATUS_LABELS) as PaymentStatus[]).map((s) => ({
+                  value: s,
+                  label: PAYMENT_STATUS_LABELS[s],
+                  disabled: s === "paid" && order.paymentMethod !== "cash_on_delivery",
+                }))}
+              />
             </div>
           </AdminCard>
 

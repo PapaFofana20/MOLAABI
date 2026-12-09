@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 
@@ -106,38 +106,6 @@ export function TextArea({
         className={cn(control(variant, !!error), "min-h-32 resize-y", variant === "admin" && "rounded-3xl", className)}
         {...rest}
       />
-    </Field>
-  );
-}
-
-export function SelectInput({
-  label,
-  error,
-  hint,
-  optional,
-  variant = "public",
-  fieldClassName,
-  className,
-  id,
-  children,
-  ...rest
-}: BaseProps & SelectHTMLAttributes<HTMLSelectElement>) {
-  const auto = useId();
-  const fieldId = id ?? auto;
-  return (
-    <Field label={label} error={error} hint={hint} optional={optional} variant={variant} htmlFor={fieldId} className={fieldClassName}>
-      <div className="relative">
-        <select
-          id={fieldId}
-          aria-invalid={!!error}
-          aria-describedby={error ? `${fieldId}-error` : undefined}
-          className={cn(control(variant, !!error), "appearance-none pr-11", className)}
-          {...rest}
-        >
-          {children}
-        </select>
-        <Icon name="expand_more" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gold-deep" />
-      </div>
     </Field>
   );
 }

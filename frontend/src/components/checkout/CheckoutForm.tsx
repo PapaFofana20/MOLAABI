@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { SelectInput, TextArea, TextInput } from "@/components/ui/FormField";
+import { TextArea, TextInput } from "@/components/ui/FormField";
+import { Select } from "@/components/ui/Select";
 import type { PaymentMethod } from "@/types/order";
 import { DELIVERY_ZONES, findZoneById } from "@/utils/deliveryZones";
 import { PaymentMethodPicker } from "./PaymentMethodPicker";
@@ -67,14 +68,19 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
 
       <Section number="02" title="Livraison">
         <div className="grid gap-5 sm:grid-cols-2">
-          <SelectInput label="Zone de livraison" name="region" value={values.region} error={errors.region} onChange={(e) => onChange("region", e.target.value)}>
-            <option value="">Sélectionner une zone</option>
-            {DELIVERY_ZONES.map((zone) => (
-              <option key={zone.id} value={zone.id}>
-                {zone.label} — {zone.fee.toLocaleString("fr-FR")} FCFA ({zone.areas.slice(0, 3).join(", ")}…)
-              </option>
-            ))}
-          </SelectInput>
+          <Select
+            label="Zone de livraison"
+            name="region"
+            value={values.region}
+            error={errors.region}
+            onChange={(value) => onChange("region", value)}
+            placeholder="Sélectionner une zone"
+            options={DELIVERY_ZONES.map((zone) => ({
+              value: zone.id,
+              label: `${zone.label} — ${zone.fee.toLocaleString("fr-FR")} FCFA`,
+              hint: zone.areas.slice(0, 2).join(", "),
+            }))}
+          />
           <TextInput label="Ville ou commune" name="city" autoComplete="address-level2" maxLength={80} value={values.city} error={errors.city} onChange={(e) => onChange("city", e.target.value)} />
           <TextInput fieldClassName="sm:col-span-2" label="Adresse de livraison" name="address" autoComplete="street-address" maxLength={300} placeholder="Quartier, rue, repère…" value={values.address} error={errors.address} onChange={(e) => onChange("address", e.target.value)} />
           <TextArea fieldClassName="sm:col-span-2" label="Instructions de livraison" name="instructions" optional rows={3} maxLength={500} className="min-h-24" placeholder="Étage, code d'accès, horaire souhaité…" value={values.instructions} error={errors.instructions} onChange={(e) => onChange("instructions", e.target.value)} />
