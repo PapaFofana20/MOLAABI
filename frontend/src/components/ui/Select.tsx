@@ -24,7 +24,9 @@ import { Icon } from "./Icon";
 export interface SelectOption {
   value: string;
   label: string;
-  /** Texte secondaire discret, à droite de l'option. */
+  /** Texte secondaire discret, affiché sous le libellé (ex. quartiers desservis). */
+  description?: string;
+  /** Texte secondaire court, aligné à droite du libellé (ex. tarif). */
   hint?: string;
   /** Regroupement visuel (ex. « Zones de livraison »). */
   group?: string;
@@ -251,7 +253,12 @@ export function Select({
           option.value === value && "select-option--selected",
         )}
       >
-        <span className="min-w-0 flex-1 truncate">{option.label}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block">{option.label}</span>
+          {option.description && (
+            <span className="select-option-description">{option.description}</span>
+          )}
+        </span>
         {option.hint && <span className="select-option-hint">{inlineCompact(option.hint)}</span>}
         {option.value === value && <Icon name="check" className="select-option-check" weight={400} />}
       </li>,

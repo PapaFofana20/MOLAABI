@@ -6,8 +6,13 @@ import { formatCurrency } from "@/utils/formatCurrency";
 interface OrderSummaryProps {
   lines: CartLine[];
   subtotal: number;
-  shipping: number;
-  total: number;
+  /**
+   * Frais de livraison. `undefined` signifie « pas encore connu » (aucune zone
+   * choisie) : la ligne Livraison et le total sont alors masqués, plutôt que
+   * d'afficher un montant provisoire trompeur.
+   */
+  shipping?: number;
+  total?: number;
   remainingForFreeShipping: number;
   showItems?: boolean;
   title?: string;
@@ -15,6 +20,7 @@ interface OrderSummaryProps {
 }
 
 export function OrderSummary({ lines, subtotal, shipping, total, remainingForFreeShipping, showItems, title = "Récapitulatif", children }: OrderSummaryProps) {
+  const shippingKnown = typeof shipping === "number" && typeof total === "number";
   return (
     <aside className="border border-gold/40 bg-champagne/60 p-6 sm:p-8" aria-label={title}>
       <h2 className="font-serif text-3xl text-brown">{title}</h2>
@@ -42,13 +48,24 @@ export function OrderSummary({ lines, subtotal, shipping, total, remainingForFre
           <dt className="text-brown/75">Sous-total</dt>
           <dd className="tabular-nums text-brown">{formatCurrency(subtotal)}</dd>
         </div>
-        <div className="flex justify-between">
-          <dt className="text-brown/75">Livraison</dt>
-          <dd className="tabular-nums text-brown">{shipping === 0 ? "Offerte" : formatCurrency(shipping)}</dd>
-        </div>
+        {shippingKnown ? (
+          <div className="flex justify-between">
+            <dt className="text-brown/75">Livraison</dt>
+            <dd className="tabular-nums text-brown">{shipping === 0 ? "Offerte" : formatCurrency(shipping)}</dd>
+          </div>
+        ) : (
+          <div className="flex justify-between">
+            <dt className="text-brown/75">Livraison</dt>
+            <dd className="text-[13px] italic text-brown/50">Choisissez votre zone</dd>
+          </div>
+        )}
         <div className="flex items-baseline justify-between border-t border-gold/50 pt-4">
           <dt className="font-serif text-2xl text-brown">Total</dt>
-          <dd className="text-xl font-medium tabular-nums text-gold-deep">{formatCurrency(total)}</dd>
+          <dd className="text-xl font-medium tabular-nums text-gold-deep">
+            {/* Sans zone choisie, le total n'est pas définitif : on affiche le
+                sous-total, et la mention sous le bloc l'explique. */}
+            {shippingKnown ? formatCurrency(total) : formatCurrency(subtotal)}
+          </dd>
         </div>
       </dl>
 

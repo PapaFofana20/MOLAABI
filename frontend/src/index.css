@@ -590,3 +590,30 @@
     transition: none;
   }
 }
+
+/* Quartiers desservis affichés sous le libellé d'une zone : texte complet,
+   sur plusieurs lignes, sans troncature. */
+.select-option-description {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--color-brown) 55%, transparent);
+}
+
+.select-option--selected .select-option-description {
+  color: color-mix(in srgb, var(--color-gold-deep) 70%, transparent);
+}
+
+.select-option--disabled .select-option-description {
+  color: color-mix(in srgb, var(--color-brown) 35%, transparent);
+}
+
+/* Les libellés d'options passent sur deux lignes : on laisse respirer. */
+.select-option {
+  align-items: flex-start;
+}
+
+.select-option-check {
+  margin-top: 0.125rem;
+}

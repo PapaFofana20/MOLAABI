@@ -91,10 +91,16 @@ export default function CheckoutPage() {
   const method = available.includes(values.paymentMethod) ? values.paymentMethod : available[0];
 
   // Frais de livraison : tarif de la zone choisie, offert au-delà du seuil.
+  // Tant qu'aucune zone n'est sélectionnée, `shipping` reste indéfini : le
+  // récapitulatif n'affiche pas de montant provisoire (auparavant il montrait
+  // le tarif par défaut de 3 000 FCFA, ce qui laissait croire à un prix final).
   const selectedZone = findZoneById(values.region);
-  const zoneFee = selectedZone?.fee ?? settings.deliveryFee;
-  const shipping = cart.lines.length === 0 || cart.subtotal >= settings.freeDeliveryThreshold ? 0 : zoneFee;
-  const total = cart.subtotal + shipping;
+  const shipping = selectedZone
+    ? cart.lines.length === 0 || cart.subtotal >= settings.freeDeliveryThreshold
+      ? 0
+      : selectedZone.fee
+    : undefined;
+  const total = shipping === undefined ? undefined : cart.subtotal + shipping;
   const remainingForFreeShipping = Math.max(0, settings.freeDeliveryThreshold - cart.subtotal);
 
   const handleChange = <K extends keyof CheckoutFormValues>(key: K, value: CheckoutFormValues[K]) => {

@@ -78,7 +78,9 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
             options={DELIVERY_ZONES.map((zone) => ({
               value: zone.id,
               label: `${zone.label} — ${zone.fee.toLocaleString("fr-FR")} FCFA`,
-              hint: zone.areas.slice(0, 2).join(", "),
+              // Tous les quartiers de la zone, sans troncature : le client doit
+              // pouvoir se reconnaître d'un coup d'œil.
+              description: zone.areas.join(" · "),
             }))}
           />
           <TextInput label="Ville ou commune" name="city" autoComplete="address-level2" maxLength={80} value={values.city} error={errors.city} onChange={(e) => onChange("city", e.target.value)} />
