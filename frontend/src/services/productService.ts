@@ -246,8 +246,8 @@ export const productService = {
         name: input.name.trim(),
         slug,
         tagline: input.tagline?.trim() || "Collection",
-        description: input.description?.trim() || "",
-        image: seedCategories[0]?.image || "",
+        description: input.description?.trim() || undefined,
+        image: seedCategories[0]?.image || undefined,
       }),
     });
     const category = normalizeCategory(created);
