@@ -1,6 +1,7 @@
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { cleanupExpired } from "./security/tokenBlacklist.js";
+import { processPendingNotifications } from "./services/orderNotifications.js";
 
 let server;
 
@@ -15,6 +16,24 @@ function scheduleTokenCleanup() {
   };
   // Premier passage différé : ne pas ralentir le démarrage.
   const timer = setInterval(run, CLEANUP_INTERVAL_MS);
+  timer.unref();
+  return timer;
+}
+
+/**
+ * Reprise des notifications WhatsApp en échec.
+ * Toutes les 30 s : assez réactif après une panne du fournisseur, et sans
+ * coût notable (une requête indexée sur les lignes dues).
+ */
+const NOTIFICATIONS_INTERVAL_MS = 30 * 1000;
+
+function scheduleNotificationRetries() {
+  const run = () => {
+    processPendingNotifications().catch((error) => {
+      console.error("[WhatsApp] Worker failed:", error?.message ?? error);
+    });
+  };
+  const timer = setInterval(run, NOTIFICATIONS_INTERVAL_MS);
   timer.unref();
   return timer;
 }
@@ -38,6 +57,7 @@ process.on("uncaughtException", (error) => {
 server = app.listen(env.port, () => {
   console.log(`[MOLAABI Backend] Serveur démarré sur http://localhost:${env.port}`);
   scheduleTokenCleanup();
+  scheduleNotificationRetries();
 });
 
 function shutdown(signal) {

@@ -12,11 +12,28 @@
  *   WHATSAPP_ALERT_APIKEY clé API reçue de CallMeBot
  *
  * Sans ces variables, la notification est simplement désactivée.
+ *
+ * Fiabilité : chaque commande crée une entrée dans `order_notifications`
+ * (table persistée, donc survit aux redémarrages de Render). Un envoi
+ * immédiat est tenté ; s'il échoue, un worker périodique reprend les
+ * notifications dues avec un backoff exponentiel, jusqu'à épuisement.
  */
 import { env } from "../config/env.js";
+import { hasTable } from "../data/schemaCaps.js";
+import { supabase } from "../data/store.js";
 
 /** Délai maximal accordé à l'appel externe : ne bloque pas la réponse client. */
 const REQUEST_TIMEOUT_MS = 8000;
+
+/** Backoff exponentiel : 1 min, 2, 4, 8, 16, 32 (plafonné). */
+const BASE_DELAY_MS = 60_000;
+const MAX_DELAY_MS = 30 * 60_000;
+const MAX_ATTEMPTS = 6;
+
+/** Nombre de notifications traitées par passage du worker. */
+const BATCH_SIZE = 10;
+
+const CHANNEL = "whatsapp";
 
 const PAYMENT_LABELS = {
   wave: "Wave",
@@ -79,12 +96,12 @@ export function buildOrderMessage(order) {
 }
 
 /**
- * Envoie la notification WhatsApp au gérant.
+ * Envoi bas niveau du message à CallMeBot.
  *
  * Ne lève jamais : renvoie { sent, reason } pour que l'appelant puisse
  * journaliser sans interrompre la création de commande.
  */
-export async function notifyNewOrder(order) {
+async function sendWhatsApp(order) {
   if (!env.whatsappAlertPhone || !env.whatsappAlertApikey) {
     return { sent: false, reason: "non-configuré" };
   }
@@ -120,4 +137,155 @@ export async function notifyNewOrder(order) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Enregistre la notification d'une commande dans la file, puis tente un
+ * envoi immédiat. Si l'envoi échoue, la ligne reste `pending` avec un
+ * `next_attempt_at` décalé : le worker la reprendra.
+ *
+ * Ne lève jamais. Sans la table (migration non appliquée), se rabat sur un
+ * envoi direct sans file, pour ne rien casser.
+ */
+export async function notifyNewOrder(order) {
+  // Envoi direct si la file n'est pas disponible : dégradation propre.
+  if (!(await hasTable("order_notifications"))) {
+    return sendWhatsApp(order);
+  }
+
+  const now = Date.now();
+  const { data: inserted, error: insertError } = await supabase
+    .from("order_notifications")
+    .insert({
+      order_id: order.id,
+      channel: CHANNEL,
+      status: "pending",
+      attempts: 0,
+      max_attempts: MAX_ATTEMPTS,
+      next_attempt_at: new Date(now).toISOString(),
+    })
+    .select("id, attempts, max_attempts")
+    .maybeSingle();
+
+  if (insertError) {
+    // 23505 : notification déjà enregistrée pour cette commande (rejeu) —
+    // on ne renvoie pas un second message au gérant.
+    if (insertError.code === "23505") {
+      return { sent: false, reason: "déjà planifiée" };
+    }
+    console.error("[WhatsApp] Enregistrement en file impossible :", insertError.message);
+    return sendWhatsApp(order);
+  }
+  if (!inserted) return sendWhatsApp(order);
+
+  return attemptNotification(inserted.id, order);
+}
+
+/**
+ * Tente l'envoi d'une notification de la file et met à jour son état.
+ * Succès -> `sent` ; échec -> `pending` replanifié, ou `failed` si épuisé.
+ */
+async function attemptNotification(id, order) {
+  const result = await sendWhatsApp(order);
+
+  if (result.sent) {
+    await supabase
+      .from("order_notifications")
+      .update({ status: "sent", sent_at: new Date().toISOString(), updated_at: new Date().toISOString(), last_error: null })
+      .eq("id", id);
+    return result;
+  }
+
+  // Replanification avec backoff, ou abandon après le nombre d'essais maximal.
+  const { data: row } = await supabase
+    .from("order_notifications")
+    .select("attempts, max_attempts")
+    .eq("id", id)
+    .maybeSingle();
+
+  const attempts = (Number(row?.attempts) || 0) + 1;
+  const maxAttempts = Number(row?.max_attempts) || MAX_ATTEMPTS;
+
+  if (attempts >= maxAttempts) {
+    await supabase
+      .from("order_notifications")
+      .update({ status: "failed", attempts, last_error: result.reason, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    console.error(`[WhatsApp] Notification ${id} abandonnée après ${attempts} tentatives : ${result.reason}`);
+    return result;
+  }
+
+  const delay = Math.min(BASE_DELAY_MS * 2 ** (attempts - 1), MAX_DELAY_MS);
+  await supabase
+    .from("order_notifications")
+    .update({
+      status: "pending",
+      attempts,
+      last_error: result.reason,
+      next_attempt_at: new Date(Date.now() + delay).toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+
+  console.log(
+    `[WhatsApp] Notification ${id} replanifiée dans ${Math.round(delay / 1000)} s (tentative ${attempts}/${maxAttempts}).`,
+  );
+  return result;
+}
+
+/**
+ * Traite les notifications dues : reprise des envois ayant échoué.
+ * Appelée périodiquement par le serveur. Ne lève jamais.
+ */
+export async function processPendingNotifications() {
+  if (!(await hasTable("order_notifications"))) return { processed: 0, sent: 0 };
+  if (!env.whatsappAlertPhone || !env.whatsappAlertApikey) return { processed: 0, sent: 0 };
+
+  const { data: due, error } = await supabase
+    .from("order_notifications")
+    .select("id, order_id, attempts, max_attempts")
+    .eq("channel", CHANNEL)
+    .eq("status", "pending")
+    .lte("next_attempt_at", new Date().toISOString())
+    .order("next_attempt_at", { ascending: true })
+    .limit(BATCH_SIZE);
+
+  if (error) {
+    console.error("[WhatsApp] Lecture de la file impossible :", error.message);
+    return { processed: 0, sent: 0 };
+  }
+  if (!due?.length) return { processed: 0, sent: 0 };
+
+  // Récupérer les commandes concernées en une requête.
+  const ids = [...new Set(due.map((r) => r.order_id))];
+  const { data: orders } = await supabase
+    .from("orders")
+    .select("*, order_items(*)")
+    .in("id", ids);
+
+  const { mapOrder } = await import("../mappers/index.js");
+  const byId = new Map((orders || []).map((o) => [o.id, mapOrder(o, o.order_items || [])]));
+
+  let sent = 0;
+  for (const row of due) {
+    const order = byId.get(row.order_id);
+    if (!order) {
+      // Commande introuvable (supprimée, ou lecture partielle). Sans cette
+      // clôture, la ligne resterait `pending` et serait retentée à chaque
+      // passage du worker, indéfiniment : on l'abandonne explicitement.
+      await supabase
+        .from("order_notifications")
+        .update({
+          status: "failed",
+          last_error: "commande introuvable",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", row.id);
+      console.error(`[WhatsApp] Notification ${row.id} abandonnée : commande introuvable.`);
+      continue;
+    }
+    const result = await attemptNotification(row.id, order);
+    if (result.sent) sent += 1;
+  }
+  return { processed: due.length, sent };
 }
