@@ -8,6 +8,7 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { authenticateToken, requireAdminRole } from "../middleware/authMiddleware.js";
 import { isValidOrderId, isUuid } from "../middleware/validateParams.js";
 import { validate, orderSchema, orderStatusSchema } from "../middleware/validateMiddleware.js";
+import { notifyNewOrder } from "../services/orderNotifications.js";
 import { paginationFrom } from "../utils/pagination.js";
 
 const router = Router();
@@ -274,6 +275,12 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
 
   const responseBody = mapOrder(order, orderItems);
   if (idempotencyEnabled) await rememberIdempotent(idempotencyKey, 201, responseBody);
+
+  // Notification WhatsApp du gérant. Volontairement non bloquante et sans
+  // influence sur le résultat : une panne du fournisseur ne doit jamais
+  // empêcher un client de commander, ni retarder sa réponse.
+  void notifyNewOrder(responseBody);
+
   return res.status(201).json(responseBody);
 }));
 

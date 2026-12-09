@@ -39,4 +39,8 @@ export const env = {
   jwtIssuer: "molaabi-backend",
   jwtAudience: "molaabi-admin",
   trustProxy: process.env.TRUST_PROXY === "true",
+  // Notification WhatsApp du gérant à chaque commande (CallMeBot).
+  // Optionnel : sans ces valeurs, l'envoi est simplement désactivé.
+  whatsappAlertPhone: (process.env.WHATSAPP_ALERT_PHONE || "").trim() || null,
+  whatsappAlertApikey: (process.env.WHATSAPP_ALERT_APIKEY || "").trim() || null,
 };
