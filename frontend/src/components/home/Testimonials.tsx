@@ -14,7 +14,7 @@ export function Testimonials() {
     "flex size-12 shrink-0 items-center justify-center rounded-full border border-brown/70 text-brown transition-colors hover:bg-brown hover:text-ivory";
 
   return (
-    <section className="bg-ivory py-20 sm:py-28" aria-labelledby="testimonials-title">
+    <section className="bg-paper py-20 sm:py-28" aria-labelledby="testimonials-title">
       <Container>
         <Reveal id="testimonials-title">
           <SectionHeading eyebrow="VOS IMPRESSIONS" title="MOLAABI, au cœur de vos instants précieux." />

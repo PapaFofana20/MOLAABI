@@ -19,7 +19,7 @@ export function FeaturedProducts() {
     .slice(0, FEATURED_LIMIT);
 
   return (
-    <section className="bg-champagne/55 py-20 sm:py-28" aria-labelledby="featured-title">
+    <section className="bg-paper py-20 sm:py-28" aria-labelledby="featured-title">
       <Container>
         <Reveal id="featured-title">
           <SectionHeading

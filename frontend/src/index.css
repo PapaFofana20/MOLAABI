@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   DESIGN TOKENS — palette officielle (5 couleurs, aucune autre)
+   DESIGN TOKENS — palette officielle (5 couleurs + blanc « paper »)
    Toute couleur de l'application dérive de ces variables
    (avec variations d'opacité uniquement).
 ------------------------------------------------------------------- */
@@ -9,6 +9,8 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
+  /* Blanc neutre, réservé aux surfaces qui doivent trancher avec l'ivoire. */
+  --color-paper: #ffffff;
   --color-ivory: #f7f3ea;
   --color-champagne: #e8ddcc;
   --color-gold: #DCAF1B;
