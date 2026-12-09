@@ -9,11 +9,17 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useToast } from "@/components/ui/Toast";
 import { useStore } from "@/hooks/useStore";
 import { adminLoad, productService } from "@/services/productService";
-import { LOW_STOCK_THRESHOLD } from "@/utils/constants";
-import { formatCurrency } from "@/utils/formatCurrency";
+import { IN_STOCK_QUANTITY } from "@/utils/constants";
 
-type Filter = "all" | "available" | "low" | "out";
+type Filter = "all" | "available" | "out";
 
+/**
+ * Page « Stocks ».
+ *
+ * La boutique raisonne en disponibilité, pas en unités : chaque produit est
+ * soit en stock, soit en rupture. Aucune quantité n'est saisie ni affichée ;
+ * le bouton de chaque ligne bascule simplement le statut.
+ */
 export default function InventoryPage() {
   const products = useStore(productService.store);
   const categories = useStore(productService.categoryStore);
@@ -28,39 +34,36 @@ export default function InventoryPage() {
   }, []);
 
   const active = useMemo(() => products.filter((p) => p.status !== "archived"), [products]);
-  const available = active.filter((p) => p.stock > LOW_STOCK_THRESHOLD);
-  const low = active.filter((p) => p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD);
+  const available = active.filter((p) => p.stock > 0);
   const out = active.filter((p) => p.stock === 0);
-  const value = active.reduce((s, p) => s + p.stock * (p.salePrice ?? p.price), 0);
+  const rows = filter === "all" ? active : filter === "available" ? available : out;
 
-  const rows = (filter === "all" ? [...active] : filter === "available" ? available : filter === "low" ? low : out).sort((a, b) => a.stock - b.stock);
-
-  const update = async (id: string, stock: number) => {
-    await productService.setStock(id, stock);
-    toast({ title: "Stock mis à jour", description: `Nouvelle quantité : ${stock}` });
+  const update = async (id: string, inStock: boolean) => {
+    await productService.setStock(id, inStock ? IN_STOCK_QUANTITY : 0);
+    toast({
+      title: inStock ? "Produit remis en stock" : "Produit passé en rupture",
+    });
   };
 
   return (
     <>
-      <PageHeader title="Stocks" description="Visualisez les quantités disponibles et ajustez-les en un geste." />
+      <PageHeader title="Stocks" description="Indiquez si vos produits sont disponibles ou en rupture." />
 
-      <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-        <StatCard icon="check_circle" label="Disponibles" value={String(available.length)} hint="Stock confortable" />
-        <StatCard icon="warning" label="Stocks faibles" value={String(low.length)} hint={`${LOW_STOCK_THRESHOLD} unités ou moins`} tone="gold" />
-        <StatCard icon="block" label="Épuisés" value={String(out.length)} hint="À réapprovisionner" tone="dark" />
-        <StatCard icon="payments" label="Valeur du stock" value={formatCurrency(value)} />
+      <div className="mb-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-5">
+        <StatCard icon="check_circle" label="Disponibles" value={String(available.length)} hint="Produits en stock" />
+        <StatCard icon="block" label="En rupture" value={String(out.length)} hint="À réapprovisionner" tone="dark" />
+        <StatCard icon="inventory_2" label="Produits actifs" value={String(active.length)} hint="Hors archives" />
       </div>
 
       {loading && <p role="status" className="mb-5 text-sm text-brown/60">Chargement des stocks…</p>}
 
-      {(low.length > 0 || out.length > 0) && (
+      {out.length > 0 && (
         <div role="alert" className="mb-5 flex items-start gap-4 rounded-[1.75rem] border border-gold-deep/50 bg-champagne p-5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold-deep text-ivory"><Icon name="notification_important" className="text-[22px]" /></span>
           <div>
             <p className="font-bold">Alertes de stock</p>
             <p className="mt-1 text-sm text-brown/75">
-              {out.length > 0 && <>{out.length} produit{out.length > 1 ? "s" : ""} épuisé{out.length > 1 ? "s" : ""} ({out.map((p) => p.name).join(", ")}). </>}
-              {low.length > 0 && <>{low.length} produit{low.length > 1 ? "s" : ""} en stock faible ({low.map((p) => p.name).join(", ")}).</>}
+              {out.length} produit{out.length > 1 ? "s" : ""} en rupture de stock ({out.map((p) => p.name).join(", ")}).
             </p>
           </div>
         </div>
@@ -75,8 +78,7 @@ export default function InventoryPage() {
             options={[
               { id: "all", label: `Tous (${active.length})` },
               { id: "available", label: `Disponibles (${available.length})` },
-              { id: "low", label: `Faibles (${low.length})` },
-              { id: "out", label: `Épuisés (${out.length})` },
+              { id: "out", label: `En rupture (${out.length})` },
             ]}
           />
         </div>

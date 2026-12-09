@@ -4,6 +4,14 @@ import type { ProductStatus } from "@/types/product";
 export const BRAND_NAME = "MOLAABI";
 /** Logo officiel MOLAABI, servi depuis `public/images` et utilisé partout. */
 export const BRAND_LOGO_URL = "/images/logo.png";
+/**
+ * Quantité envoyée lorsqu'un produit est marqué « en stock ».
+ *
+ * La boutique raisonne en disponibilité (en stock / rupture), pas en unités :
+ * cette valeur technique évite de bloquer la vente après quelques achats et
+ * n'est jamais affichée. Seul le statut est montré à l'utilisateur.
+ */
+export const IN_STOCK_QUANTITY = 999;
 export const LOW_STOCK_THRESHOLD = 5;
 export const PAGE_SIZE = 9;
 

@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useProducts } from "@/hooks/useProducts";
-import { LOW_STOCK_THRESHOLD, ROUTES } from "@/utils/constants";
+import { ROUTES } from "@/utils/constants";
 
 export default function ProductDetailsPage() {
   const { slug = "" } = useParams();
@@ -101,11 +101,7 @@ export default function ProductDetailsPage() {
             <div className="mt-8 flex items-center gap-2.5 text-sm">
               <Icon name={soldOut ? "block" : "check_circle"} filled className="text-[20px] text-gold-deep" />
               <span className="font-medium text-brown">
-                {soldOut
-                  ? "Actuellement épuisé"
-                  : product.stock <= LOW_STOCK_THRESHOLD
-                    ? `Plus que ${product.stock} en stock`
-                    : "En stock — expédié sous 24 à 48 h"}
+                {soldOut ? "Actuellement épuisé" : "En stock — expédié sous 24 à 48 h"}
               </span>
             </div>
 

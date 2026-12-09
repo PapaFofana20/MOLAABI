@@ -1,8 +1,13 @@
 import { Pill } from "@/components/ui/Pill";
-import { LOW_STOCK_THRESHOLD } from "@/utils/constants";
 
+/**
+ * Statut de disponibilité d'un produit.
+ *
+ * La boutique raisonne en « en stock / rupture », pas en unités : aucun
+ * nombre n'est affiché, même si la base conserve une quantité technique
+ * (voir IN_STOCK_QUANTITY).
+ */
 export function StockBadge({ stock }: { stock: number }) {
-  if (stock <= 0) return <Pill label="Épuisé" tone="dark" icon="block" />;
-  if (stock <= LOW_STOCK_THRESHOLD) return <Pill label={`Faible · ${stock}`} tone="gold" icon="warning" />;
-  return <Pill label={`${stock} en stock`} tone="soft" icon="check_circle" />;
+  if (stock <= 0) return <Pill label="Rupture de stock" tone="dark" icon="block" />;
+  return <Pill label="En stock" tone="soft" icon="check_circle" />;
 }

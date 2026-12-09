@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/utils/cn";
 import type { Category, ProductInput, ProductStatus } from "@/types/product";
-import { PRODUCT_STATUS_LABELS } from "@/utils/constants";
+import { IN_STOCK_QUANTITY, PRODUCT_STATUS_LABELS } from "@/utils/constants";
 import { ImageManager } from "./ImageManager";
 
 interface FormState {
@@ -90,7 +90,9 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
     const hasSale = form.salePrice.trim() !== "";
     const sale = hasSale ? Number(form.salePrice) : null;
     // Statut de stock → quantité : en édition, on conserve la quantité réelle
-    // (le formulaire ne doit pas l'écraser à chaque enregistrement).
+    // (le formulaire ne doit pas l'écraser à chaque enregistrement). Pour un
+    // nouveau produit « en stock », on envoie la quantité technique dédiée :
+    // aucun nombre n'est saisi ni affiché, seul le statut fait foi.
     const stockStatus = form.stock.trim();
     const stock =
       stockStatus === "rupture_stock"
@@ -98,7 +100,7 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
         : stockStatus === "en_stock"
           ? initial && initial.stock > 0
             ? initial.stock
-            : 10
+            : IN_STOCK_QUANTITY
           : Number(form.stock);
     const notes = form.notes.split(",").map((n) => n.trim()).filter(Boolean);
 
