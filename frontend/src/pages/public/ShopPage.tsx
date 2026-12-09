@@ -25,12 +25,15 @@ export default function ShopPage() {
   const navigate = useNavigate();
 
   const range = PRICE_RANGES.find((r) => r.id === state.price);
+  // Clé stable : le tableau d'identifiants est recréé à chaque rendu.
+  const categoryKey = state.categoryIds.join(",");
 
   const filtered = useMemo(
     () =>
       productSelectors.filter(published, {
         query: state.query,
         categoryId: state.category,
+        categoryIds: state.categoryIds,
         collection: state.collection,
         sort: state.sort,
         min: range?.min,
@@ -45,7 +48,7 @@ export default function ShopPage() {
     return map;
   }, [published]);
 
-  useEffect(() => setVisible(PAGE_SIZE), [state.query, state.category, state.collection, state.sort, state.price]);
+  useEffect(() => setVisible(PAGE_SIZE), [state.query, categoryKey, state.collection, state.sort, state.price]);
 
   const shown = filtered.slice(0, visible);
   const activeCategory = categories.find((c) => c.id === state.category);
@@ -79,19 +82,22 @@ export default function ShopPage() {
         <Container>
           {/* Catégories rapides */}
           <StaggeredReveal as="div" className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Catégories rapides" staggerDelay={60}>
-            {[{ id: "all", name: "Tout" }, ...categories].map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setFilter({ categorie: c.id })}
-                aria-pressed={state.category === c.id}
-                className={`shrink-0 border px-4 py-2 text-[13px] transition-colors ${
-                  state.category === c.id ? "border-brown bg-brown text-ivory" : "border-gold/60 text-brown hover:border-gold-deep hover:bg-champagne/60"
-                }`}
-              >
-                {c.name}
-              </button>
-            ))}
+            {[{ id: "all", name: "Tout" }, ...categories].map((c) => {
+              const active = c.id === "all" ? state.categoryIds.length === 0 : state.categoryIds.includes(c.id);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setFilter({ categorie: c.id })}
+                  aria-pressed={active}
+                  className={`shrink-0 border px-4 py-2 text-[13px] transition-colors ${
+                    active ? "border-brown bg-brown text-ivory" : "border-gold/60 text-brown hover:border-gold-deep hover:bg-champagne/60"
+                  }`}
+                >
+                  {c.name}
+                </button>
+              );
+            })}
           </StaggeredReveal>
 
           {/* Barre d'outils */}

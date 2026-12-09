@@ -6,7 +6,10 @@ import { useStore } from "./useStore";
 
 export interface ShopFilterState {
   query: string;
+  /** Identifiant unique sélectionné, ou "all" (null pour un filtre multiple). */
   category: string;
+  /** Identifiants filtrés : une collection peut en regrouper plusieurs. */
+  categoryIds: string[];
   collection: ProductCollection;
   sort: ProductSort;
   price: string;
@@ -20,12 +23,22 @@ export function useShopFilters() {
   const rawSort = params.get("tri");
   const rawCollection = params.get("collection");
   const rawPrice = params.get("prix");
-  const rawCategory = params.get("categorie");
   const knownCategories = new Set(categories.map((c) => c.id));
+  // `?categorie=id1,id2` (ou plusieurs paramètres) permet à une page de
+  // collection de filtrer sur sa catégorie et ses sous-catégories d'un coup.
+  const categoryIds = Array.from(
+    new Set(
+      params
+        .getAll("categorie")
+        .flatMap((value) => value.split(","))
+        .filter((id) => knownCategories.has(id)),
+    ),
+  );
 
   const state: ShopFilterState = {
     query: params.get("q") ?? "",
-    category: rawCategory && knownCategories.has(rawCategory) ? rawCategory : "all",
+    category: categoryIds.length === 1 ? categoryIds[0] : "all",
+    categoryIds,
     collection: COLLECTION_OPTIONS.some((c) => c.id === rawCollection) ? (rawCollection as ProductCollection) : "all",
     sort: SORT_OPTIONS.some((s) => s.id === rawSort) ? (rawSort as ProductSort) : "newest",
     price: PRICE_RANGES.some((r) => r.id === rawPrice) ? (rawPrice as string) : "all",
@@ -45,7 +58,7 @@ export function useShopFilters() {
   const reset = () => setParams({}, { replace: false });
 
   const activeCount =
-    Number(state.category !== "all") + Number(state.collection !== "all") + Number(state.price !== "all") + Number(!!state.query);
+    Number(state.categoryIds.length > 0) + Number(state.collection !== "all") + Number(state.price !== "all") + Number(!!state.query);
 
   return { state, setFilter, reset, activeCount };
 }

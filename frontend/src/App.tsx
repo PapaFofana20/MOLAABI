@@ -18,7 +18,9 @@ import SettingsPage from "@/pages/admin/SettingsPage";
 import AboutPage from "@/pages/public/AboutPage";
 import CartPage from "@/pages/public/CartPage";
 import CheckoutPage from "@/pages/public/CheckoutPage";
+import CollectionPage from "@/pages/public/CollectionPage";
 import ContactPage from "@/pages/public/ContactPage";
+import CustomCoffretPage from "@/pages/public/CustomCoffretPage";
 import HomePage from "@/pages/public/HomePage";
 import NotFoundPage from "@/pages/public/NotFoundPage";
 import OrderConfirmationPage from "@/pages/public/OrderConfirmationPage";
@@ -44,6 +46,8 @@ export default function App() {
             <Route path="a-propos" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="produit/:slug" element={<ProductDetailsPage />} />
+            <Route path="categorie/:slug" element={<CollectionPage />} />
+            <Route path="coffrets-personnalises" element={<CustomCoffretPage />} />
             <Route path="panier" element={<CartPage />} />
             <Route path="commande" element={<CheckoutPage />} />
             <Route path="commande/confirmation/:orderNumber" element={<OrderConfirmationPage />} />

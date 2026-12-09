@@ -213,6 +213,8 @@ export const productSelectors = {
     opts: {
       query?: string;
       categoryId?: string;
+      /** Filtre multiple : utilisé par les pages de collection (catégorie + sous-catégories). */
+      categoryIds?: string[];
       collection?: ProductCollection;
       min?: number;
       max?: number;
@@ -220,8 +222,14 @@ export const productSelectors = {
     },
   ) => {
     const q = (opts.query ?? "").trim().toLowerCase();
+    const categoryFilter =
+      opts.categoryIds?.length
+        ? opts.categoryIds
+        : opts.categoryId && opts.categoryId !== "all"
+          ? [opts.categoryId]
+          : null;
     const list = products.filter((p) => {
-      if (opts.categoryId && opts.categoryId !== "all" && p.categoryId !== opts.categoryId) return false;
+      if (categoryFilter && !categoryFilter.includes(p.categoryId)) return false;
       if (opts.collection === "new" && !p.isNew) return false;
       if (opts.collection === "bestsellers" && !p.isBestSeller) return false;
       if (opts.collection === "promo" && !isOnSale(p)) return false;

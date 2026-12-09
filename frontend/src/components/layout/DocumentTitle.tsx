@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { collectionBySlug } from "@/data/collections";
 import { useProducts } from "@/hooks/useProducts";
 import { ROUTES } from "@/utils/constants";
 import { formatPageTitle, getPageLabel } from "@/utils/pageTitle";
@@ -9,6 +10,8 @@ const PAGE_DESCRIPTIONS: Record<string, string> = {
     "MOLAABI — Maison de parfums de luxe, encens naturels et rituels parfumés à Dakar, Sénégal. Livraison à Dakar et dans toutes les régions.",
   [ROUTES.shop]:
     "Découvrez la boutique MOLAABI : parfums d'exception, encens, encensoirs artisanaux, coffrets et parfums d'intérieur livrés au Sénégal.",
+  [ROUTES.customCoffret]:
+    "Composez votre coffret MOLAABI sur mesure : choisissez librement vos parfums, encens et objets parmi les produits disponibles.",
   [ROUTES.about]:
     "Découvrez l'histoire de MOLAABI, maison sénégalaise dédiée aux parfums raffinés, aux encens nobles et à l'art du luxe discret.",
   [ROUTES.contact]:
@@ -36,17 +39,22 @@ export function DocumentTitle() {
 
   const segments = pathname.split("/").filter(Boolean);
   const product = segments[0] === "produit" && segments[1] ? getBySlug(segments[1]) : undefined;
+  const collection =
+    segments[0] === "categorie" && segments[1] ? collectionBySlug(segments[1]) : undefined;
 
   const label = product
     ? product.name
-    : segments[0] === "admin" && segments[1] === "produits" && segments[2] && segments[2] !== "nouveau"
-      ? getById(segments[2])?.name ?? getPageLabel(pathname)
-      : getPageLabel(pathname);
+    : collection
+      ? collection.title
+      : segments[0] === "admin" && segments[1] === "produits" && segments[2] && segments[2] !== "nouveau"
+        ? getById(segments[2])?.name ?? getPageLabel(pathname)
+        : getPageLabel(pathname);
 
   const title = formatPageTitle(label);
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
   const description =
     product?.shortDescription ||
+    collection?.description ||
     PAGE_DESCRIPTIONS[normalizedPath] ||
     "MOLAABI — Parfums de luxe, encens et rituels parfumés à Dakar, Sénégal.";
 

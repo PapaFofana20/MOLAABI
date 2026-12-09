@@ -52,9 +52,9 @@ export function ShopFilters({ state, categories, counts, total, onChange, onRese
   return (
     <div className="space-y-7">
       <Group title="Catégories">
-        <Option active={state.category === "all"} onClick={() => onChange({ categorie: "all" })} label="Toutes" count={total} />
+        <Option active={state.categoryIds.length === 0} onClick={() => onChange({ categorie: "all" })} label="Toutes" count={total} />
         {visibleCategories.map((c) => (
-          <Option key={c.id} active={state.category === c.id} onClick={() => onChange({ categorie: c.id })} label={c.name} count={counts[c.id] ?? 0} />
+          <Option key={c.id} active={state.categoryIds.includes(c.id)} onClick={() => onChange({ categorie: c.id })} label={c.name} count={counts[c.id] ?? 0} />
         ))}
       </Group>
       <Group title="Collection">

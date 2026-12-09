@@ -4,6 +4,7 @@ import { BRAND_NAME, ROUTES } from "@/utils/constants";
 const PAGE_LABELS: Record<string, string> = {
   [ROUTES.home]: "",
   [ROUTES.shop]: "Boutique",
+  [ROUTES.customCoffret]: "Coffrets personnalisés",
   [ROUTES.about]: "À propos",
   [ROUTES.contact]: "Contact",
   [ROUTES.cart]: "Panier",
@@ -35,6 +36,7 @@ export function getPageLabel(pathname: string): string {
   if (path in PAGE_LABELS) return PAGE_LABELS[path];
 
   if (path.startsWith("/produit/")) return "Produit";
+  if (path.startsWith("/categorie/")) return "Collection";
   if (path.startsWith("/commande/confirmation/")) return "Commande confirmée";
   if (path.startsWith("/admin/commandes/")) return "Commande";
   if (path.startsWith("/admin/produits/")) return "Produit";
