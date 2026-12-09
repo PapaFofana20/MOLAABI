@@ -2,6 +2,7 @@ import { useCallback, useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { ProductForm } from "@/components/admin-products/ProductForm";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useStore } from "@/hooks/useStore";
 import { productLoad } from "@/services/loadingState";
 import { productService } from "@/services/productService";
@@ -67,7 +68,11 @@ export default function ProductEditorPage() {
     [isEdit, product, navigate, toast]
   );
 
-  if (!ready) return null;
+  if (!ready) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <Skeleton className="w-64 h-64" />
+    </div>
+  );
 
   return (
     <>

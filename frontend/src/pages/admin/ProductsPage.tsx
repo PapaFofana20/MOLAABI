@@ -217,6 +217,7 @@ export default function ProductsPage() {
           setDeleting(true);
           try {
             await productService.remove(toDelete.id);
+            await productService.reloadProducts();
             toast({ title: "Produit supprimé", description: toDelete.name });
             setToDelete(null);
           } catch (error) {
