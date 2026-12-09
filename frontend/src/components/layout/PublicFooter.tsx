@@ -27,7 +27,7 @@ export function PublicFooter() {
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Reveal className="lg:pl-1">
-              <Logo tone="light" size="lg" />
+              <Logo tone="light" size="xl" />
             </Reveal>
           </div>
 
