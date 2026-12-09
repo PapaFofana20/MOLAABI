@@ -92,8 +92,10 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
 
     const nameLength = form.name.trim().length;
     if (nameLength < 2 || nameLength > 160) e.name = "Le nom doit contenir entre 2 et 160 caractères.";
+    // Description courte : optionnelle (min 5 si remplie)
     const shortLength = form.shortDescription.trim().length;
     if (shortLength > 0 && (shortLength < 5 || shortLength > 400)) e.shortDescription = "La courte description doit contenir entre 5 et 400 caractères.";
+    // Description longue : optionnelle (min 20 si remplie)
     const descriptionLength = form.description.trim().length;
     if (descriptionLength > 0 && (descriptionLength < 20 || descriptionLength > 20000)) e.description = "La description doit contenir entre 20 et 20 000 caractères.";
     if (form.price.trim() === "" || !Number.isFinite(price) || price <= 0) e.price = "Indiquez un prix valide en FCFA.";
