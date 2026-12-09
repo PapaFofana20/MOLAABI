@@ -247,7 +247,7 @@ export const productService = {
         slug,
         tagline: input.tagline?.trim() || "Collection",
         description: input.description?.trim() || undefined,
-        image: seedCategories[0]?.image || undefined,
+        // image omitted : le serveur attribue une valeur par défaut
       }),
     });
     const category = normalizeCategory(created);
