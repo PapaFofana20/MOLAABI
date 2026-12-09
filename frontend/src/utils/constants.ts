@@ -2,6 +2,8 @@ import type { OrderStatus, PaymentMethod, PaymentStatus } from "@/types/order";
 import type { ProductStatus } from "@/types/product";
 
 export const BRAND_NAME = "MOLAABI";
+/** Logo officiel MOLAABI, servi depuis `public/images` et utilisé partout. */
+export const BRAND_LOGO_URL = "/images/logo.png";
 export const LOW_STOCK_THRESHOLD = 5;
 export const PAGE_SIZE = 9;
 

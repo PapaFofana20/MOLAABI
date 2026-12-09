@@ -1,33 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
+import { Logo } from "@/components/ui/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import { ROUTES } from "@/utils/constants";
 
 const inputClass =
   "w-full rounded-xl border bg-ivory px-4 py-2.5 text-[13px] font-medium text-brown transition-colors duration-200 hover:border-gold-deep focus:border-gold-deep focus:outline-none focus:ring-1 focus:ring-gold-deep";
-
-/** Petit soleil doré, repris du bandeau de l'image de référence. */
-function SunburstMark() {
-  const rays = Array.from({ length: 12 }, (_, i) => {
-    const angle = (i * Math.PI) / 6;
-    return (
-      <line
-        key={i}
-        x1={12 + Math.cos(angle) * 4.5}
-        y1={12 + Math.sin(angle) * 4.5}
-        x2={12 + Math.cos(angle) * 10.5}
-        y2={12 + Math.sin(angle) * 10.5}
-      />
-    );
-  });
-
-  return (
-    <svg viewBox="0 0 24 24" className="size-8 text-gold" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      {rays}
-    </svg>
-  );
-}
 
 /** Icônes SVG locales : aucune dépendance à une police d'icônes externe. */
 function EyeIcon({ off = false }: { off?: boolean }) {
@@ -93,9 +72,7 @@ export default function AdminLoginPage() {
             {/* Panneau visuel : palette MOLAABI, lumière dorée en bas à gauche */}
             <section className="login-art relative hidden flex-col justify-between overflow-hidden rounded-[20px] p-8 sm:rounded-[24px] lg:flex lg:p-10">
               <div className="relative z-10">
-                <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full border border-gold/60 text-[17px] leading-none text-gold">
-                  ✦
-                </span>
+                <Logo tone="light" size="sm" to={null} />
               </div>
 
               <div className="relative z-10 max-w-[23rem]">
@@ -115,7 +92,7 @@ export default function AdminLoginPage() {
             {/* Formulaire */}
             <section className="flex min-w-0 items-center justify-center px-5 py-6 sm:px-10 sm:py-8 lg:px-16">
               <div className="w-full max-w-[380px]">
-                <SunburstMark />
+                <Logo to={null} size="md" className="mb-1" />
 
                 <h1 className="mt-4 text-[34px] font-medium leading-tight tracking-[-0.03em] text-brown sm:text-[38px]">
                   Connexion

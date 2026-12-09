@@ -57,7 +57,7 @@ export default function AboutPage() {
             <p className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold">
               <span className="h-px w-10 bg-gold" />À propos
             </p>
-            <h1 className="max-w-4xl font-serif text-5xl leading-[1] sm:text-7xl lg:text-8xl">
+            <h1 className="max-w-4xl font-serif text-5xl font-bold leading-[1] sm:text-7xl lg:text-8xl">
               Une histoire de senteurs et d'élégance.
             </h1>
           </StaggeredReveal>

@@ -1,9 +1,10 @@
 import type { ShopSettings } from "@/types/dashboard";
+import { BRAND_LOGO_URL } from "@/utils/constants";
 
 export const defaultSettings: ShopSettings = {
   shopName: "MOLAABI",
   tagline: "Parfums & Encens",
-  logoUrl: "",
+  logoUrl: BRAND_LOGO_URL,
   email: "contact@molaabi.com",
   phone: "(+221) 77 592 38 76",
   whatsapp: "+221775923876",

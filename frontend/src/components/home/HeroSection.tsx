@@ -43,7 +43,7 @@ export function HeroSection() {
             Parfums &amp; encens
           </Reveal>
           <Reveal className="mb-6" delay={80}>
-            <h1 id="hero-title" className="font-serif text-[3rem] font-normal leading-[1.1] text-brown sm:text-[4.8rem] lg:text-[5.8rem]">
+            <h1 id="hero-title" className="font-serif text-[3rem] font-bold leading-[1.1] text-brown sm:text-[4.8rem] lg:text-[5.8rem]">
               Là où la douceur<br/>devient senteur.
             </h1>
           </Reveal>

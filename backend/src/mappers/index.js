@@ -215,7 +215,7 @@ export function mapSettings(row = {}) {
   return {
     shopName: asString(row.shop_name ?? row.shopName, "MOLAABI"),
     tagline: asString(row.tagline, "Parfums & Encens"),
-    logoUrl: asString(row.logo_url ?? row.logoUrl),
+    logoUrl: asString(row.logo_url ?? row.logoUrl, "/images/logo.png"),
     email: asString(row.email, "contact@molaabi.com"),
     phone: asString(row.phone, "(+221) 77 592 38 76"),
     whatsapp: asString(row.whatsapp, "+221775923876"),

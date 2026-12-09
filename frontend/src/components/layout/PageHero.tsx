@@ -28,7 +28,7 @@ export function PageHero({ eyebrow, title, description, crumb, children, animate
         <span className="h-px w-10 bg-gold-deep/70" />
         {eyebrow}
       </p>
-      <h1 className="max-w-3xl font-serif text-5xl leading-[1.02] text-brown sm:text-6xl lg:text-7xl">{title}</h1>
+      <h1 className="max-w-3xl font-serif text-5xl font-bold leading-[1.02] text-brown sm:text-6xl lg:text-7xl">{title}</h1>
       {description && <p className="mt-6 max-w-xl text-base leading-relaxed text-brown/75 sm:text-lg">{description}</p>}
       {children}
     </>
