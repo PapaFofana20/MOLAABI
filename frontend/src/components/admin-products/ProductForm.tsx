@@ -18,7 +18,7 @@ interface FormState {
   price: string;
   salePrice: string;
   categoryId: string;
-  stock: string;
+  stock: string; // "0" for out of stock, positive number for in stock
   sku: string;
   images: string[];
   status: ProductStatus;
@@ -87,7 +87,9 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
     const price = Number(form.price);
     const hasSale = form.salePrice.trim() !== "";
     const sale = hasSale ? Number(form.salePrice) : null;
-    const stock = Number(form.stock);
+    // Stock status: "en_stock" or "rupture_stock", converted to quantity
+    const stockStatus = form.stock.trim();
+    const stock = stockStatus === "en_stock" ? 10 : stockStatus === "rupture_stock" ? 0 : Number(form.stock);
     const notes = form.notes.split(",").map((n) => n.trim()).filter(Boolean);
 
     const nameLength = form.name.trim().length;
@@ -104,7 +106,8 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
     if (hasSale && (sale === null || !Number.isFinite(sale) || sale < 0 || sale >= price)) {
       e.salePrice = "Le prix promotionnel doit être positif ou nul et inférieur au prix normal.";
     }
-    if (form.stock.trim() !== "" && (!Number.isFinite(stock) || !Number.isInteger(stock) || stock < 0)) e.stock = "Quantité entière invalide.";
+    // Validation du stock : si "en_stock", quantité positive; si "rupture_stock", 0; sinon nombre entier
+    if (stockStatus !== "en_stock" && stockStatus !== "rupture_stock" && (form.stock.trim() === "" || !Number.isFinite(stock) || !Number.isInteger(stock) || stock < 0)) e.stock = "Quantité entière invalide.";
     const skuLength = form.sku.trim().length;
     if (skuLength > 0 && (skuLength < 3 || skuLength > 80)) e.sku = "La référence (SKU) doit contenir entre 3 et 80 caractères.";
     if (form.images.length < 1 || form.images.length > 12) e.images = "Ajoutez entre 1 et 12 images.";
@@ -123,7 +126,7 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
       price,
       salePrice: hasSale ? sale : null,
       categoryId: form.categoryId,
-      stock: form.stock.trim() ? Number(form.stock) : undefined,
+      stock,
       sku: form.sku.trim() || undefined,
       images: form.images,
       status: form.status,
@@ -170,7 +173,10 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
           <div className="grid gap-5 sm:grid-cols-2">
             <TextInput variant="admin" label="Prix normal (FCFA)" type="number" inputMode="numeric" min={0} value={form.price} error={errors.price} onChange={(e) => set("price", e.target.value)} />
             <TextInput variant="admin" label="Prix promotionnel (FCFA)" type="number" inputMode="numeric" min={0} optional value={form.salePrice} error={errors.salePrice} onChange={(e) => set("salePrice", e.target.value)} />
-            <TextInput variant="admin" label="Quantité en stock" type="number" inputMode="numeric" min={0} value={form.stock} error={errors.stock} onChange={(e) => set("stock", e.target.value)} />
+            <Select variant="admin" label="Stock" value={form.stock} error={errors.stock} onChange={(value) => set("stock", value as keyof typeof StockStatus)}>
+              <option value="en_stock">En stock</option>
+              <option value="rupture_stock">Rupture de stock</option>
+            </Select>
             <div className="flex flex-col gap-2">
               <TextInput variant="admin" label="Référence produit (SKU)" value={form.sku} error={errors.sku} onChange={(e) => set("sku", e.target.value)} placeholder="MOL-FEM-004" />
               <button type="button" onClick={generateSku} className="self-start text-xs font-bold text-gold-deep underline-offset-4 hover:underline">Générer une référence</button>

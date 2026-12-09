@@ -1,5 +1,7 @@
 export type ProductStatus = "draft" | "published" | "archived";
 
+export type StockStatus = "en_stock" | "rupture_stock";
+
 export interface Category {
   id: string;
   name: string;
