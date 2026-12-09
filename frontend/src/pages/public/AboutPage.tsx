@@ -102,7 +102,7 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <section className="bg-ivory py-20 sm:py-28" aria-labelledby="founder-title">
+      <section className="bg-paper py-20 sm:py-28" aria-labelledby="founder-title">
         <Container>
           <Split eyebrow="Inspiration" title="La vision MOLAABI." image={IMAGES.aboutLala} imageAlt="Photographie officielle de Lala Gaye">
             <StaggeredReveal as="div" className="space-y-5" staggerDelay={100}>
@@ -164,7 +164,7 @@ export default function AboutPage() {
       </section>
 
       {/* Sélection */}
-      <section className="bg-ivory py-20 sm:py-28" aria-labelledby="selection-title">
+      <section className="bg-paper py-20 sm:py-28" aria-labelledby="selection-title">
         <Container>
           <Reveal id="selection-title">
             <SectionHeading eyebrow="Notre sélection" title="De la matière à l'écrin." description="Chaque produit suit le même parcours exigeant avant de vous parvenir." />
@@ -172,8 +172,8 @@ export default function AboutPage() {
           <StaggeredReveal as="ol" className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" staggerDelay={100}>
             {about.steps.map((s, i) => (
               <li key={s.title} className="relative border-t border-gold-deep/50 pt-6">
-                <span className="absolute -top-3 left-0 bg-ivory pr-3 text-xs tracking-[0.2em] text-gold-deep">0{i + 1}</span>
-                <Icon name={s.icon} className="text-[120px] text-gold-deep" weight={200} />
+                <span className="absolute -top-3 left-0 bg-paper pr-3 text-xs tracking-[0.2em] text-gold-deep">0{i + 1}</span>
+                <Icon name={s.icon} className="text-[160px] text-gold-deep" weight={200} />
                 <h3 className="mt-4 font-serif text-2xl text-brown">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-brown/70">{s.text}</p>
               </li>
