@@ -110,23 +110,15 @@ export default function CollectionPage() {
                 >
                   <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-t-full border border-gold/40 bg-champagne/60 transition-colors group-hover:border-gold-deep">
                     {subcategory.image ? (
-                      <>
-                        {/* Sous-catégorie illustrée : le visuel remplit l'arche,
-                            le numéro et « Découvrir » restent lisibles par-dessus. */}
-                        <img
-                          src={subcategory.image}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                        <span className="absolute left-1/2 top-5 z-10 flex size-9 -translate-x-1/2 items-center justify-center rounded-full bg-ivory/90 font-serif text-[13px] tracking-[0.12em] text-gold-deep">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="absolute inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-brown/60 via-brown/25 to-transparent pb-6 pt-16 text-[11px] font-medium uppercase tracking-[0.28em] text-ivory">
-                          Découvrir
-                        </span>
-                      </>
+                      // Sous-catégorie illustrée : le visuel seul remplit l'arche,
+                      // sans numéro ni libellé par-dessus la photographie.
+                      <img
+                        src={subcategory.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
                     ) : (
                       <>
                         <TextileMotif variant="champagne" className="opacity-80" />
