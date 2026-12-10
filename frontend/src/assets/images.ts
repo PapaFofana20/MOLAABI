@@ -32,6 +32,11 @@ export const IMAGES = {
       bruleurs: "/images/collections/accessoires/bruleurs-diffuseurs.jpg",
       encensoirs: "/images/collections/accessoires/encensoirs-traditionnels.jpg",
     },
+    /** Visuels des sous-catégories de la collection « Coffrets ». */
+    coffretsSubcategories: {
+      decouverte: "/images/collections/coffrets/coffrets-decouverte.jpg",
+      personnalises: "/images/collections/coffrets/coffrets-personnalises.jpg",
+    },
   },
   editorial: "/images/editorial.jpg",
   editorialHome: "/images/editorial-home.jpg",
