@@ -9,6 +9,8 @@ export interface CollectionSubcategory {
   icon: string;
   /** Visuel de l'arche ; sans image, l'arche garde l'icône et le motif textile. */
   image?: string;
+  /** Zoom appliqué au visuel dans l'arche (1 = cadrage d'origine). */
+  imageScale?: number;
   /** Nom exact de la catégorie en base (résolue par identifiant ou par nom). */
   shopCategory?: string;
   /** Lien dédié (ex. page de composition d'un coffret personnalisé). */
@@ -102,6 +104,9 @@ export const collections: Collection[] = [
         description: "Des objets façonnés à la main, dans la tradition des arts de la maison.",
         icon: "diamond",
         image: IMAGES.collections.accessoiresSubcategories.encensoirs,
+        // L'objet est petit dans le cliché d'origine : on resserre le cadrage
+        // pour qu'il occupe l'arche comme les autres visuels.
+        imageScale: 1.15,
         shopCategory: "Encensoirs Traditionnels",
       },
     ],

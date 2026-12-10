@@ -112,13 +112,20 @@ export default function CollectionPage() {
                     {subcategory.image ? (
                       // Sous-catégorie illustrée : le visuel seul remplit l'arche,
                       // sans numéro ni libellé par-dessus la photographie.
-                      <img
-                        src={subcategory.image}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
+                      // Le zoom éventuel est porté par l'enveloppe, pour ne pas
+                      // entrer en conflit avec l'agrandissement au survol.
+                      <div
+                        className="absolute inset-0"
+                        style={subcategory.imageScale ? { transform: `scale(${subcategory.imageScale})` } : undefined}
+                      >
+                        <img
+                          src={subcategory.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      </div>
                     ) : (
                       <>
                         <TextileMotif variant="champagne" className="opacity-80" />
