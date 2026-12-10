@@ -11,9 +11,9 @@ export const defaultSettings: ShopSettings = {
   address: "Showroom - Liberté 6 Extension",
   city: "Dakar, Sénégal",
   openingHours: "Mardi – Jeudi 11h - 18h · Vendredi 15h - 18h · Samedi 11h - 18h (Dimanche & Lundi fermé)",
-  instagram: "https://instagram.com/molaabi.parfums",
-  facebook: "https://facebook.com/molaabi.parfums",
-  tiktok: "https://tiktok.com/@molaabi.parfums",
+  instagram: "https://www.instagram.com/molaabi.co/",
+  facebook: "https://www.facebook.com/Molaabi.co/",
+  tiktok: "https://www.tiktok.com/@molaabi.co?lang=fr",
   deliveryFee: 2500,
   freeDeliveryThreshold: 50000,
   deliveryInfo:
