@@ -5,8 +5,10 @@ import { ROUTES } from "@/utils/constants";
 export interface CollectionSubcategory {
   title: string;
   description: string;
-  /** Symbole Material affiché dans l'arche. */
+  /** Symbole Material affiché dans l'arche (remplacé par le visuel s'il y en a un). */
   icon: string;
+  /** Visuel de l'arche ; sans image, l'arche garde l'icône et le motif textile. */
+  image?: string;
   /** Nom exact de la catégorie en base (résolue par identifiant ou par nom). */
   shopCategory?: string;
   /** Lien dédié (ex. page de composition d'un coffret personnalisé). */
@@ -53,24 +55,28 @@ export const collections: Collection[] = [
         title: "Brumes Parfumées",
         description: "Des voiles légers qui parfument l'air, le linge et les tissus.",
         icon: "air",
+        image: IMAGES.collections.senteursSubcategories.brumes,
         shopCategory: "Brumes Parfumées",
       },
       {
         title: "Huiles Parfumées",
         description: "Des concentrés précieux, à diffuser ou à déposer sur la peau.",
         icon: "water_drop",
+        image: IMAGES.collections.senteursSubcategories.huiles,
         shopCategory: "Huiles Parfumées",
       },
       {
         title: "Encens Signature",
         description: "Résines et bâtonnets choisis pour un rituel lent et enveloppant.",
         icon: "local_fire_department",
+        image: IMAGES.collections.senteursSubcategories.encens,
         shopCategory: "Encens Signature",
       },
       {
         title: "Parfums d'ambiance",
         description: "Des compositions qui habitent chaque pièce d'un sillage reconnaissable.",
         icon: "home",
+        image: IMAGES.collections.senteursSubcategories.interieur,
         shopCategory: "Parfums D’ambiance",
       },
     ],

@@ -109,20 +109,42 @@ export default function CollectionPage() {
                   className="group block text-center"
                 >
                   <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-t-full border border-gold/40 bg-champagne/60 transition-colors group-hover:border-gold-deep">
-                    <TextileMotif variant="champagne" className="opacity-80" />
-                    <div className="relative z-10 flex flex-col items-center px-6">
-                      <span className="mb-4 font-serif text-sm tracking-[0.32em] text-gold-deep">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <Icon
-                        name={subcategory.icon}
-                        weight={200}
-                        className="text-[64px] text-gold-deep transition-transform duration-500 group-hover:scale-110"
-                      />
-                      <span className="mt-6 text-[11px] font-medium uppercase tracking-[0.28em] text-brown/60 transition-colors group-hover:text-gold-deep">
-                        Découvrir
-                      </span>
-                    </div>
+                    {subcategory.image ? (
+                      <>
+                        {/* Sous-catégorie illustrée : le visuel remplit l'arche,
+                            le numéro et « Découvrir » restent lisibles par-dessus. */}
+                        <img
+                          src={subcategory.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                        <span className="absolute left-1/2 top-5 z-10 flex size-9 -translate-x-1/2 items-center justify-center rounded-full bg-ivory/90 font-serif text-[13px] tracking-[0.12em] text-gold-deep">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="absolute inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-brown/60 via-brown/25 to-transparent pb-6 pt-16 text-[11px] font-medium uppercase tracking-[0.28em] text-ivory">
+                          Découvrir
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <TextileMotif variant="champagne" className="opacity-80" />
+                        <div className="relative z-10 flex flex-col items-center px-6">
+                          <span className="mb-4 font-serif text-sm tracking-[0.32em] text-gold-deep">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <Icon
+                            name={subcategory.icon}
+                            weight={200}
+                            className="text-[64px] text-gold-deep transition-transform duration-500 group-hover:scale-110"
+                          />
+                          <span className="mt-6 text-[11px] font-medium uppercase tracking-[0.28em] text-brown/60 transition-colors group-hover:text-gold-deep">
+                            Découvrir
+                          </span>
+                        </div>
+                      </>
+                    )}
                   </div>
                   <h3 className="mt-6 font-serif text-2xl leading-tight text-brown sm:text-3xl">
                     {subcategory.title}

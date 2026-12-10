@@ -20,6 +20,13 @@ export const IMAGES = {
     senteurs: "/images/collections/senteurs.jpg",
     accessoires: "/images/collections/accessoires.jpg",
     coffrets: "/images/collections/coffrets.jpg",
+    /** Visuels des quatre sous-catégories de la collection « Senteurs ». */
+    senteursSubcategories: {
+      brumes: "/images/collections/senteurs/brumes-parfumees.jpg",
+      huiles: "/images/collections/senteurs/huiles-parfumees.jpg",
+      encens: "/images/collections/senteurs/encens-signature.jpg",
+      interieur: "/images/collections/senteurs/parfums-ambiance.jpg",
+    },
   },
   editorial: "/images/editorial.jpg",
   editorialHome: "/images/editorial-home.jpg",
