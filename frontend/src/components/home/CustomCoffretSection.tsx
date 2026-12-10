@@ -72,7 +72,9 @@ export function CustomCoffretSection() {
           </Reveal>
         </div>
 
-        <Reveal delay={160} className="mx-auto w-full max-w-md lg:max-w-none">
+        {/* Colonne texte large, visuel contenu : sur ordinateur, un cadre de
+            même largeur que la colonne paraissait trop imposant. */}
+        <Reveal delay={160} className="mx-auto w-full max-w-md lg:max-w-[440px]">
           <Link
             to={ROUTES.customCoffret}
             aria-label="Composer un coffret personnalisé"
