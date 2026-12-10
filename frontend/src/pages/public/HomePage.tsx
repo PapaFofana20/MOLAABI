@@ -1,5 +1,6 @@
 import { BenefitsBar } from "@/components/home/BenefitsBar";
 import { CategoryArches } from "@/components/home/CategoryArches";
+import { CustomCoffretSection } from "@/components/home/CustomCoffretSection";
 import { EditorialBanner } from "@/components/home/EditorialBanner";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { HeroSection } from "@/components/home/HeroSection";
@@ -19,6 +20,7 @@ export default function HomePage() {
       <CategoryArches />
       <PromoCards />
       <FeaturedProducts />
+      <CustomCoffretSection />
       <EditorialBanner />
       <PartnerLogos />
       <Testimonials />
