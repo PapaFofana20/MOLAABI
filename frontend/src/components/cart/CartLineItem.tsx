@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { productFrame } from "@/components/products/productFrame";
 import { Icon } from "@/components/ui/Icon";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import type { CartLine } from "@/hooks/useCart";
@@ -15,7 +16,7 @@ export function CartLineItem({ line, onQuantityChange, onRemove }: CartLineItemP
   const { product, quantity, unitPrice, lineTotal } = line;
   return (
     <li className="grid grid-cols-[96px_1fr] gap-4 py-6 sm:grid-cols-[130px_1fr_auto] sm:gap-6">
-      <Link to={ROUTES.product(product.slug)} className="block aspect-[4/5] overflow-hidden bg-champagne">
+      <Link to={ROUTES.product(product.slug)} className={`block aspect-[4/5] overflow-hidden ${productFrame}`}>
         <img src={product.images[0]} alt={product.name} loading="lazy" className="size-full object-cover" />
       </Link>
       <div className="flex min-w-0 flex-col">

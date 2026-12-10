@@ -1,6 +1,7 @@
 import { useRef, useState, type TouchEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/utils/cn";
+import { productFrame, productFrameActive } from "./productFrame";
 
 interface ProductGalleryProps {
   images: string[];
@@ -47,7 +48,8 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
     <div className={cn("grid min-w-0 gap-4", hasThumbs && "lg:grid-cols-[88px_1fr]")}>
       <div
         className={cn(
-          "relative aspect-[4/5] touch-pan-y overflow-hidden bg-champagne",
+          "relative aspect-[4/5] touch-pan-y overflow-hidden",
+          productFrame,
           hasThumbs && "order-1 lg:order-2",
         )}
         onTouchStart={onTouchStart}
@@ -101,7 +103,7 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
               aria-current={i === current}
               className={cn(
                 "aspect-square w-20 shrink-0 overflow-hidden bg-champagne ring-offset-2 ring-offset-paper transition-all lg:w-full",
-                i === current ? "ring-1 ring-gold-deep" : "opacity-70 hover:opacity-100",
+                i === current ? productFrameActive : cn(productFrame, "opacity-70 hover:opacity-100"),
               )}
             >
               <img src={src} alt="" loading="lazy" className="size-full object-cover" />

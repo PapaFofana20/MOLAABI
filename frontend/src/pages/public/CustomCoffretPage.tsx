@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { PageHero } from "@/components/layout/PageHero";
+import { productFrame, productFrameActive, productFrameHover } from "@/components/products/productFrame";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -151,8 +152,9 @@ export default function CustomCoffretPage() {
                       >
                         <div
                           className={cn(
-                            "relative aspect-[4/5] overflow-hidden bg-champagne ring-1 transition-all",
-                            isSelected ? "ring-2 ring-gold-deep" : "ring-gold/30 group-hover:ring-gold-deep/70",
+                            "relative aspect-[4/5] overflow-hidden transition-all",
+                            productFrame,
+                            isSelected ? productFrameActive : productFrameHover,
                           )}
                         >
                           {product.images[0] && (
@@ -202,7 +204,7 @@ export default function CustomCoffretPage() {
                   {selected.map((product) => (
                     <li key={product.id} className="flex items-center gap-3">
                       {product.images[0] && (
-                        <img src={product.images[0]} alt="" className="size-12 shrink-0 object-cover" />
+                        <img src={product.images[0]} alt="" className={cn("size-12 shrink-0 object-cover", productFrame)} />
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-brown">{product.name}</p>

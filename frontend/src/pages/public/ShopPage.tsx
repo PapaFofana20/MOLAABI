@@ -121,7 +121,11 @@ export default function ShopPage() {
                 className="w-full border border-gold/60 bg-ivory py-3 pl-12 pr-4 text-sm text-brown outline-none transition-colors focus:border-gold-deep"
               />
             </div>
-            <div className="flex items-center gap-3">
+            {/* z-30 indispensable : chaque élément de la barre et chaque carte
+                produit forment un contexte d'empilement (animations d'apparition).
+                Sans lui, le panneau du menu de tri, pourtant en z-index 60,
+                passait sous les images des produits situés plus bas. */}
+            <div className="relative z-30 flex items-center gap-3">
               <Button variant="secondary" size="sm" icon="tune" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
                 Filtres{activeCount > 0 && ` (${activeCount})`}
               </Button>

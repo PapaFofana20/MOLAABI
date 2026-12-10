@@ -8,6 +8,7 @@ import type { Product } from "@/types/product";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
 import { PriceTag } from "./PriceTag";
+import { productFrame, productFrameHover } from "./productFrame";
 
 interface ProductCardProps {
   product: Product;
@@ -32,7 +33,15 @@ export function ProductCard({ product, categoryName, className }: ProductCardPro
 
   return (
     <article className={cn("group flex flex-col", className)}>
-      <Link to={link} className="relative block aspect-[4/5] overflow-hidden bg-champagne" aria-label={`Voir ${product.name}`}>
+      <Link
+        to={link}
+        className={cn(
+          "relative block aspect-[4/5] overflow-hidden transition-shadow duration-500",
+          productFrame,
+          productFrameHover,
+        )}
+        aria-label={`Voir ${product.name}`}
+      >
         <img
           src={product.images[0]}
           alt={product.name}
@@ -71,20 +80,24 @@ export function ProductCard({ product, categoryName, className }: ProductCardPro
           <Link to={link} className="hover:text-gold-deep">{product.name}</Link>
         </h3>
         <p className="mt-1 line-clamp-1 text-[13px] text-brown/60">{product.volume}</p>
-        <div className="mt-2">
+        {/* Prix et bouton forment un bloc ancré en bas de la carte : sur mobile,
+            deux produits côte à côte gardent leurs boutons « Ajouter au panier »
+            alignés, même si le nom occupe une ligne de plus ou si la contenance
+            est absente. */}
+        <div className="mt-auto flex w-full flex-col items-center pt-2">
           <PriceTag product={product} />
+          <Button
+            variant="soft"
+            size="sm"
+            shape="pill"
+            icon="shopping_bag"
+            className="mt-4 w-full max-w-[220px] !tracking-[0.04em]"
+            onClick={handleAdd}
+            disabled={soldOut}
+          >
+            {soldOut ? "Épuisé" : "Ajouter au panier"}
+          </Button>
         </div>
-        <Button
-          variant="soft"
-          size="sm"
-          shape="pill"
-          icon="shopping_bag"
-          className="mt-4 w-full max-w-[220px] !tracking-[0.04em]"
-          onClick={handleAdd}
-          disabled={soldOut}
-        >
-          {soldOut ? "Épuisé" : "Ajouter au panier"}
-        </Button>
       </div>
     </article>
   );

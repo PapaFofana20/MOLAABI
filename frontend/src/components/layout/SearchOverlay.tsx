@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
+import { productFrame } from "@/components/products/productFrame";
 import { Icon } from "@/components/ui/Icon";
 import { useProducts } from "@/hooks/useProducts";
 import { effectivePrice, productSelectors } from "@/services/productService";
@@ -81,7 +82,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                     onClick={onClose}
                     className="flex items-center gap-4 border border-transparent p-2 transition-colors hover:border-gold/50 hover:bg-champagne/50"
                   >
-                    <img src={p.images[0]} alt="" className="size-16 bg-champagne object-cover" />
+                    <img src={p.images[0]} alt="" className={`size-16 object-cover ${productFrame}`} />
                     <span>
                       <span className="block font-serif text-xl text-brown">{p.name}</span>
                       <span className="text-sm text-gold-deep">{formatCurrency(effectivePrice(p))}</span>

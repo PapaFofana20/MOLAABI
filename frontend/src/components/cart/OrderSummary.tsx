@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { productFrame } from "@/components/products/productFrame";
 import { Icon } from "@/components/ui/Icon";
 import type { CartLine } from "@/hooks/useCart";
 import { formatCurrency } from "@/utils/formatCurrency";
@@ -29,7 +30,7 @@ export function OrderSummary({ lines, subtotal, shipping, total, remainingForFre
         <ul className="mt-6 max-h-[340px] divide-y divide-gold/25 overflow-y-auto border-y border-gold/30">
           {lines.map((l) => (
             <li key={l.product.id} className="flex items-center gap-4 py-4">
-              <div className="relative size-16 shrink-0 bg-ivory">
+              <div className={`relative size-16 shrink-0 ${productFrame}`}>
                 <img src={l.product.images[0]} alt="" className="size-full object-cover" />
                 <span className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-brown text-[11px] text-ivory">{l.quantity}</span>
               </div>
