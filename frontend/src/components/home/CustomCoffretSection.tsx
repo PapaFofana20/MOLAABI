@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { IMAGES } from "@/assets/images";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
+import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
 
 /** Points concrets de la composition, repris de la page sur mesure. */
@@ -13,12 +15,28 @@ const points = [
   { icon: "local_shipping", text: "Livraison suivie à Dakar et en régions" },
 ];
 
+const slides = IMAGES.customCoffretSlides;
+
 /**
  * Invitation à composer un coffret sur mesure, placée sous la sélection de
- * produits de l'accueil. Le visuel reprend celui de la sous-catégorie
- * « Coffrets Personnalisés », encadré comme un carton d'invitation.
+ * produits de l'accueil. Le visuel — un carrousel de trois écrins — est
+ * encadré comme un carton d'invitation.
  */
 export function CustomCoffretSection() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  // Rotation toutes les 3 s. Suspendue au survol et au focus, et désactivée
+  // pour qui préfère réduire les animations.
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setActive((index) => (index + 1) % slides.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
   return (
     <section
       className="border-y border-gold/25 bg-champagne py-20 sm:py-24"
@@ -79,17 +97,42 @@ export function CustomCoffretSection() {
             to={ROUTES.customCoffret}
             aria-label="Composer un coffret personnalisé"
             className="group block border border-gold/50 bg-ivory p-2.5 shadow-soft transition-colors hover:border-gold-deep sm:p-3"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
           >
+            {/* Fondu enchaîné : les visuels sont superposés, seul l'actif est
+                opaque. La rotation s'arrête au survol, au focus clavier, et
+                reste immobile si l'utilisateur refuse les animations. */}
             <div className="relative aspect-[4/5] overflow-hidden bg-champagne">
-              <img
-                src={IMAGES.collections.coffretsSubcategories.personnalises}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {IMAGES.customCoffretSlides.map((src, index) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt=""
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  className={cn(
+                    "absolute inset-0 size-full object-cover transition-all duration-700 ease-out group-hover:scale-105",
+                    index === active ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              ))}
             </div>
           </Link>
+
+          <div className="mt-5 flex justify-center gap-2" aria-hidden="true">
+            {IMAGES.customCoffretSlides.map((src, index) => (
+              <span
+                key={src}
+                className={cn(
+                  "h-px transition-all duration-500",
+                  index === active ? "w-10 bg-gold-deep" : "w-5 bg-gold/50",
+                )}
+              />
+            ))}
+          </div>
         </Reveal>
       </Container>
     </section>

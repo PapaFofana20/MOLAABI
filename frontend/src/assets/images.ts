@@ -36,8 +36,15 @@ export const IMAGES = {
     coffretsSubcategories: {
       decouverte: "/images/collections/coffrets/coffrets-decouverte.jpg",
       personnalises: "/images/collections/coffrets/coffrets-personnalises.jpg",
+      personnalises2: "/images/collections/coffrets/coffrets-personnalises-2.jpg",
     },
   },
+  /** Carrousel de la section « coffret personnalisé » de l'accueil. */
+  customCoffretSlides: [
+    "/images/collections/coffrets/coffrets-personnalises.jpg",
+    "/images/collections/coffrets/coffrets-decouverte.jpg",
+    "/images/collections/coffrets/coffrets-personnalises-2.jpg",
+  ],
   editorial: "/images/editorial.jpg",
   editorialHome: "/images/editorial-home.jpg",
   partners: {
