@@ -25,11 +25,12 @@ export function SocialSection() {
   if (settings.instagram) {
     links.push({ network: "instagram", name: "Instagram", href: settings.instagram });
   }
-  if (settings.facebook) {
-    links.push({ network: "facebook", name: "Facebook", href: settings.facebook });
-  }
+  // Ordre voulu : Instagram, TikTok au centre, Facebook.
   if (settings.tiktok) {
     links.push({ network: "tiktok", name: "TikTok", href: settings.tiktok });
+  }
+  if (settings.facebook) {
+    links.push({ network: "facebook", name: "Facebook", href: settings.facebook });
   }
 
   if (links.length === 0) return null;
