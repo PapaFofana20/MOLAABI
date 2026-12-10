@@ -78,7 +78,7 @@ export default function ShopPage() {
         }
       />
 
-      <section className="bg-ivory py-10 sm:py-14">
+      <section className="bg-paper py-10 sm:py-14">
         <Container>
           {/* Catégories rapides */}
           <StaggeredReveal as="div" className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Catégories rapides" staggerDelay={60}>

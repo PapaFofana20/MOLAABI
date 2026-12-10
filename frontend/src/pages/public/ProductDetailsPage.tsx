@@ -53,7 +53,7 @@ export default function ProductDetailsPage() {
   };
 
   return (
-    <>
+    <div className="bg-paper">
       {isPreview && (
         <div className="bg-gold-deep text-ivory">
           <Container className="flex items-center gap-3 py-3 text-sm">
@@ -146,7 +146,7 @@ export default function ProductDetailsPage() {
         </div>
       </Container>
 
-      <section className="bg-champagne/55 py-16 sm:py-24" aria-labelledby="description-title">
+      <section className="bg-paper py-16 sm:py-24" aria-labelledby="description-title">
         <Container className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-20">
           <div id="description-title">
             <SectionHeading align="left" eyebrow="L'histoire" title="À propos de cette création" />
@@ -156,7 +156,7 @@ export default function ProductDetailsPage() {
       </section>
 
       {related.length > 0 && (
-        <section className="bg-ivory py-16 sm:py-24" aria-labelledby="related-title">
+        <section className="bg-paper py-16 sm:py-24" aria-labelledby="related-title">
           <Container>
             <div id="related-title">
               <SectionHeading eyebrow="Vous aimerez aussi" title="Produits similaires" />
@@ -165,6 +165,6 @@ export default function ProductDetailsPage() {
           </Container>
         </section>
       )}
-    </>
+    </div>
   );
 }
