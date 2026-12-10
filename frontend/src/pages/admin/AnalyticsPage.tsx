@@ -79,8 +79,8 @@ export default function AnalyticsPage() {
         </div>
         <ul className="mt-6 grid gap-4 md:grid-cols-3">
           {methods.map((m) => (
-            <li key={m.method} className="flex items-center gap-4 rounded-3xl border border-gold/25 p-4">
-              <span className="flex size-11 items-center justify-center rounded-full bg-champagne text-gold-deep"><Icon name={PAYMENT_METHOD_ICONS[m.method]} /></span>
+            <li key={m.method} className="flex min-w-0 items-center gap-4 rounded-3xl border border-gold/25 p-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-champagne text-gold-deep"><Icon name={PAYMENT_METHOD_ICONS[m.method]} /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold">{PAYMENT_METHOD_LABELS[m.method]}</p>
                 <p className="text-xs text-brown/60">{formatCurrency(m.amount)}</p>

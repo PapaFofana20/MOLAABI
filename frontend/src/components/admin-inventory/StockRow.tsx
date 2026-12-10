@@ -36,7 +36,9 @@ export function StockRow({ product, categoryName, onChange }: StockRowProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 sm:justify-end">
+      {/* flex-wrap : sur un écran étroit, le bouton passe à la ligne plutôt que
+          de déborder de la carte. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
         <StockBadge stock={product.stock} />
         <button
           type="button"

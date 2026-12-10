@@ -17,7 +17,7 @@ import { Icon } from "./Icon";
 /** Carte lumineuse aux coins très arrondis, surface principale de l'administration. */
 export function AdminCard({ title, subtitle, icon, action, className, bodyClassName, children, as: Tag = "section" }: AdminCardProps) {
   return (
-    <Tag className={cn("rounded-[1.75rem] border border-gold/25 bg-ivory p-5 shadow-card sm:p-7", className)}>
+    <Tag className={cn("min-w-0 rounded-[1.75rem] border border-gold/25 bg-ivory p-5 shadow-card sm:p-7", className)}>
       {(title || action) && (
         <header className="mb-5 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
