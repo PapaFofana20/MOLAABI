@@ -3,6 +3,7 @@ import type { Order } from "@/types/order";
 import type { Category, Product } from "@/types/product";
 import { LOW_STOCK_THRESHOLD, ORDER_STATUS_LABELS } from "@/utils/constants";
 import { digits } from "@/utils/helpers";
+import { isPendingOrder } from "@/utils/orderStatus";
 
 const counted = (orders: Order[]) => orders.filter((o) => o.status !== "cancelled");
 const DAY = 86_400_000;
@@ -34,7 +35,7 @@ export const analyticsService = {
       ordersCount: orders.length,
       productsCount: products.length,
       customersCount: new Set(orders.map((o) => digits(o.customer.phone))).size,
-      pendingOrders: orders.filter((o) => o.status === "new" || o.status === "pending").length,
+      pendingOrders: orders.filter((o) => isPendingOrder(o.status)).length,
       outOfStock: active.filter((p) => p.stock === 0).length,
       lowStock: active.filter((p) => p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD).length,
       averageBasket: valid.length ? Math.round(totalRevenue / valid.length) : 0,

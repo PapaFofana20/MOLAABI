@@ -27,13 +27,12 @@ interface LogoProps {
  */
 export function Logo({ tone = "dark", size = "md", to = ROUTES.home, className }: LogoProps) {
   const { settings } = useSettings();
-  // Construit une URL absolue pour le logo
-  // Si le paramètre logoUrl est déjà une URL absolue, on l'utilise tel quel
-  // Sinon on construit l'URL à partir de l'origine courante + le chemin par défaut
-  const logoUrl = settings.logoUrl;
-  const src = logoUrl && logoUrl.startsWith('http') 
-    ? logoUrl 
-    : `${window.location.origin}/images/logo.png`;
+  // Le logo paramétré peut être une URL absolue, un chemin relatif ou une
+  // data URL (issue de l'import depuis les paramètres). Seul le cas « data: »
+  // était ignoré : le test `startsWith("http")` faisait retomber sur le logo
+  // par défaut, si bien qu'un logo téléversé n'apparaissait jamais.
+  const configured = (settings.logoUrl || "").trim();
+  const src = configured || "/images/logo.png";
 
   const imageSize =
     size === "xl"

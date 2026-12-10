@@ -5,6 +5,7 @@ import { mapCategory, toCategoryRow } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { authenticateToken, requireAdminRole } from "../middleware/authMiddleware.js";
 import { validate, categorySchema } from "../middleware/validateMiddleware.js";
+import { isUuid } from "../middleware/validateParams.js";
 
 const router = Router();
 
@@ -41,14 +42,27 @@ router.delete(
   authenticateToken,
   requireAdminRole,
   asyncHandler(async (req, res) => {
-    const { data: products } = await supabase
+    if (!isUuid(req.params.id)) return res.status(400).json({ error: "Identifiant invalide" });
+    const { data: products, error: readError } = await supabase
       .from("products")
       .select("id")
       .eq("category_id", req.params.id)
       .limit(1);
+    if (readError) {
+      console.error("[Categories] Usage check failed:", readError.code, readError.message);
+      return res.status(500).json({ error: "Impossible de supprimer la catégorie." });
+    }
     if (products?.length) return res.status(409).json({ error: "Catégorie encore utilisée par des produits." });
-    const { error } = await supabase.from("categories").delete().eq("id", req.params.id);
-    if (error) return res.status(500).json({ error: "Impossible de supprimer la catégorie." });
+    const { data: deleted, error } = await supabase
+      .from("categories")
+      .delete()
+      .eq("id", req.params.id)
+      .select("id");
+    if (error) {
+      console.error("[Categories] Delete failed:", error.code, error.message);
+      return res.status(500).json({ error: "Impossible de supprimer la catégorie." });
+    }
+    if (!deleted?.length) return res.status(404).json({ error: "Catégorie introuvable" });
     res.status(204).end();
   }),
 );

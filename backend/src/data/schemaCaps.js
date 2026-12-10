@@ -27,16 +27,27 @@ function writeCached(key, present) {
   capabilities.set(key, { present, expires: present ? Infinity : Date.now() + NEGATIVE_TTL_MS });
 }
 
+/**
+ * Colonne présente ? Seul l'erreur Postgres `42703` (undefined_column) prouve
+ * son absence. Une panne réseau ou un défaut de droits ne doit pas désactiver
+ * la fonctionnalité : retourner `false` à tort faisait cesser d'écrire
+ * `history` et `category_id` pendant 60 s.
+ */
 export async function hasColumn(table, column) {
   const key = `${table}.${column}`;
   const cached = readCached(key);
   if (cached !== null) return cached;
 
   const { error } = await supabase.from(table).select(column).limit(1);
-  const present = !error;
-  writeCached(key, present);
+  const present = !error || error.code !== "42703";
   if (!present) {
+    writeCached(key, false);
     console.warn(`[SchemaCaps] Colonne ${key} absente — appliquer la migration 20261208000000.`);
+  } else if (error) {
+    // Erreur transitoire : on ne mémorise rien pour re-tester au prochain appel.
+    console.warn(`[SchemaCaps] Vérification de ${key} impossible (${error.code ?? "?"}) : fonctionnalité maintenue.`);
+  } else {
+    writeCached(key, true);
   }
   return present;
 }
@@ -48,11 +59,16 @@ export async function hasTable(table) {
   if (cached !== null) return cached;
 
   const { error } = await supabase.from(table).select("*").limit(1);
-  // 42P01 = relation inexistante ; 42501 = droits manquants (la table existe).
-  const present = !error || error.code === "42501";
-  writeCached(key, present);
+  // Seul `42P01` prouve que la table n'existe pas ; `42501` signifie que les
+  // droits manquent mais que la table est bien là.
+  const present = !error || error.code !== "42P01";
   if (!present) {
+    writeCached(key, false);
     console.warn(`[SchemaCaps] Table ${table} absente — appliquer la migration 20261208000001.`);
+  } else if (error) {
+    console.warn(`[SchemaCaps] Vérification de la table ${table} impossible (${error.code ?? "?"}) : fonctionnalité maintenue.`);
+  } else {
+    writeCached(key, true);
   }
   return present;
 }

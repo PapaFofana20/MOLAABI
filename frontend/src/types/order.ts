@@ -59,4 +59,6 @@ export interface CheckoutInput {
   customer: OrderCustomer;
   delivery: DeliveryAddress;
   paymentMethod: PaymentMethod;
+  /** Champ piège anti-robot : doit rester vide pour un humain. */
+  website?: string;
 }

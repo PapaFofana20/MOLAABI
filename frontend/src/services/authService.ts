@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from "@/utils/constants";
 import { apiUrl } from "./apiConfig";
-import { clearSensitiveStores, createPersistedStore } from "./storage";
+import { clearSensitiveStores, createMemoryStore } from "./storage";
 
 export interface AdminSession {
   token: string;
@@ -19,23 +19,27 @@ interface LoginResponse {
   role?: string;
 }
 
-const store = createPersistedStore<AdminSession | null>(
-  STORAGE_KEYS.session,
-  () => null,
-  (raw) => {
-    if (!raw || typeof raw !== "object") return null;
-    const row = raw as Record<string, unknown>;
-    if (typeof row.token !== "string" || !row.token.trim()) return null;
-    return {
-      token: row.token,
-      identifier: typeof row.identifier === "string" ? row.identifier : "",
-      name: typeof row.name === "string" ? row.name : "Administrateur",
-      role: typeof row.role === "string" ? row.role : undefined,
-      signedAt: typeof row.signedAt === "string" ? row.signedAt : new Date().toISOString(),
-      expiresAt: typeof row.expiresAt === "string" ? row.expiresAt : new Date().toISOString(),
-    };
-  },
-);
+/**
+ * Session administrateur gardée EN MÉMOIRE uniquement.
+ *
+ * Le jeton d'accès ne doit jamais être écrit dans `localStorage` : il y serait
+ * lisible par n'importe quel script de la page (exfiltration par XSS). La
+ * session est restaurée après rechargement par `bootstrap()` grâce au cookie
+ * httpOnly de rafraîchissement — l'utilisateur ne voit aucune différence.
+ */
+const store = createMemoryStore<AdminSession | null>(() => null);
+
+/**
+ * Purge l'ancienne session persistée en clair par les versions précédentes.
+ * Sans cela, un jeton valide resterait stocké indéfiniment sur les postes déjà
+ * utilisés.
+ */
+try {
+  window.localStorage.removeItem(STORAGE_KEYS.session);
+} catch {
+  /* stockage indisponible (navigation privée stricte) */
+}
+
 const REFRESH_MARGIN_MS = 60_000;
 
 /** Erreur d'authentification portant le statut HTTP (401 = session refusée). */
@@ -185,7 +189,12 @@ async function isAuthenticated(): Promise<boolean> {
 async function logout(): Promise<void> {
   try {
     // Le cookie suffit à révoquer la session : aucun token requis.
-    await post("/api/auth/logout", {});
+    const response = await post("/api/auth/logout", {});
+    if (!response.ok) {
+      // Ne pas masquer un échec serveur : si le cookie n'a pas été effacé, la
+      // session peut se restaurer au prochain chargement.
+      console.warn(`[Auth] Révocation serveur en échec (${response.status}).`);
+    }
   } catch {
     /* déconnexion locale toujours appliquée */
   } finally {

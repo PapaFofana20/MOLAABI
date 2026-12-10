@@ -50,7 +50,7 @@ function toState(p: ProductInput | undefined, firstCategory: string): FormState 
     salePrice: p?.salePrice != null ? String(p.salePrice) : "",
     categoryId: p?.categoryId ?? firstCategory,
     // Le formulaire raisonne en statut ; une quantité > 0 correspond à « en stock ».
-    stock: p ? (p.stock > 0 ? "en_stock" : "rupture_stock") : "en_stock",
+    stock: p ? ((p.stock ?? 0) > 0 ? "en_stock" : "rupture_stock") : "en_stock",
     sku: p?.sku ?? "",
     images: p?.images ?? [],
     status: p?.status ?? "draft",
@@ -94,14 +94,14 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
     // nouveau produit « en stock », on envoie la quantité technique dédiée :
     // aucun nombre n'est saisi ni affiché, seul le statut fait foi.
     const stockStatus = form.stock.trim();
-    const stock =
-      stockStatus === "rupture_stock"
-        ? 0
-        : stockStatus === "en_stock"
-          ? initial && initial.stock > 0
-            ? initial.stock
-            : IN_STOCK_QUANTITY
-          : Number(form.stock);
+    const nextInStock = stockStatus !== "rupture_stock";
+    // `stock` n'est transmis QUE si l'administrateur a changé le statut. Sinon
+    // la valeur figée au montage de la fiche écrasait les décrements de stock
+    // survenus entre-temps (survente).
+    const initialStock = initial?.stock ?? 0;
+    const initialInStock = initial ? initialStock > 0 : null;
+    const stockChanged = initialInStock === null || initialInStock !== nextInStock;
+    const stock = nextInStock ? (initialStock > 0 ? initialStock : IN_STOCK_QUANTITY) : 0;
     const notes = form.notes.split(",").map((n) => n.trim()).filter(Boolean);
 
     const nameLength = form.name.trim().length;
@@ -133,19 +133,22 @@ export function ProductForm({ initial, categories, submitting, onSubmit, onCance
     }
     onSubmit({
       name: form.name.trim(),
-      shortDescription: form.shortDescription.trim() || undefined,
-      description: form.description.trim() || undefined,
+      // Chaîne vide = vider le champ. `undefined` aurait été supprimé par
+      // JSON.stringify et l'ancienne valeur serait restée en base ; `null`
+      // échouerait sur une colonne NOT NULL.
+      shortDescription: form.shortDescription.trim(),
+      description: form.description.trim(),
       price,
       salePrice: hasSale ? sale : null,
       categoryId: form.categoryId,
-      stock,
-      sku: form.sku.trim() || undefined,
+      ...(stockChanged ? { stock } : {}),
+      sku: form.sku.trim(),
       images: form.images,
       status: form.status,
       isNew: form.isNew,
       isBestSeller: form.isBestSeller,
-      volume: form.volume.trim() || undefined,
-      notes: notes.length > 0 ? notes : undefined,
+      volume: form.volume.trim(),
+      notes,
     });
   };
 

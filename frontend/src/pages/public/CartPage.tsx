@@ -44,8 +44,8 @@ export default function CartPage() {
                 <OrderSummary
                   lines={cart.lines}
                   subtotal={cart.subtotal}
-                  shipping={cart.shipping}
-                  total={cart.total}
+                  // Les frais dépendent de la zone de livraison, connue seulement
+                  // à l'étape suivante : on ne montre aucun montant provisoire.
                   remainingForFreeShipping={cart.remainingForFreeShipping}
                 >
                   <Button to={ROUTES.checkout} size="lg" fullWidth iconRight="arrow_forward">Passer commande</Button>

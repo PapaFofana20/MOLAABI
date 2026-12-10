@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useOrders } from "@/hooks/useOrders";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
+import { isPendingOrder } from "@/utils/orderStatus";
 
 const items = [
   { label: "Tableau de bord", icon: "dashboard", to: ROUTES.admin.dashboard, end: true },
@@ -27,7 +28,8 @@ export function AdminSidebar({ onNavigate, className }: AdminSidebarProps) {
   const { logout } = useAuth();
   const { orders } = useOrders();
   const navigate = useNavigate();
-  const pending = orders.filter((o) => o.status === "new").length;
+  // Même définition que la barre supérieure et les statistiques.
+  const pending = orders.filter((o) => isPendingOrder(o.status)).length;
 
   return (
     <div className={cn("flex h-full flex-col rounded-[2rem] border border-gold/25 bg-ivory p-5 shadow-card", className)}>

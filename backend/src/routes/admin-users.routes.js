@@ -6,6 +6,7 @@ import { supabase } from "../data/store.js";
 import { mapAdmin } from "../mappers/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { validate, adminUserSchema } from "../middleware/validateMiddleware.js";
+import { isUuid } from "../middleware/validateParams.js";
 
 const router = Router();
 const { hash } = bcrypt;
@@ -64,6 +65,11 @@ router.delete(
     if (req.params.id === req.user?.adminId) {
       return res.status(400).json({ error: "Impossible de supprimer son propre compte." });
     }
+    // Sans ce garde-fou, un identifiant non UUID atteignait Postgres (22P02)
+    // et produisait un 500 au lieu d'un 400.
+    if (!isUuid(req.params.id)) {
+      return res.status(400).json({ error: "Identifiant invalide" });
+    }
 
     // Garde-fou : sans compte administrateur ni compte de secours configuré,
     // le back-office deviendrait définitivement inaccessible.
@@ -91,8 +97,13 @@ router.delete(
       }
     }
 
-    const { error } = await supabase.from("admin_users").delete().eq("id", req.params.id);
+    const { data: deleted, error } = await supabase
+      .from("admin_users")
+      .delete()
+      .eq("id", req.params.id)
+      .select("id");
     if (error) return res.status(500).json({ error: "Impossible de supprimer le compte." });
+    if (!deleted?.length) return res.status(404).json({ error: "Compte introuvable." });
     res.status(204).end();
   }),
 );

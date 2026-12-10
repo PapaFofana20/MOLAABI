@@ -21,6 +21,7 @@ const PAGE_LABELS: Record<string, string> = {
   [ROUTES.admin.inventory]: "Stocks",
   [ROUTES.admin.analytics]: "Statistiques",
   [ROUTES.admin.settings]: "Paramètres",
+  [ROUTES.admin.administrateurs]: "Administrateurs",
 };
 
 /** Assemble le titre affiché dans l'onglet du navigateur. */
@@ -38,6 +39,9 @@ export function getPageLabel(pathname: string): string {
   if (path.startsWith("/produit/")) return "Produit";
   if (path.startsWith("/categorie/")) return "Collection";
   if (path.startsWith("/commande/confirmation/")) return "Commande confirmée";
+  // /commande/<numero>/recu : sans cette branche, l'onglet affichait
+  // « Page introuvable » sur un reçu pourtant valide.
+  if (/^\/commande\/[^/]+\/recu$/.test(path)) return "Reçu";
   if (path.startsWith("/admin/commandes/")) return "Commande";
   if (path.startsWith("/admin/produits/")) return "Produit";
 

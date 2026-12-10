@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { useSettings } from "@/hooks/useSettings";
 import { type InfoModalKey } from "@/locales/fr";
@@ -60,6 +61,47 @@ export function PublicFooter() {
                   <li className="flex gap-2.5"><Icon name="call" className="shrink-0 text-[20px] text-gold" /><a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="transition-colors hover:text-gold">Tel : {settings.phone}</a></li>
                   <li className="flex gap-2.5"><Icon name="mail" className="shrink-0 text-[20px] text-gold" /><a href={`mailto:${settings.email}`} className="transition-colors hover:text-gold">{settings.email}</a></li>
                 </ul>
+
+                {/* Les réseaux et le WhatsApp sont saisissables dans les
+                    paramètres : ils étaient enregistrés mais jamais affichés. */}
+                {(settings.instagram || settings.facebook || settings.tiktok || settings.whatsapp) && (
+                  <ul className="mt-4 flex items-center gap-2.5">
+                    {settings.whatsapp && (
+                      <li>
+                        <a
+                          href={`https://wa.me/${settings.whatsapp.replace(/[^\d]/g, "")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Nous écrire sur WhatsApp"
+                          className="flex size-9 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-brown"
+                        >
+                          <SocialIcon network="whatsapp" className="size-4" />
+                        </a>
+                      </li>
+                    )}
+                    {settings.instagram && (
+                      <li>
+                        <a href={settings.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex size-9 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-brown">
+                          <SocialIcon network="instagram" className="size-4" />
+                        </a>
+                      </li>
+                    )}
+                    {settings.facebook && (
+                      <li>
+                        <a href={settings.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex size-9 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-brown">
+                          <SocialIcon network="facebook" className="size-4" />
+                        </a>
+                      </li>
+                    )}
+                    {settings.tiktok && (
+                      <li>
+                        <a href={settings.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="flex size-9 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-brown">
+                          <SocialIcon network="tiktok" className="size-4" />
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                )}
               </div>
 
               <div className="border-t border-gold/20 pt-10 lg:border-t-0 lg:pt-0 lg:col-span-3">

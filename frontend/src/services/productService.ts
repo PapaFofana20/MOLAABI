@@ -2,7 +2,7 @@ import { seedCategories } from "@/data/categories";
 import type { Category, Product, ProductCollection, ProductInput, ProductSort, ProductStatus } from "@/types/product";
 import { STORAGE_KEYS } from "@/utils/constants";
 import { slugify, uid } from "@/utils/helpers";
-import { ApiError, apiJson } from "./api";
+import { ApiError, apiJson, apiJsonAll } from "./api";
 import { type LoadState, productLoad } from "./loadingState";
 import { type PersistedStore, createPersistedStore } from "./storage";
 
@@ -123,8 +123,10 @@ export function loadProducts(force = false): Promise<void> {
   loadPromise = (async () => {
     try {
       const [products, categories] = await Promise.all([
-        apiJson<unknown[]>("/api/products", { auth: false }),
-        apiJson<unknown[]>("/api/categories", { auth: false }),
+        // `apiJsonAll` parcourt toutes les pages : un appel unique était
+        // silencieusement plafonné à 50 produits publiés côté backend.
+        apiJsonAll<unknown>("/api/products", { auth: false }),
+        apiJsonAll<unknown>("/api/categories", { auth: false }),
       ]);
       if (Array.isArray(products)) {
         const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
@@ -163,9 +165,8 @@ export function loadAdminProducts(force = false): Promise<void> {
   adminLoadPromise = (async () => {
     try {
       const [products, categories] = await Promise.all([
-        // limit=200 : borne maximale du backend, sinon la liste admin était tronquée à 50.
-        apiJson<unknown[]>("/api/admin/products?limit=200", { auth: true }),
-        apiJson<unknown[]>("/api/categories", { auth: false }),
+        apiJsonAll<unknown>("/api/admin/products", { auth: true }),
+        apiJsonAll<unknown>("/api/categories", { auth: false }),
       ]);
       if (Array.isArray(products)) {
         const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
@@ -254,7 +255,6 @@ export const productSelectors = {
 export const productService = {
   store,
   categoryStore,
-  categories: seedCategories as Category[],
   loadProducts,
   reloadProducts,
   loadAdminProducts,
@@ -291,8 +291,9 @@ export const productService = {
         // Le backend exige un slug ; il le régénère de toute façon s'il manque.
         slug: slugify(input.name) || uid("prod"),
         salePrice: input.salePrice == null ? null : input.salePrice,
-        notes: input.notes || [],
-        volume: input.volume || null,
+        notes: input.notes ?? [],
+        // Chaîne vide plutôt que null : robuste à une colonne NOT NULL.
+        volume: input.volume ?? "",
       }),
     });
     const product = normalizeProduct(created);
@@ -343,12 +344,5 @@ export const productService = {
 
   async setStock(id: string, stock: number): Promise<void> {
     await this.update(id, { stock: Math.max(0, Math.floor(stock)) });
-  },
-
-  /** Ajustement local uniquement (l'API reste la source de vérité). */
-  applyStockDelta(id: string, delta: number): void {
-    store.set((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, stock: Math.max(0, p.stock + delta) } : p)),
-    );
   },
 };

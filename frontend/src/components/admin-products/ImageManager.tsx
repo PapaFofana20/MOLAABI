@@ -146,10 +146,10 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
               )}
               <div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-1">
                 <div className="flex gap-1">
-                  <button type="button" className={iconBtn} onClick={() => move(i, i - 1)} disabled={i === 0} aria-label="Déplacer vers le début">
+                  <button type="button" className={iconBtn} onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Déplacer l'image ${i + 1} d'un rang vers la gauche`}>
                     <Icon name="chevron_left" className="text-[18px]" />
                   </button>
-                  <button type="button" className={iconBtn} onClick={() => move(i, i + 1)} disabled={i === images.length - 1} aria-label="Déplacer vers la fin">
+                  <button type="button" className={iconBtn} onClick={() => move(i, i + 1)} disabled={i === images.length - 1} aria-label={`Déplacer l'image ${i + 1} d'un rang vers la droite`}>
                     <Icon name="chevron_right" className="text-[18px]" />
                   </button>
                 </div>

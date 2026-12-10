@@ -1,6 +1,6 @@
 import type { CheckoutInput, Order, OrderItem, OrderStatus, PaymentStatus } from "@/types/order";
 import { STORAGE_KEYS } from "@/utils/constants";
-import { ApiError, apiJson } from "./api";
+import { ApiError, apiJson, apiJsonAll } from "./api";
 import { orderLoad } from "./loadingState";
 import { createPersistedStore, registerSensitiveClear } from "./storage";
 
@@ -118,9 +118,9 @@ export function loadOrders(force = false): Promise<void> {
   orderLoad.set({ loading: true, loaded: false, error: null });
   loadPromise = (async () => {
     try {
-      // limit=200 : borne maximale acceptée par le backend. Sans ce paramètre,
-      // le dashboard et les compteurs ne voyaient que les 50 dernières commandes.
-      const data = await apiJson<unknown[]>("/api/orders?limit=200");
+      // Toutes les pages : le backend plafonne `limit` à 200 et le tableau de
+      // bord calculait son chiffre d'affaires sur ce seul lot.
+      const data = await apiJsonAll<unknown>("/api/orders");
       if (Array.isArray(data)) {
         const normalized = data.map(normalizeOrder).filter((o): o is Order => o !== null);
         store.set(normalized);
@@ -170,6 +170,8 @@ export const orderService = {
         },
         paymentMethod: input.paymentMethod,
         items: items.map((it) => ({ productId: it.productId, quantity: it.quantity })),
+        // Champ piège : transmis tel quel, vide pour un humain.
+        website: input.website || undefined,
       }),
     });
     const order = normalizeOrder(created);

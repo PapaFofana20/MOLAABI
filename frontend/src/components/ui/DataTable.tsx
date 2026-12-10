@@ -22,8 +22,12 @@ interface DataTableProps<T> {
 
 /**
  * Tableau responsive : table classique dès `md`, cartes empilées sur mobile
- * (aucun défilement horizontal). Les lignes cliquables sont aussi activables
- * au clavier (Entrée / Espace).
+ * (aucun défilement horizontal).
+ *
+ * Les lignes sont activables au clavier (Entrée / Espace) mais ne portent
+ * volontairement PAS `role="button"` : ce rôle sur un `<tr>` supprimait la
+ * sémantique de ligne/tableau pour les lecteurs d'écran, et imbriquait les
+ * boutons d'action dans un contrôle interactif.
  */
 export function DataTable<T>({ rows, columns, rowKey, actions, onRowClick, caption }: DataTableProps<T>) {
   const [first, ...rest] = columns;
@@ -40,8 +44,7 @@ export function DataTable<T>({ rows, columns, rowKey, actions, onRowClick, capti
         }
       : undefined,
     tabIndex: clickable ? 0 : undefined,
-    role: clickable ? "button" : undefined,
-    "aria-label": clickable ? `${caption} : ${rowKey(row)}` : undefined,
+    "aria-label": clickable ? `${caption} : ${rowKey(row)} — appuyez sur Entrée pour ouvrir` : undefined,
   });
 
   return (

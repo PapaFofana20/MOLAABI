@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useOrders } from "@/hooks/useOrders";
 import { useAuth } from "@/hooks/useAuth";
+import { isPendingOrder } from "@/utils/orderStatus";
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/constants";
 
@@ -24,7 +26,7 @@ export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [confirmLogout, setConfirmLogout] = useState(false);
-  const pending = orders.filter((o) => o.status === "new" || o.status === "pending").length;
+  const pending = orders.filter((o) => isPendingOrder(o.status)).length;
 
   const handleLogout = () => {
     logout();
@@ -113,39 +115,17 @@ export function AdminTopbar({ onMenu }: { onMenu: () => void }) {
         </nav>
       </header>
 
-      {/* Pop-up de confirmation de déconnexion */}
-      {confirmLogout && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-brown/90 backdrop-blur-sm"
-          onClick={closeConfirmLogout}
-        >
-          <div
-            className="bg-ivory rounded-3xl p-8 w-full max-w-md shadow-lift"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="mb-2 font-serif text-2xl text-brown">Déconnexion</h2>
-            <p className="mb-8 text-[13px] text-brown/70">
-              Voulez-vous vraiment vous déconnecter du tableau de bord ?
-            </p>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={closeConfirmLogout}
-                className="flex-1 py-3 rounded-xl border border-gold/30 bg-ivory text-brown text-sm font-semibold hover:bg-champagne transition-colors"
-              >
-                Non
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex-1 py-3 rounded-xl border border-brown bg-brown text-ivory text-sm font-semibold hover:bg-gold-deep hover:border-gold-deep transition-colors"
-              >
-                Oui
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Confirmation de déconnexion : ConfirmDialog (role=dialog, aria-modal,
+          piège de focus, Échap) au lieu d'une surcouche maison. */}
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Déconnexion"
+        description="Voulez-vous vraiment vous déconnecter du tableau de bord ?"
+        confirmLabel="Se déconnecter"
+        cancelLabel="Annuler"
+        onConfirm={handleLogout}
+        onCancel={closeConfirmLogout}
+      />
     </>
   );
 }

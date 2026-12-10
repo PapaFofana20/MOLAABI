@@ -69,12 +69,33 @@ export default function CustomCoffretPage() {
 
   const addSelection = () => {
     if (count < MIN_ITEMS) return;
-    selected.forEach((product) => addItem(product, 1));
+    // Le résultat de `addItem` était ignoré : un produit indisponible ou déjà
+    // au maximum de stock était sauté en silence, tandis que le message
+    // annonçait que tout le coffret avait été ajouté.
+    const unavailable: string[] = [];
+    const capped: string[] = [];
+    for (const product of selected) {
+      const result = addItem(product, 1);
+      if (result === "unavailable") unavailable.push(product.name);
+      else if (result === "limit") capped.push(product.name);
+    }
+
+    if (unavailable.length === selected.length) {
+      toast({ title: "Coffret indisponible", description: "Aucun des produits sélectionnés n'est en stock.", icon: "error" });
+      return;
+    }
+
+    // La sélection est vidée : un second clic ajoutait auparavant toute la
+    // composition une deuxième fois.
+    setSelection({});
     setAdded(true);
     toast({
       title: "Coffret ajouté au panier",
-      description: "Les produits de votre composition ont été ajoutés.",
-      icon: "check_circle",
+      description:
+        unavailable.length || capped.length
+          ? `Ajouté avec ajustement : ${[...unavailable, ...capped].join(", ")} indisponible(s) ou plafonné(s) par le stock.`
+          : "Les produits de votre composition ont été ajoutés.",
+      icon: unavailable.length || capped.length ? "info" : "check_circle",
     });
   };
 

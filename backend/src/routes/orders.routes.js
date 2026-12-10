@@ -137,7 +137,11 @@ const effectivePrice = (product) => {
 
 /** Création publique d'une commande. Les prix sont toujours recalculés côté serveur. */
 router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, res) => {
-  const { customer, delivery, paymentMethod, items } = req.body;
+  const { customer, delivery, paymentMethod, items, website } = req.body;
+  // Champ piège invisible pour l'utilisateur (rempli uniquement par les robots).
+  // Réponse volontairement identique à une erreur de validation pour ne pas
+  // guider l'automate.
+  if (website) return res.status(400).json({ error: "Données invalides" });
   const ids = [...new Set(items.map((it) => it.productId))];
 
   // Idempotence : un double-clic ou un retry réseau renvoie la commande déjà
@@ -156,6 +160,14 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
       });
     }
     const reserved = await reserveIdempotent(idempotencyKey);
+    // `false` : une requête concurrente détient la clé. Sans ce refus explicite,
+    // les deux requêtes poursuivaient la création et produisaient un doublon
+    // (fenêtre entre le SELECT ci-dessus et l'INSERT de réservation).
+    if (reserved === false) {
+      return res.status(409).json({
+        error: "Cette commande est en cours de traitement. Patientez avant de réessayer.",
+      });
+    }
     idempotencyEnabled = reserved === true;
   }
 
@@ -211,7 +223,11 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
   if (declaredFee === null) {
     return fail(400, { error: "Zone de livraison inconnue." });
   }
-  const shippingFee = !settings || subtotal >= threshold ? 0 : declaredFee;
+  // Livraison offerte uniquement si un seuil est réellement configuré et
+  // atteint. Sans ligne `settings`, on facture la zone : une table supprimée
+  // ne doit pas rendre toutes les livraisons gratuites.
+  const hasThreshold = Boolean(settings) && threshold > 0;
+  const shippingFee = hasThreshold && subtotal >= threshold ? 0 : declaredFee;
   const total = subtotal + shippingFee;
   const now = new Date().toISOString();
 
@@ -304,7 +320,10 @@ router.get(
       .select("*, order_items(*)")
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
-    if (error) return res.status(500).json({ error: "Impossible de charger les commandes." });
+    if (error) {
+      console.error("[Orders] List failed:", error.code, error.message);
+      return res.status(500).json({ error: "Impossible de charger les commandes." });
+    }
     res.json(
       (data || []).map((row) => mapOrder(row, row.order_items || [])),
     );
@@ -363,7 +382,16 @@ router.patch(
         patch.history = [...history, { status: req.body.status, at: patch.updated_at }];
       }
 
-      const { data: items } = await supabase.from("order_items").select("*").eq("order_id", order.id);
+      // Une lecture en échec ne doit jamais être confondue avec « commande sans
+      // article » : sans ce garde-fou, une annulation ne restaurait aucun stock.
+      const { data: items, error: itemsReadError } = await supabase
+        .from("order_items")
+        .select("*")
+        .eq("order_id", order.id);
+      if (itemsReadError) {
+        console.error("[Orders] Cannot read items before status change:", itemsReadError.message);
+        return res.status(500).json({ error: "Impossible de mettre à jour la commande." });
+      }
       orderItems = items || [];
 
       if (req.body.status === "cancelled" && order.status !== "cancelled") {

@@ -15,6 +15,8 @@ export interface CheckoutFormValues {
   address: string;
   instructions: string;
   paymentMethod: PaymentMethod;
+  /** Champ piège invisible anti-robot (doit rester vide). */
+  website: string;
 }
 
 export type CheckoutErrors = Partial<Record<keyof CheckoutFormValues, string>> & {
@@ -57,6 +59,21 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
       className="space-y-10"
     >
       {errors.form && <p role="alert" className="error-banner rounded-xl p-3 text-sm font-semibold">{errors.form}</p>}
+
+      {/* Piège anti-robot : hors écran et hors du parcours clavier. Un humain
+          ne le voit ni ne le remplit ; le backend rejette toute valeur. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
+        <label htmlFor={`${id}-website`}>Site web</label>
+        <input
+          id={`${id}-website`}
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={values.website}
+          onChange={(e) => onChange("website", e.target.value)}
+        />
+      </div>
       <Section number="01" title="Vos coordonnées">
         <div className="grid gap-5 sm:grid-cols-2">
           <TextInput label="Prénom" name="firstName" autoComplete="given-name" maxLength={80} value={values.firstName} error={errors.firstName} onChange={(e) => onChange("firstName", e.target.value)} />
@@ -103,7 +120,11 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
         <PaymentMethodPicker value={values.paymentMethod} available={availableMethods} onChange={(m) => onChange("paymentMethod", m)} />
         {errors.paymentMethod && <p role="alert" className="mt-3 text-xs font-semibold text-brown">{errors.paymentMethod}</p>}
         <p className="mt-4 text-[13px] leading-relaxed text-brown/60">
-          Démonstration : le paiement est simulé, aucune transaction réelle n'est déclenchée.
+          {/* Aucun prestataire de paiement n'est branché : ne jamais laisser
+              croire à un débit en ligne. */}
+          {values.paymentMethod === "cash_on_delivery"
+            ? "Vous réglerez votre commande à la livraison. Aucun paiement n'est demandé en ligne."
+            : "Aucun débit n'a lieu sur le site : notre équipe vous transmet les instructions de paiement par téléphone ou WhatsApp après confirmation de la commande."}
         </p>
       </Section>
     </form>

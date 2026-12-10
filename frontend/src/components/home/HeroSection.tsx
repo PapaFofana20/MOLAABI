@@ -2,22 +2,36 @@ import { useEffect, useState } from "react";
 import { IMAGES } from "@/assets/images";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 import { ROUTES } from "@/utils/constants";
 
 const HERO_SLIDE_INTERVAL_MS = 5000;
 
+/** L'utilisateur a-t-il demandé à limiter les animations ? */
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+}
+
 export function HeroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   const slides = IMAGES.heroSlides;
 
   useEffect(() => {
+    // Pas de rotation si l'utilisateur l'a désactivée, s'il l'a mise en pause,
+    // ou si l'onglet est masqué. WCAG 2.2.2 : un contenu qui change seul doit
+    // pouvoir être arrêté.
+    if (!playing) return;
+
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slides.length);
+      if (document.visibilityState === "visible") {
+        setActiveIndex((prev) => (prev + 1) % slides.length);
+      }
     }, HERO_SLIDE_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
-  }, [slides.length]);
+  }, [playing, slides.length]);
 
   return (
     <section className="relative isolate overflow-hidden bg-ivory lg:bg-champagne" aria-labelledby="hero-title">
@@ -35,6 +49,17 @@ export function HeroSection() {
         ))}
         <div className="absolute inset-0 bg-gradient-to-t from-ivory via-ivory/10 to-transparent lg:bg-gradient-to-r lg:from-ivory/85 lg:via-ivory/30 lg:to-transparent" />
       </div>
+
+      {/* Contrôle de pause : exigé dès qu'un contenu défile automatiquement. */}
+      <button
+        type="button"
+        onClick={() => setPlaying((value) => !value)}
+        aria-pressed={!playing}
+        aria-label={playing ? "Mettre le diaporama en pause" : "Reprendre le diaporama"}
+        className="absolute right-4 top-4 z-20 flex size-10 items-center justify-center rounded-full bg-ivory/80 text-brown shadow-soft backdrop-blur transition-colors hover:bg-gold hover:text-brown sm:right-6 sm:top-6"
+      >
+        <Icon name={playing ? "pause" : "play_arrow"} className="text-[20px]" />
+      </button>
 
       <Container className="relative flex min-h-[700px] flex-col justify-end pb-14 pt-[380px] lg:min-h-[580px] lg:justify-center lg:py-10">
         <div className="max-w-[50rem]">

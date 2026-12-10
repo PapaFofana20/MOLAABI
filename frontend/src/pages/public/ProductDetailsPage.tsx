@@ -8,11 +8,13 @@ import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useProducts } from "@/hooks/useProducts";
+import { useSettings } from "@/hooks/useSettings";
 import { ROUTES } from "@/utils/constants";
 
 export default function ProductDetailsPage() {
@@ -20,12 +22,28 @@ export default function ProductDetailsPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const { isAuthenticated } = useAuth();
-  const { getBySlug, categories, getRelated } = useProducts();
+  const { getBySlug, categories, getRelated, loading } = useProducts();
   const { addItem } = useCart();
+  const { settings } = useSettings();
   const [quantity, setQuantity] = useState(1);
 
   const product = getBySlug(slug);
   const isPreview = !!product && product.status !== "published" && isAuthenticated;
+
+  // Sur une visite à froid (cache vide, navigation privée, lien partagé), le
+  // catalogue est encore en cours de chargement : sans ce garde-fou, une URL
+  // produit valide affichait « Ce produit n'est pas disponible ».
+  if (loading && !product) {
+    return (
+      <Container className="py-24">
+        <div role="status" aria-live="polite" className="mx-auto max-w-xl space-y-4">
+          <Skeleton className="h-10 w-2/3" />
+          <Skeleton className="h-4 w-1/3" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </Container>
+    );
+  }
 
   if (!product || (product.status !== "published" && !isAuthenticated)) {
     return (
@@ -130,10 +148,19 @@ export default function ProductDetailsPage() {
               <dd className="text-brown">{soldOut ? "Épuisé" : "En stock"}</dd>
             </dl>
 
+            {/* Texte libre saisi dans les paramètres, jusqu'ici jamais affiché. */}
+            {settings.deliveryInfo && (
+              <p className="mt-6 border-t border-gold/30 pt-6 text-[13px] leading-relaxed text-brown/70">
+                {settings.deliveryInfo}
+              </p>
+            )}
+
             <ul className="mt-8 grid gap-3 sm:grid-cols-3">
               {[
                 { icon: "local_shipping", text: "Livraison soignée" },
-                { icon: "lock", text: "Paiement sécurisé" },
+                // « Paiement sécurisé » laissait croire à un paiement en ligne
+                // effectif, alors qu'aucun prestataire n'est branché.
+                { icon: "person_off", text: "Sans compte requis" },
                 { icon: "redeem", text: "Écrin cadeau" },
               ].map((i) => (
                 <li key={i.text} className="flex items-center gap-2.5 bg-champagne/60 px-4 py-3 text-[13px] text-brown">

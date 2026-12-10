@@ -8,45 +8,11 @@ export const navLinks = [
   { label: "Contact", to: ROUTES.contact },
 ];
 
-export const announcements = [
-  { icon: "local_shipping", text: "Livraison offerte dès 50 000 FCFA d'achat" },
-  { icon: "auto_awesome", text: "Nouveauté : Santal Éclat n°3, notre signature, est arrivé" },
-  { icon: "redeem", text: "Offres spéciales sur une sélection de parfums et coffrets" },
-];
-
 export const benefits = [
   { icon: "local_shipping", title: "Livraison soignée", text: "Dakar sous 24–48 h, régions sous 5 jours" },
   { icon: "diamond", title: "Sélection premium", text: "Des créations choisies avec exigence" },
   { icon: "verified", title: "Qualité garantie", text: "Matières nobles, authenticité certifiée" },
-  { icon: "lock", title: "Paiement sécurisé", text: "Paiement à la livraison" },
-];
-
-export const testimonials = [
-  {
-    quote: "J'ai découvert MOLAABI grâce à une amie et je ne regrette absolument pas. Les produits sont de qualité, les senteurs sont agréables et apportent une véritable touche de raffinement à mon intérieur. C'est exactement ce que je recherchais.",
-    author: "Aminata S.",
-    place: "Dakar",
-  },
-  {
-    quote: "MOLAABI a complètement changé ma façon de parfumer mon intérieur. Les Snow Flakes diffusent une ambiance tellement agréable. J'apprécie particulièrement la qualité des produits et le soin apporté à leur présentation.",
-    author: "Fatou D.",
-    place: "Almadies, Dakar",
-  },
-  {
-    quote: "J'ai particulièrement apprécié l'encensoir artisanal en terre cuite. Il est magnifique, authentique et apporte une belle touche décorative à mon espace. On sent qu'il y a une véritable attention portée aux détails.",
-    author: "Marième N.",
-    place: "Saly",
-  },
-  {
-    quote: "Depuis que j'utilise les produits MOLAABI, j'accorde encore plus d'importance à l'ambiance de ma maison. Les senteurs créent une atmosphère chaleureuse et apaisante. Une belle découverte que je recommande volontiers !",
-    author: "Khady B.",
-    place: "Pikine, Dakar",
-  },
-  {
-    quote: "Ce que j'aime chez MOLAABI, c'est cette alliance entre élégance, qualité et authenticité. Les produits sont soigneusement présentés et l'expérience est très agréable. C'est également une excellente idée de cadeau pour faire plaisir à ses proches.",
-    author: "Sokhna A.",
-    place: "Ngor, Dakar",
-  },
+  { icon: "checkroom", title: "Paiement à la livraison", text: "Sans compte à créer" },
 ];
 
 export const promoCards = [

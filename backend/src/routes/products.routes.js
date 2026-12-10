@@ -22,7 +22,10 @@ publicProductsRoutes.get(
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
-    if (error) return res.status(500).json({ error: "Impossible de charger les produits." });
+    if (error) {
+      console.error("[Products] Query failed:", error.code, error.message);
+      return res.status(500).json({ error: "Impossible de charger les produits." });
+    }
     res.json((data || []).map(mapProduct));
   }),
 );
@@ -52,7 +55,10 @@ adminProductsListRoutes.get(
       .select("*")
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
-    if (error) return res.status(500).json({ error: "Impossible de charger les produits." });
+    if (error) {
+      console.error("[Products] Query failed:", error.code, error.message);
+      return res.status(500).json({ error: "Impossible de charger les produits." });
+    }
     res.json((data || []).map(mapProduct));
   }),
 );
@@ -99,7 +105,16 @@ adminProductsRoutes.put(
       .eq(column, id)
       .select()
       .maybeSingle();
-    if (error || !data) return res.status(404).json({ error: "Produit introuvable" });
+    if (error) {
+      // Une violation d'unicité (slug ou SKU déjà pris) n'est PAS un 404 :
+      // l'ancien `error || !data → 404` masquait la cause réelle.
+      if (error.code === "PGRST116") return res.status(404).json({ error: "Produit introuvable" });
+      return dbFail(res, error, "Impossible de mettre à jour le produit.", {
+        conflictMessage: "Un produit avec ce slug ou ce SKU existe déjà.",
+        invalidMessage: "La catégorie sélectionnée n'existe pas.",
+      });
+    }
+    if (!data) return res.status(404).json({ error: "Produit introuvable" });
     res.json(mapProduct(data));
   }),
 );
@@ -110,10 +125,14 @@ adminProductsRoutes.delete(
     const id = req.params.id;
     if (!isValidProductId(id)) return res.status(400).json({ error: "Identifiant invalide" });
     const column = isUuid(id) ? "id" : "slug";
-    const { error } = await supabase.from("products").delete().eq(column, id);
-    if (error) return dbFail(res, error, "Impossible de supprimer le produit.", {
-      fallbackMessage: "Impossible de supprimer le produit.",
-    });
+    const { data: deleted, error } = await supabase
+      .from("products")
+      .delete()
+      .eq(column, id)
+      .select("id");
+    if (error) return dbFail(res, error, "Impossible de supprimer le produit.");
+    // Un DELETE silencieux renvoyait 204 même quand rien n'avait été supprimé.
+    if (!deleted?.length) return res.status(404).json({ error: "Produit introuvable" });
     res.status(204).end();
   }),
 );

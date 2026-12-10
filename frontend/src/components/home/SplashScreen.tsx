@@ -26,13 +26,28 @@ type Phase = "visible" | "fading" | "hidden";
 export function SplashScreen() {
   const [phase, setPhase] = useState<Phase>("visible");
 
-  // Le splash s'affiche pendant 4 secondes, puis s'efface progressivement.
+  // Le splash s'affiche pendant 2,5 secondes, puis s'efface progressivement.
+  // (4 s bloquaient l'accès au contenu à chaque visite.)
   useEffect(() => {
     if (phase === "hidden") return;
-    const timer = window.setTimeout(() => setPhase("fading"), 4000);
+    const timer = window.setTimeout(() => setPhase("fading"), 2500);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Fermeture au clavier (Échap, Entrée, Espace) : le splash ne doit jamais
+  // être franchissable uniquement à la souris.
+  useEffect(() => {
+    if (phase !== "visible") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setPhase("fading");
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [phase]);
 
   // On ne démonte l'écran qu'une fois le fondu terminé.
   useEffect(() => {

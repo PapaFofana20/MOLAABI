@@ -42,24 +42,45 @@ export const imageUrlSchema = z
 /** Limite de taille d'une image isolée (logo, bannière) : data URL compressée côté client. */
 const SINGLE_IMAGE_MAX = 400_000;
 
+/**
+ * Image isolée. Construite à partir de la même règle qu'`imageUrlSchema`, mais
+ * avec son propre plafond : chaîner `.max()` sur le schéma exporté laissait la
+ * borne de 120 000 s'appliquer, ce qui rendait `SINGLE_IMAGE_MAX` inopérant.
+ */
+const singleImageSchema = z
+  .string()
+  .max(SINGLE_IMAGE_MAX, "Image trop volumineuse")
+  .refine(
+    (v) => /^https?:\/\//.test(v) || /^data:image\/[a-z]+;base64,/.test(v),
+    "L'image doit être une URL (http/https) ou une data URL base64",
+  );
+
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(160),
   // Optionnel : généré côté serveur depuis le nom s'il est absent (voir products.routes.js).
   // 120 caractères : même limite que la regex de lecture (validateParams.js).
   slug: z.string().trim().min(2).max(120).optional(),
-  shortDescription: z.string().trim().max(400).optional(),
-  description: z.string().trim().max(20000).optional(),
+  // `nullable` : permet d'EFFACER un champ facultatif depuis le formulaire.
+  // Le client envoyait `undefined`, supprimé par JSON.stringify, et l'ancienne
+  // valeur restait en base.
+  shortDescription: z.string().trim().max(400).nullable().optional(),
+  description: z.string().trim().max(20000).nullable().optional(),
   price: z.number().positive().finite(),
   salePrice: z.number().nonnegative().finite().nullable().optional(),
   categoryId: z.string().min(1),
   stock: z.number().int().nonnegative().optional(),
-  sku: z.string().min(3).max(80).optional(),
+  sku: z
+    .string()
+    .max(80)
+    .nullable()
+    .optional()
+    .refine((v) => v == null || v === "" || v.length >= 3, "La référence doit contenir au moins 3 caractères"),
   images: z.array(imageUrlSchema).min(1, "Au moins une image requise").max(12),
   status: z.enum(["draft", "published", "archived"]).optional(),
   isNew: z.boolean().optional(),
   isBestSeller: z.boolean().optional(),
   volume: z.string().max(40).nullable().optional(),
-  notes: z.array(z.string().max(160)).max(20).optional(),
+  notes: z.array(z.string().max(160)).max(20).nullable().optional(),
 });
 
 /** Schéma de création de commande (les prix sont recalculés côté serveur). */
@@ -93,6 +114,9 @@ export const orderSchema = z.object({
     )
     .min(1, "Au moins un article est requis")
     .max(50),
+  // Champ « pot de miel » invisible : un robot le remplit, un humain jamais.
+  // Refusé explicitement dans orders.routes.js.
+  website: z.string().max(200).optional(),
 });
 
 export const orderStatusSchema = z
@@ -110,31 +134,62 @@ export const categorySchema = z.object({
   description: z.string().max(4000).nullable().optional(),
   // Le frontend envoie une data URL compressée (voir fileToDataUrl) :
   // une limite de 500 caractères rendait tout upload impossible.
-  image: imageUrlSchema.max(SINGLE_IMAGE_MAX).nullable().optional(),
+  image: singleImageSchema.nullable().optional(),
 });
+
+const WEAK_PASSWORDS = new Set([
+  "password",
+  "password1",
+  "motdepasse",
+  "azerty1234",
+  "1234567890",
+  "0123456789",
+  "qwertyuiop",
+  "administrateur",
+  "molaabi2025",
+  "molaabi2026",
+]);
+
+/** Mot de passe : longueur minimale et refus des évidences (mot de passe commun, répétition). */
+const strongPassword = z
+  .string()
+  .min(10, "Le mot de passe doit contenir au moins 10 caractères")
+  .max(128)
+  .refine((v) => new Set(v).size >= 4, "Le mot de passe est trop répétitif")
+  .refine((v) => !WEAK_PASSWORDS.has(v.toLowerCase()), "Ce mot de passe est trop courant");
 
 export const adminUserSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(160),
-  password: z.string().min(10, "Le mot de passe doit contenir au moins 10 caractères").max(128),
+  password: strongPassword,
   name: z.string().trim().min(2).max(100),
   role: z.enum(["admin", "adg", "manager"]).default("admin"),
 });
+
+/**
+ * Lien social affiché dans le pied de page. Seuls http(s) sont acceptés : une
+ * valeur `javascript:…` enregistrée en base deviendrait un vecteur d'injection
+ * dans le href du site public.
+ */
+const socialUrl = z
+  .string()
+  .max(300)
+  .refine((v) => v === "" || /^https?:\/\/[^\s]+$/i.test(v), "Le lien doit commencer par http(s)://");
 
 export const settingsSchema = z.object({
   shopName: z.string().trim().min(2).max(120).optional(),
   tagline: z.string().max(200).optional(),
   // Le logo est une data URL compressée côté client (~54 000 caractères) :
   // la limite précédente de 500 caractères faisait échouer tout upload en 400.
-  logoUrl: imageUrlSchema.max(SINGLE_IMAGE_MAX).optional(),
+  logoUrl: singleImageSchema.optional(),
   email: z.string().email().optional(),
   phone: z.string().max(60).optional(),
   whatsapp: z.string().max(40).optional(),
   address: z.string().max(200).optional(),
   city: z.string().max(120).optional(),
   openingHours: z.string().max(300).optional(),
-  instagram: z.string().max(300).optional(),
-  facebook: z.string().max(300).optional(),
-  tiktok: z.string().max(300).optional(),
+  instagram: socialUrl.optional(),
+  facebook: socialUrl.optional(),
+  tiktok: socialUrl.optional(),
   deliveryFee: z.number().nonnegative().finite().optional(),
   freeDeliveryThreshold: z.number().nonnegative().finite().optional(),
   deliveryInfo: z.string().max(1000).optional(),

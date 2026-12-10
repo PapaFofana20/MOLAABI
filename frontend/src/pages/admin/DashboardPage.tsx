@@ -7,16 +7,21 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { adminProfile, monthlyRevenueTarget, salesPeriodOptions } from "@/data/dashboard";
+import { monthlyRevenueTarget, salesPeriodOptions } from "@/data/dashboard";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { useAuth } from "@/hooks/useAuth";
 import type { SalesPeriod } from "@/types/dashboard";
 import { ROUTES } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
 
 export default function DashboardPage() {
   const [period, setPeriod] = useState<SalesPeriod>("months");
+  const { session } = useAuth();
   const a = useAnalytics(period);
   const o = a.overview;
+  // Le prénom affiché vient de la session réelle : l'accueil disait
+  // « Bonjour, Aminata » à n'importe quel administrateur connecté.
+  const displayName = session?.name?.trim() || "Administrateur";
   const target = Math.min(100, Math.round((o.monthRevenue / monthlyRevenueTarget) * 100));
   const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
@@ -33,10 +38,10 @@ export default function DashboardPage() {
       >
         <div className="flex items-center gap-4">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gold text-lg font-bold text-brown">
-            {adminProfile.name.charAt(0)}
+            {displayName.charAt(0)}
           </div>
           <div>
-            <p className="text-xl font-bold text-brown sm:text-2xl">Bonjour, {adminProfile.name}</p>
+            <p className="text-xl font-bold text-brown sm:text-2xl">Bonjour, {displayName}</p>
             <p className="text-sm capitalize text-brown/60">{today}</p>
           </div>
         </div>

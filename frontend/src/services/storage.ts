@@ -30,6 +30,37 @@ export function clearSensitiveStores(): void {
   });
 }
 
+/**
+ * Store NON persistant, pour les données qui ne doivent jamais toucher le
+ * stockage du navigateur (jeton d'accès administrateur).
+ *
+ * Il expose exactement la même interface que `createPersistedStore`, donc
+ * `useStore()` fonctionne à l'identique. La session est restaurée au
+ * rechargement via `authService.bootstrap()`, qui utilise le cookie httpOnly.
+ */
+export function createMemoryStore<T>(seed: () => T): PersistedStore<T> {
+  const listeners = new Set<() => void>();
+  let state: T = seed();
+
+  const emit = () => listeners.forEach((listener) => listener());
+
+  return {
+    get: () => state,
+    set: (next) => {
+      state = typeof next === "function" ? (next as (prev: T) => T)(state) : next;
+      emit();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    reset: () => {
+      state = seed();
+      emit();
+    },
+  };
+}
+
 export function createPersistedStore<T>(
   key: string,
   seed: () => T,

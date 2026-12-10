@@ -36,13 +36,30 @@ export interface Product {
 
 /**
  * Entrée de création/modification d'un produit.
- * Les textes facultatifs sont omissibles : le formulaire les envoie en
- * `undefined` quand ils sont vides, et le backend les traite comme absents.
+ * Les textes facultatifs acceptent `null`, qui signifie explicitement
+ * « vider ce champ ». Les envoyer en `undefined` les faisait disparaître de la
+ * requête (JSON.stringify) et la valeur précédente restait en base.
  */
-export type ProductInput = Omit<Product, "id" | "slug" | "createdAt" | "updatedAt" | "shortDescription" | "description" | "sku"> & {
-  shortDescription?: string;
-  description?: string;
-  sku?: string;
+export type ProductInput = Omit<
+  Product,
+  | "id"
+  | "slug"
+  | "createdAt"
+  | "updatedAt"
+  | "shortDescription"
+  | "description"
+  | "sku"
+  | "notes"
+  | "volume"
+  | "stock"
+> & {
+  shortDescription?: string | null;
+  description?: string | null;
+  sku?: string | null;
+  notes?: string[] | null;
+  volume?: string | null;
+  /** Omis lorsqu'il n'a pas changé : évite d'écraser un stock déjà décrémenté. */
+  stock?: number;
 };
 
 export type ProductSort = "newest" | "price-asc" | "price-desc";

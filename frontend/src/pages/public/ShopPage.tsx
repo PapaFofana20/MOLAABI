@@ -39,7 +39,10 @@ export default function ShopPage() {
         min: range?.min,
         max: range?.max,
       }),
-    [published, state.query, state.category, state.collection, state.sort, range],
+    // `categoryKey` est indispensable : avec plusieurs identifiants,
+    // `state.category` vaut "all" et ne change pas d'une sélection à l'autre,
+    // si bien que la liste gardait le résultat précédent.
+    [published, state.query, state.category, categoryKey, state.collection, state.sort, range],
   );
 
   const counts = useMemo(() => {

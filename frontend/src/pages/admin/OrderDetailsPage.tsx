@@ -45,14 +45,27 @@ export default function OrderDetailsPage() {
   const apply = async (next: OrderStatus, refund = false): Promise<boolean> => {
     if (busy) return false;
     setBusy(true);
+    let statusApplied = false;
     try {
       await updateStatus(order.id, next);
+      statusApplied = true;
       if (refund) await updatePaymentStatus(order.id, "refunded");
       setStatus(null);
       toast({ title: "Statut mis à jour", description: `${order.number} → ${ORDER_STATUS_LABELS[next]}` });
       return true;
     } catch (error) {
-      showError(error, "Mise à jour impossible");
+      // Les deux appels ne sont pas atomiques : si l'annulation a réussi mais
+      // que le remboursement échoue, annoncer « mise à jour impossible » était
+      // trompeur — le statut avait bien changé.
+      if (statusApplied) {
+        toast({
+          title: "Statut modifié, remboursement non enregistré",
+          description: error instanceof Error ? error.message : "Le paiement doit être marqué remboursé manuellement.",
+          icon: "error",
+        });
+      } else {
+        showError(error, "Mise à jour impossible");
+      }
       return false;
     } finally {
       setBusy(false);

@@ -192,7 +192,7 @@ export function toOrderRow(input = {}) {
     payment_status: input.paymentStatus || "pending",
     status: input.status || "new",
     subtotal: input.subtotal,
-    shipping_fee: input.shippingFee || 0,
+    shipping_fee: input.shippingFee ?? 0,
     total: input.total,
     created_at: input.createdAt,
     updated_at: input.updatedAt,

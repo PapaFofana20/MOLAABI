@@ -6,6 +6,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { effectivePrice, productSelectors } from "@/services/productService";
 import { ROUTES } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 
 interface SearchOverlayProps {
@@ -16,24 +17,28 @@ interface SearchOverlayProps {
 export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const focusTimer = useRef<number | null>(null);
   const navigate = useNavigate();
   const { published, categories } = useProducts();
 
+  useFocusTrap(open, panelRef, onClose);
+
+  // `onClose` est volontairement ABSENT des dépendances : le parent le passe en
+  // fonction inline, donc tout rendu du parent relançait cet effet et vidait le
+  // champ de recherche pendant la frappe. Le verrou de scroll suit `open`.
   useEffect(() => {
     if (!open) return;
     setQuery("");
     focusTimer.current = window.setTimeout(() => inputRef.current?.focus(), 50);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
     lockBodyScroll();
     return () => {
       if (focusTimer.current !== null) window.clearTimeout(focusTimer.current);
       focusTimer.current = null;
-      document.removeEventListener("keydown", onKey);
       unlockBodyScroll();
     };
-  }, [open, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const results = useMemo(
     () => (query.trim().length > 1 ? productSelectors.filter(published, { query }).slice(0, 4) : []),
@@ -49,7 +54,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[95]" role="dialog" aria-modal="true" aria-label="Recherche">
+    <div ref={panelRef} className="fixed inset-0 z-[95]" role="dialog" aria-modal="true" aria-label="Recherche" tabIndex={-1}>
       <div className="absolute inset-0 animate-fade-in bg-brown/55 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div className="relative max-h-[90vh] animate-pop overflow-y-auto bg-ivory shadow-lift">
         <form onSubmit={submit} className="mx-auto flex max-w-[1000px] items-center gap-4 px-5 py-6 sm:px-8 sm:py-8">

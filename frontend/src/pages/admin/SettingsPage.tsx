@@ -49,8 +49,6 @@ export default function SettingsPage() {
     if (form.tagline.length > 200) err.tagline = "La signature ne doit pas dépasser 200 caractères.";
     if (!isEmail(form.email)) err.email = "Adresse e-mail invalide.";
     // Number("") vaut 0 : un champ vide est donc explicitement refusé.
-    const fee = form.deliveryFee.trim();
-    if (fee === "" || !Number.isFinite(Number(fee)) || Number(fee) < 0) err.deliveryFee = "Montant invalide.";
     const threshold = form.freeDeliveryThreshold.trim();
     if (threshold === "" || !Number.isFinite(Number(threshold)) || Number(threshold) < 0) err.freeDeliveryThreshold = "Seuil invalide.";
     if (!Object.values(form.paymentMethods).some(Boolean)) err.payments = "Activez au moins un moyen de paiement.";
@@ -59,7 +57,8 @@ export default function SettingsPage() {
 
     setSaving(true);
     try {
-      await update({ ...form, deliveryFee: Number(fee), freeDeliveryThreshold: Number(threshold) });
+      // `deliveryFee` n'est plus modifiable : le tarif dépend de la zone.
+      await update({ ...form, deliveryFee: settings.deliveryFee, freeDeliveryThreshold: Number(threshold) });
       toast({ title: "Paramètres enregistrés", description: "Les modifications sont visibles dans la boutique." });
     } catch (error) {
       toast({
@@ -135,10 +134,14 @@ export default function SettingsPage() {
 
         <AdminCard title="Livraison" icon="local_shipping">
           <div className="space-y-5">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <TextInput variant="admin" label="Frais de livraison (FCFA)" type="number" min={0} value={form.deliveryFee} error={errors.deliveryFee} onChange={(e) => set("deliveryFee", e.target.value)} />
-              <TextInput variant="admin" label="Livraison offerte dès (FCFA)" type="number" min={0} value={form.freeDeliveryThreshold} error={errors.freeDeliveryThreshold} onChange={(e) => set("freeDeliveryThreshold", e.target.value)} />
-            </div>
+            {/* Le tarif de livraison n'est plus saisi ici : il dépend de la
+                ZONE du client (voir la grille des zones). Le champ « frais de
+                livraison » n'était lu par aucun calcul de commande. */}
+            <p className="rounded-xl border border-gold/30 bg-champagne/40 p-3 text-[13px] leading-relaxed text-brown/70">
+              Les frais de livraison sont fixés par zone (de 1 000 à 5 000 FCFA) dans la grille de livraison,
+              et rappelés sur la page des conditions générales de vente.
+            </p>
+            <TextInput variant="admin" label="Livraison offerte dès (FCFA)" type="number" min={0} value={form.freeDeliveryThreshold} error={errors.freeDeliveryThreshold} onChange={(e) => set("freeDeliveryThreshold", e.target.value)} />
             <TextArea variant="admin" label="Informations de livraison" rows={4} maxLength={1000} value={form.deliveryInfo} onChange={(e) => set("deliveryInfo", e.target.value)} />
           </div>
         </AdminCard>
@@ -154,6 +157,12 @@ export default function SettingsPage() {
             ))}
           </ul>
           {errors.payments && <p role="alert" className="mt-3 text-xs font-semibold">{errors.payments}</p>}
+          <p className="mt-4 rounded-xl border border-gold/40 bg-champagne/50 p-3 text-[13px] leading-relaxed text-brown/75">
+            Aucun prestataire de paiement n'est connecté au site : un règlement Wave ou Orange Money
+            n'est jamais encaissé automatiquement. N'activez ces moyens que si vous confirmez et
+            encaissez les paiements vous-même (le back-office ne permet pas de les marquer « payés »,
+            par conception). Le paiement à la livraison reste le seul flux entièrement pris en charge.
+          </p>
         </AdminCard>
       </div>
     </form>

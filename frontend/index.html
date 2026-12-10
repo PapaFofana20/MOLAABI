@@ -11,8 +11,14 @@
       content="MOLAABI — Maison de parfums de luxe, encens naturels et rituels parfumés à Dakar, Sénégal. Livraison à Dakar et dans toutes les régions."
     />
     <meta name="robots" content="index, follow" />
-    <!-- frame-ancestors est ignoré dans un <meta> : il est servi par en-tête HTTP (voir _headers / vite.config.ts). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' https:;" />
+    <!-- frame-ancestors est ignoré dans un <meta> : il est servi par en-tête HTTP (voir _headers / vite.config.ts).
+         `script-src 'unsafe-inline'` reste nécessaire car le build est un fichier unique
+         (vite-plugin-singlefile) : le script applicatif est inliné. En contrepartie,
+         `script-src-attr 'none'` interdit les gestionnaires d'événements inline
+         (onerror=, onclick=…), principal vecteur d'une injection HTML. Le jeton
+         administrateur n'est plus stocké dans le navigateur (voir services/authService.ts),
+         ce qui limite fortement l'impact résiduel. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' https:; upgrade-insecure-requests;" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

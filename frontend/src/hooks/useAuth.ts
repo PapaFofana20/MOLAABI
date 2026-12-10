@@ -57,7 +57,10 @@ export function useAuth() {
   return {
     session,
     isAuthenticated: session !== null && valid === true,
-    checking: session !== null && valid === null,
+    // `valid === null` = vérification en cours. La session vit désormais en
+    // mémoire : au rechargement elle est absente tant que `bootstrap()` n'a pas
+    // restauré le cookie, d'où ce test indépendant de `session`.
+    checking: valid === null,
     login,
     logout,
     bootstrap: authService.bootstrap,

@@ -1,10 +1,5 @@
 import type { SalesPeriod } from "@/types/dashboard";
 
-export const adminProfile = {
-  name: "Aminata",
-  role: "Propriétaire",
-};
-
 /** Objectif de chiffre d'affaires mensuel (FCFA) affiché sur le tableau de bord. */
 export const monthlyRevenueTarget = 4_500_000;
 

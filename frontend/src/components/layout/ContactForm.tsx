@@ -4,6 +4,7 @@ import { TextArea, TextInput } from "@/components/ui/FormField";
 import { Icon } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { contactReasons } from "@/locales/fr";
+import { useSettings } from "@/hooks/useSettings";
 import { isEmail, isPhone, wait } from "@/utils/helpers";
 
 interface Values {
@@ -17,6 +18,7 @@ interface Values {
 const empty: Values = { name: "", email: "", phone: "", subject: "", message: "" };
 
 export function ContactForm() {
+  const { settings } = useSettings();
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof Values, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -35,8 +37,24 @@ export function ContactForm() {
     if (values.message.trim().length < 10) e.message = "Votre message doit contenir au moins 10 caractères.";
     setErrors(e);
     if (Object.keys(e).length) return;
+
     setStatus("sending");
-    await wait(1100); // envoi simulé
+    // Aucun endpoint serveur : ouvrir le client de messagerie avec le message
+    // pré-rempli. Le client contacte réellement la maison, au lieu de croire
+    // avoir envoyé un message qui n'existait nulle part.
+    const subject = `[${values.subject}] Contact boutique — ${values.name}`;
+    const body = [
+      `Nom : ${values.name}`,
+      `E-mail : ${values.email}`,
+      values.phone ? `Téléphone : ${values.phone}` : "",
+      "",
+      values.message,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const mailto = `mailto:${settings.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    await wait(300);
+    window.location.href = mailto;
     setStatus("sent");
     setValues(empty);
   };
@@ -47,9 +65,10 @@ export function ContactForm() {
         <div className="flex size-20 items-center justify-center rounded-full border border-gold bg-ivory">
           <Icon name="mark_email_read" className="text-[38px] text-gold-deep" />
         </div>
-        <h3 className="mt-6 font-serif text-4xl text-brown">Formulaire de démonstration</h3>
+        <h3 className="mt-6 font-serif text-4xl text-brown">Votre message est prêt</h3>
         <p className="mt-3 max-w-sm text-brown/75">
-          Démonstration : ce formulaire n'a transmis aucune donnée. Écrivez-nous directement à l'adresse indiquée en pied de page.
+          Votre logiciel de messagerie s'est ouvert avec le message pré-rempli. Envoyez-le pour nous joindre.
+          S'il ne s'ouvre pas, écrivez-nous à <strong>{settings.email}</strong> ou appelez le {settings.phone}.
         </p>
         <Button variant="secondary" className="mt-8" onClick={() => setStatus("idle")}>Envoyer un autre message</Button>
       </div>

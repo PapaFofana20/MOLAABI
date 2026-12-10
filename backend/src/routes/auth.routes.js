@@ -76,6 +76,21 @@ const refreshLimiter = rateLimit({
   message: { error: "Trop de rafraîchissements. Réessayez plus tard." },
 });
 
+/**
+ * Protection anti-CSRF des routes qui s'appuient sur le cookie httpOnly.
+ * En production le cookie est `SameSite=None` (deux origines distinctes) : sans
+ * ce contrôle, un site tiers pouvait forcer une rotation de jeton ou une
+ * déconnexion (audit 2026-12-10).
+ * Une requête sans en-tête `Origin` (curl, health-check, app native) reste
+ * acceptée : elle ne peut pas porter de cookie de navigateur.
+ */
+function requireTrustedOrigin(req, res, next) {
+  const origin = req.headers.origin;
+  if (origin === undefined) return next();
+  if (origin === env.corsOrigin) return next();
+  return res.status(403).json({ error: "Origine non autorisée" });
+}
+
 // Hash factice initialisé paresseusement pour une comparaison en temps constant.
 let dummyHashPromise = null;
 function getDummyHash() {
@@ -146,6 +161,7 @@ router.post(
 router.post(
   "/refresh",
   refreshLimiter,
+  requireTrustedOrigin,
   validate(refreshSchema),
   asyncHandler(async (req, res) => {
     const refreshToken =
@@ -162,7 +178,12 @@ router.post(
     const isFallback = !payload.adminId || payload.adminId === "fallback";
     let role = "manager"; // privilège minimal par défaut (fail-closed)
 
-    if (!isFallback) {
+    if (isFallback) {
+      // Le compte de secours (variables d'environnement) est toujours
+      // super-administrateur : sans cette ligne, il était rétrogradé en
+      // « manager » après 15 min et perdait l'accès à la gestion des comptes.
+      role = "admin";
+    } else {
       const { data: account, error: accountError } = await supabase
         .from("admin_users")
         .select("id, role")
@@ -192,6 +213,7 @@ router.post(
  */
 router.post(
   "/logout",
+  requireTrustedOrigin,
   asyncHandler(async (req, res) => {
     const refreshToken =
       typeof req.body?.refreshToken === "string" ? req.body.refreshToken : refreshFromCookie(req);
@@ -220,10 +242,18 @@ router.post(
       return res.status(401).json({ error: "Aucune session à révoquer" });
     }
 
-    if (accessPayload?.jti) await revoke(accessPayload.jti, accessPayload.exp * 1000);
-    if (refreshToken) await revokeToken(refreshToken, "refresh");
+    // La révocation est une opération de sécurité « best effort » : si la base
+    // est indisponible, on ne doit JAMAIS laisser le cookie en place, sinon la
+    // session se ressuscite au rechargement suivant (audit 2026-12-10).
+    try {
+      if (accessPayload?.jti) await revoke(accessPayload.jti, accessPayload.exp * 1000);
+      if (refreshToken) await revokeToken(refreshToken, "refresh");
+    } catch (error) {
+      console.error("[Auth] Logout revocation failed (cookie cleared anyway):", error?.message ?? error);
+    } finally {
+      clearRefreshCookie(res);
+    }
 
-    clearRefreshCookie(res);
     res.json({ ok: true });
   }),
 );

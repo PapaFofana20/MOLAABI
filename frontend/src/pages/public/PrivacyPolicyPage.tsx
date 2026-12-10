@@ -87,6 +87,9 @@ export default function PrivacyPolicyPage() {
               Vos données sont destinées aux services internes de MOLAABI habilités à gérer les commandes et la relation client. Elles peuvent être transmises, dans la stricte limite de leurs missions, à nos prestataires de livraison et opérateurs de paiement mobile.
             </p>
             <p>
+              <strong>Notification WhatsApp des commandes.</strong> Pour être informée immédiatement de chaque commande, la maison utilise un service de notification WhatsApp (CallMeBot). Le numéro de commande, votre nom, votre téléphone, votre adresse de livraison et le détail des articles lui sont transmis à cette seule fin. Ce prestataire est établi hors du Sénégal ; le transfert est limité aux données strictement nécessaires à l'envoi du message.
+            </p>
+            <p>
               MOLAABI s'engage à ne jamais vendre, louer ou céder vos données personnelles à des tiers à des fins commerciales. En cas d'hébergement ou de recours à un prestataire technique situé hors du Sénégal, tout transfert de données est encadré conformément aux dispositions de la Loi n° 2008-12 et aux autorisations requises auprès de la CDP. Les hébergeurs et prestataires utilisés seront précisés dans la présente section avant mise en production.
             </p>
           </LegalSection>
@@ -99,7 +102,10 @@ export default function PrivacyPolicyPage() {
 
           <LegalSection number="07" title="Cookies et technologies de suivi.">
             <p>
-              Le site utilise le stockage local du navigateur (<code>localStorage</code>) pour assurer le bon fonctionnement technique du panier d'achat et mémoriser vos préférences de navigation. Aucun cookie publicitaire ou traceur tiers intrusif n'est utilisé sans votre consentement préalable.
+              Le site utilise le stockage local du navigateur (<code>localStorage</code>) pour assurer le bon fonctionnement technique du panier d'achat et mémoriser vos préférences de navigation. Le récapitulatif de vos commandes (nom, téléphone, adresse, articles) y est également conservé afin que vous puissiez consulter et imprimer votre reçu après la commande ; ces données restent sur votre appareil et ne sont accessibles à aucun autre visiteur du site. Le jeton de connexion de l'espace administrateur n'est jamais stocké dans le navigateur.
+            </p>
+            <p>
+              Aucun cookie publicitaire ou traceur tiers intrusif n'est utilisé sans votre consentement préalable.
             </p>
           </LegalSection>
 

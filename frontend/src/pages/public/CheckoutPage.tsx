@@ -30,10 +30,11 @@ const initial: CheckoutFormValues = {
   address: "",
   instructions: "",
   paymentMethod: "wave",
+  website: "",
 };
 
 const FORM_KEYS: (keyof CheckoutFormValues)[] = [
-  "firstName", "lastName", "phone", "email", "region", "city", "address", "instructions", "paymentMethod",
+  "firstName", "lastName", "phone", "email", "region", "city", "address", "instructions", "paymentMethod", "website",
 ];
 
 function validate(v: CheckoutFormValues, available: PaymentMethod[]): CheckoutErrors {
@@ -141,6 +142,7 @@ export default function CheckoutPage() {
             instructions: current.instructions.trim() || undefined,
           },
           paymentMethod: current.paymentMethod,
+          website: current.website,
         },
         cart.lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })) as Parameters<typeof create>[1],
         idempotencyKey,

@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import { PageHero } from "@/components/layout/PageHero";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { useSettings } from "@/hooks/useSettings";
 import { ROUTES } from "@/utils/constants";
+import { DELIVERY_ZONES } from "@/utils/deliveryZones";
 
 function LegalSection({ number, title, children }: { number: string; title: string; children: React.ReactNode }) {
   return (
@@ -17,6 +19,10 @@ function LegalSection({ number, title, children }: { number: string; title: stri
 }
 
 export default function TermsOfSalePage() {
+  const { settings } = useSettings();
+  const minFee = Math.min(...DELIVERY_ZONES.map((zone) => zone.fee));
+  const maxFee = Math.max(...DELIVERY_ZONES.map((zone) => zone.fee));
+
   return (
     <>
       <PageHero
@@ -95,8 +101,39 @@ export default function TermsOfSalePage() {
             <ul className="list-disc space-y-1.5 pl-5">
               <li><strong>Dakar :</strong> délai indicatif de 24 à 48 heures ouvrées.</li>
               <li><strong>Autres régions du Sénégal :</strong> délai indicatif de 3 à 5 jours ouvrés.</li>
-              <li><strong>Frais de livraison :</strong> 2 500 FCFA (livraison offerte à partir de 50 000 FCFA d'achat).</li>
             </ul>
+            {/* La grille est générée depuis la source de vérité des tarifs :
+                un montant écrit en dur finissait par contredire la somme
+                réellement facturée dans le tunnel de commande. */}
+            <p>
+              <strong>Frais de livraison :</strong> calculés selon la zone choisie, de{" "}
+              {minFee.toLocaleString("fr-FR")} à {maxFee.toLocaleString("fr-FR")} FCFA. Le montant exact est
+              affiché avant la validation de la commande. La livraison est offerte à partir de{" "}
+              {settings.freeDeliveryThreshold.toLocaleString("fr-FR")} FCFA d'achat.
+            </p>
+            <div className="overflow-x-auto">
+              <table className="mt-2 w-full min-w-[320px] border-collapse text-[14px]">
+                <caption className="sr-only">Grille des frais de livraison par zone</caption>
+                <thead>
+                  <tr className="border-b border-gold/40 text-left text-brown/70">
+                    <th scope="col" className="py-2 pr-4 font-semibold">Zone</th>
+                    <th scope="col" className="py-2 font-semibold">Quartiers desservis</th>
+                    <th scope="col" className="py-2 text-right font-semibold">Frais</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {DELIVERY_ZONES.map((zone) => (
+                    <tr key={zone.id} className="border-b border-gold/20 align-top">
+                      <td className="py-2 pr-4 whitespace-nowrap">{zone.label}</td>
+                      <td className="py-2 pr-4 text-brown/70">{zone.areas.join(", ")}</td>
+                      <td className="py-2 text-right whitespace-nowrap tabular-nums">
+                        {zone.fee.toLocaleString("fr-FR")} FCFA
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p>
               À la réception, le client est invité à vérifier l'état du colis et la conformité des produits livrés.
             </p>

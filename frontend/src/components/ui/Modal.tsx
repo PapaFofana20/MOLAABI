@@ -1,5 +1,6 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { cn } from "@/utils/cn";
 import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 import { Icon } from "./Icon";
@@ -20,17 +21,17 @@ const widths = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl" };
 
 export function Modal({ open, onClose, title, description, children, footer, size = "md", tone = "public" }: ModalProps) {
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
+  // Verrou de scroll uniquement : Échap et le piège de focus sont gérés par
+  // `useFocusTrap`, qui restitue aussi le focus au déclencheur.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
     lockBodyScroll();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      unlockBodyScroll();
-    };
-  }, [open, onClose]);
+    return () => unlockBodyScroll();
+  }, [open]);
+
+  useFocusTrap(open, dialogRef, onClose);
 
   if (!open) return null;
 
@@ -38,9 +39,11 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     <div className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div className="absolute inset-0 animate-fade-in bg-brown/55 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         className={cn(
           "relative flex max-h-[92vh] w-full animate-pop flex-col overflow-hidden bg-ivory shadow-lift",
           tone === "admin" ? "rounded-t-[2rem] font-admin sm:rounded-[2rem]" : "rounded-t-2xl sm:rounded-sm",

@@ -89,6 +89,7 @@ export function Select({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   const selected = options.find((option) => option.value === value);
@@ -133,11 +134,14 @@ export function Select({
     }
     const current = filtered.findIndex((option) => option.value === value);
     setActiveIndex(current >= 0 ? current : filtered.findIndex((option) => !option.disabled));
-    if (searchable) {
-      // Laisser le temps au panneau d'être monté avant de focaliser.
-      const timer = setTimeout(() => searchRef.current?.focus(), 0);
-      return () => clearTimeout(timer);
-    }
+    // Le panneau doit recevoir le focus, sinon les flèches et Entrée ne sont
+    // jamais interceptés : au clavier, on pouvait ouvrir la liste sans pouvoir
+    // y choisir une valeur (cas de la zone de livraison, obligatoire).
+    const timer = setTimeout(() => {
+      if (searchable) searchRef.current?.focus();
+      else panelRef.current?.focus();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Garde l'option active visible dans la liste défilante. */
@@ -215,6 +219,9 @@ export function Select({
         buttonRef.current?.focus();
         break;
       case "Tab":
+        // Le panneau porte le focus : sans restitution explicite, la fermeture
+        // le renvoyait sur le document et la tabulation repartait de zéro.
+        buttonRef.current?.focus();
         setOpen(false);
         break;
       default:
@@ -237,6 +244,7 @@ export function Select({
     rendered.push(
       <li
         key={option.value}
+        id={`${listId}-opt-${index}`}
         role="option"
         aria-selected={option.value === value}
         aria-disabled={option.disabled || undefined}
@@ -290,6 +298,7 @@ export function Select({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listId}
+          aria-activedescendant={open && activeIndex >= 0 ? `${listId}-opt-${activeIndex}` : undefined}
           aria-label={ariaLabel ?? (!label ? placeholder : undefined)}
           aria-invalid={!!error}
           aria-describedby={error ? `${fieldId}-error` : undefined}
@@ -311,9 +320,11 @@ export function Select({
 
         {open && (
           <div
+            ref={panelRef}
             className="select-panel"
             onKeyDown={onListKeyDown}
-            // Le panneau reste dans le flux de focus pour les flèches.
+            // Le panneau reçoit le focus à l'ouverture (voir effet ci-dessus) :
+            // c'est lui qui intercepte les flèches, Entrée, Échap et Tab.
             tabIndex={-1}
           >
             {searchable && (

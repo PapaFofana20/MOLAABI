@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { useSettings } from "@/hooks/useSettings";
 import { cn } from "@/utils/cn";
 import { isEmail, wait } from "@/utils/helpers";
 
@@ -10,6 +11,7 @@ interface NewsletterFormProps {
 }
 
 export function NewsletterForm({ tone = "light", className }: NewsletterFormProps) {
+  const { settings } = useSettings();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const dark = tone === "dark";
@@ -18,7 +20,11 @@ export function NewsletterForm({ tone = "light", className }: NewsletterFormProp
     e.preventDefault();
     if (!isEmail(email)) return setStatus("error");
     setStatus("loading");
-    await wait(700);
+    // Aucun service d'envoi n'est branché : on ouvre le client de messagerie
+    // avec la demande pré-remplie, pour que l'inscription existe réellement.
+    const mailto = `mailto:${settings.email}?subject=${encodeURIComponent("Inscription à la newsletter MOLAABI")}&body=${encodeURIComponent(`Merci de m'inscrire à la newsletter : ${email.trim()}`)}`;
+    await wait(250);
+    window.location.href = mailto;
     setStatus("success");
     setEmail("");
   };
@@ -27,7 +33,10 @@ export function NewsletterForm({ tone = "light", className }: NewsletterFormProp
     return (
       <div className={cn("flex items-center gap-3 border px-5 py-4", dark ? "border-gold/50 text-ivory" : "border-gold-deep/50 text-brown", className)} role="status">
         <Icon name="check_circle" filled className="text-gold" />
-        <p className="text-sm">Démonstration : aucune adresse n'a été enregistrée et aucun e-mail ne sera envoyé.</p>
+        <p className="text-sm">
+          Votre logiciel de messagerie s'est ouvert avec la demande d'inscription. Envoyez-la pour être
+          ajouté à la liste. Sinon, écrivez directement à {settings.email}.
+        </p>
       </div>
     );
   }

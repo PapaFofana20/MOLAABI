@@ -69,8 +69,10 @@ export function useCart() {
 
   const count = lines.reduce((sum, l) => sum + l.quantity, 0);
   const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
-  const shipping = lines.length === 0 || subtotal >= settings.freeDeliveryThreshold ? 0 : settings.deliveryFee;
-  const total = subtotal + shipping;
+  // Aucun frais de livraison n'est calculé ici : le tarif dépend de la ZONE
+  // choisie au moment de la commande (1 000 à 5 000 FCFA), pas d'un montant
+  // fixe. Afficher `settings.deliveryFee` ici faisait changer le total entre
+  // le panier et le tunnel de commande.
   const remainingForFreeShipping = Math.max(0, settings.freeDeliveryThreshold - subtotal);
 
   const addItem = useCallback(
@@ -117,8 +119,6 @@ export function useCart() {
     lines,
     count,
     subtotal,
-    shipping,
-    total,
     remainingForFreeShipping,
     freeThreshold: settings.freeDeliveryThreshold,
     addItem,

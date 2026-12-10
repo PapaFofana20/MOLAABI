@@ -97,3 +97,36 @@ export async function apiJson<T>(path: string, options: ApiFetchOptions = {}): P
     throw new ApiError("Réponse JSON invalide du serveur", 502);
   }
 }
+
+/** Taille de page maximale acceptée par le backend (`paginationFrom`). */
+const PAGE_LIMIT = 200;
+/** Garde-fou : 10 pages = 2 000 éléments. Au-delà, on journalise une alerte. */
+const MAX_PAGES = 10;
+
+/**
+ * Lit TOUTES les pages d'un endpoint de liste.
+ *
+ * Le backend plafonne `limit` à 200 ; un appel unique tronquait donc
+ * silencieusement le catalogue à 50 produits et le back-office à 200 commandes
+ * (audit 2026-12-10). On boucle jusqu'à épuisement.
+ */
+export async function apiJsonAll<T>(path: string, options: ApiFetchOptions = {}): Promise<T[]> {
+  const separator = path.includes("?") ? "&" : "?";
+  const all: T[] = [];
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const batch = await apiJson<unknown[]>(
+      `${path}${separator}limit=${PAGE_LIMIT}&offset=${page * PAGE_LIMIT}`,
+      options,
+    );
+    if (!Array.isArray(batch)) break;
+    all.push(...(batch as T[]));
+    if (batch.length < PAGE_LIMIT) return all;
+  }
+
+  console.warn(
+    `[MOLAABI] ${path} : limite de pagination atteinte (${all.length} éléments). ` +
+      "Certains éléments ne sont pas affichés ; prévoir une pagination serveur.",
+  );
+  return all;
+}
