@@ -27,6 +27,11 @@ export const IMAGES = {
       encens: "/images/collections/senteurs/encens-signature.jpg",
       interieur: "/images/collections/senteurs/parfums-ambiance.jpg",
     },
+    /** Visuels des sous-catégories de la collection « Accessoires ». */
+    accessoiresSubcategories: {
+      bruleurs: "/images/collections/accessoires/bruleurs-diffuseurs.jpg",
+      encensoirs: "/images/collections/accessoires/encensoirs-traditionnels.jpg",
+    },
   },
   editorial: "/images/editorial.jpg",
   editorialHome: "/images/editorial-home.jpg",
