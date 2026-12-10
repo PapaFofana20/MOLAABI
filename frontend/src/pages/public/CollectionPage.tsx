@@ -64,9 +64,10 @@ export default function CollectionPage() {
     return shopHref;
   };
 
-  // Avec quatre sous-catégories, la grille passe sur quatre colonnes ;
-  // avec deux, les arches restent larges et centrées.
-  const wideGrid = collection.subcategories.length >= 4;
+  // Toutes les collections partagent la grille de quatre colonnes de Senteurs :
+  // les arches d'Accessoires et de Coffrets gardent donc la même taille. Avec
+  // deux sous-catégories, le groupe est centré sur les colonnes 2 et 3.
+  const centeredPair = collection.subcategories.length === 2;
 
   return (
     <>
@@ -97,13 +98,14 @@ export default function CollectionPage() {
 
           <StaggeredReveal
             as="ul"
-            className={`mt-14 grid gap-10 sm:grid-cols-2 sm:gap-8 lg:gap-10 ${
-              wideGrid ? "lg:grid-cols-4" : "lg:mx-auto lg:max-w-4xl lg:grid-cols-2"
-            }`}
+            className="mt-14 grid gap-10 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-10"
             staggerDelay={110}
           >
             {collection.subcategories.map((subcategory, index) => (
-              <li key={subcategory.title}>
+              <li
+                key={subcategory.title}
+                className={centeredPair && index === 0 ? "lg:col-start-2" : undefined}
+              >
                 <Link
                   to={subcategory.href ?? hrefFor(subcategory.shopCategory)}
                   className="group block text-center"
