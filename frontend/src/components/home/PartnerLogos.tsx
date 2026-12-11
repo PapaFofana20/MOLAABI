@@ -48,12 +48,18 @@ function cellStyle(width: number, height: number): CSSProperties {
   return { "--cell": `${mobileWidth + MOBILE_GAP}px` } as CSSProperties;
 }
 
-// Largeur d'un groupe sur mobile = somme des cellules. La piste recule
-// exactement de cette valeur pour boucler sans saut (voir keyframes CSS).
-const MOBILE_GROUP_WIDTH = partners.reduce((total, partner) => {
-  const ratio = partner.width / partner.height;
-  return total + Math.round(logoHeight(ratio, MOBILE_SQUARE) * ratio) + MOBILE_GAP;
-}, 0);
+// Largeur d'un groupe sur mobile = somme des cellules + padding gauche (8vw).
+// Les deux groupes sont identiques pour boucler sans saut visuel.
+const MOBILE_PADDING_LEFT_VW = 8;
+const MOBILE_GROUP_WIDTH = (() => {
+  const cellsWidth = partners.reduce((total, partner) => {
+    const ratio = partner.width / partner.height;
+    return total + Math.round(logoHeight(ratio, MOBILE_SQUARE) * ratio) + MOBILE_GAP;
+  }, 0);
+  // 8vw à 375px = 30px ; on arrondit au px pour la keyframe CSS.
+  const paddingLeftPx = Math.round(375 * MOBILE_PADDING_LEFT_VW / 100);
+  return cellsWidth + paddingLeftPx;
+})();
 
 // Deux groupes identiques défilent en continu. La piste a la largeur de l'écran
 // (jamais celle de son contenu) et recule exactement d'un groupe, en pixels :
@@ -62,7 +68,7 @@ const MOBILE_GROUP_WIDTH = partners.reduce((total, partner) => {
 // ou sur un navigateur qui gère mal les très larges éléments animés (Safari sur iPhone).
 function LogoGroup({ clone = false }: { clone?: boolean }) {
   return (
-    <div className={cn("marquee-group", !clone && "pl-[8vw]")} aria-hidden={clone ? true : undefined}>
+    <div className={cn("marquee-group", "pl-[8vw]")} aria-hidden={clone ? true : undefined}>
       {partners.map((partner) => (
         <div key={partner.name} className="marquee-cell" style={cellStyle(partner.width, partner.height)}>
           <img
