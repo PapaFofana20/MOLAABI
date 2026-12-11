@@ -41,7 +41,7 @@ export function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-t from-ivory via-ivory/10 to-transparent lg:bg-gradient-to-r lg:from-ivory/85 lg:via-ivory/30 lg:to-transparent" />
       </div>
 
-      <Container className="relative flex min-h-[700px] flex-col justify-end pb-14 pt-[380px] lg:min-h-[580px] lg:justify-center lg:py-10">
+      <Container className="relative flex min-h-[700px] flex-col justify-end pb-12 pt-[330px] lg:min-h-[520px] lg:justify-center lg:py-8">
         <div className="max-w-[50rem]">
           <Reveal className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
             <span className="h-px w-10 bg-gold-deep/70" />
