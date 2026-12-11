@@ -9,6 +9,8 @@ interface StockRowProps {
   product: Product;
   categoryName?: string;
   onChange: (id: string, inStock: boolean) => void;
+  /** Une mise à jour est en cours pour cette ligne : on désactive le bouton. */
+  busy?: boolean;
 }
 
 /**
@@ -18,7 +20,7 @@ interface StockRowProps {
  * produit entre « en stock » et « rupture de stock ». La quantité technique
  * conservée en base (IN_STOCK_QUANTITY) reste invisible.
  */
-export function StockRow({ product, categoryName, onChange }: StockRowProps) {
+export function StockRow({ product, categoryName, onChange, busy }: StockRowProps) {
   const inStock = product.stock > 0;
 
   return (
@@ -42,9 +44,10 @@ export function StockRow({ product, categoryName, onChange }: StockRowProps) {
         <StockBadge stock={product.stock} />
         <button
           type="button"
+          disabled={busy}
           onClick={() => onChange(product.id, !inStock)}
           className={cn(
-            "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
+            "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors disabled:opacity-50",
             inStock
               ? "border-brown/40 bg-ivory text-brown hover:border-brown hover:bg-brown hover:text-ivory"
               : "border-gold-deep bg-gold-deep text-ivory hover:border-brown hover:bg-brown",

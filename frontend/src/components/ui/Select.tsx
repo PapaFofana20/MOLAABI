@@ -338,7 +338,13 @@ export function Select({
                     setQuery(event.target.value);
                     setActiveIndex(0);
                   }}
-                  onKeyDown={onListKeyDown}
+                  onKeyDown={(event) => {
+                    // La barre d'espace est une saisie normale dans le champ de
+                    // recherche : la traiter comme « valider » fermait la liste
+                    // au premier mot composé.
+                    if (event.key === " ") return;
+                    onListKeyDown(event);
+                  }}
                   placeholder="Rechercher…"
                   aria-label="Rechercher dans la liste"
                   className="w-full bg-transparent text-[16px] text-brown outline-none placeholder:text-brown/40 lg:text-sm"

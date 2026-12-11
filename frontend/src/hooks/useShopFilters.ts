@@ -47,7 +47,10 @@ export function useShopFilters() {
   const setFilter = (patch: Partial<Record<"q" | "categorie" | "collection" | "tri" | "prix", string>>) => {
     const next = new URLSearchParams(params);
     Object.entries(patch).forEach(([key, value]) => {
-      if (!value || value === "all" || (key === "tri" && value === "newest")) next.delete(key);
+      // « all » est une sentinelle pour les filtres, jamais pour la recherche
+      // libre : taper « all » ne doit pas effacer la saisie.
+      const isSentinel = key !== "q" && value === "all";
+      if (!value || isSentinel || (key === "tri" && value === "newest")) next.delete(key);
       else next.set(key, value);
     });
     // La saisie texte ne doit pas polluer l'historique ; les autres filtres le doivent.

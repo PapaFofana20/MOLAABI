@@ -61,6 +61,35 @@ export async function revoke(jti, expiresAtMs) {
 }
 
 /**
+ * Révoque un JTI une seule fois (insertion stricte).
+ *
+ * Retourne true si ce processus a effectivement enregistré la révocation,
+ * false si elle existait déjà (réutilisation d'un refresh token ou course
+ * entre deux rotations). Lève 503 si la persistance est impossible : on ne
+ * doit jamais émettre un nouveau couple sans avoir invalidé l'ancien.
+ */
+export async function revokeOnce(jti, expiresAtMs) {
+  if (!jti || !Number.isFinite(expiresAtMs)) return false;
+  const expiresAt = new Date(expiresAtMs).toISOString();
+  const { error } = await supabase.from("revoked_tokens").insert({ jti, expires_at: expiresAt });
+  if (!error) {
+    writeCache(jti, true);
+    pruneKnownRevoked();
+    knownRevoked.set(jti, expiresAtMs);
+    return true;
+  }
+  if (error.code === "23505") {
+    // Déjà révoqué : le jeton a probablement déjà été tourné.
+    writeCache(jti, true);
+    return false;
+  }
+  console.error("[TokenBlacklist] Failed to persist one-time revocation:", error.message);
+  const failure = new Error("Impossible de persister la révocation du jeton");
+  failure.status = 503;
+  throw failure;
+}
+
+/**
  * Vérifie si un JTI est révoqué.
  * - cache positif/négatif court : évite un RPC par requête ;
  * - DB indisponible : on refuse si le JTI est connu comme révoqué par ce

@@ -35,13 +35,6 @@ export default function ProductEditorPage() {
   const product = id ? products.find((p) => p.id === id) : undefined;
   const isEdit = !!product;
 
-  useEffect(() => {
-    if (id && ready && !product && !loadError) {
-      toast({ title: "Produit introuvable", icon: "error" });
-      navigate(ROUTES.admin.products, { replace: true });
-    }
-  }, [id, ready, product, loadError, navigate, toast]);
-
   const handleSubmit = useCallback(
     async (values: ProductInput) => {
       setSaving(true);
@@ -72,6 +65,27 @@ export default function ProductEditorPage() {
       <Skeleton className="w-64 h-64" />
     </div>
   );
+
+  // Un identifiant existant sans produit chargé (erreur réseau ou produit
+  // supprimé) ne doit JAMAIS ouvrir le formulaire de création : l'admin
+  // créerait un doublon en croyant modifier la fiche.
+  if (id && !product) {
+    return (
+      <>
+        <PageHeader
+          title="Produit introuvable"
+          description="La fiche demandée n'a pas pu être chargée."
+          actions={<Button variant="secondary" shape="pill" to={ROUTES.admin.products}>Retour à la liste</Button>}
+        />
+        <div role="alert" className="error-banner flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 text-sm">
+          <span>{loadError ?? "Ce produit n'existe pas ou a été supprimé."}</span>
+          <button type="button" onClick={() => void productService.reloadAdminProducts()} className="shrink-0 font-bold underline">
+            Réessayer
+          </button>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

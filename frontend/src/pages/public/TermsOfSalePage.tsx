@@ -104,8 +104,10 @@ export default function TermsOfSalePage() {
             <p>
               <strong>Frais de livraison :</strong> calculés selon la zone choisie, de{" "}
               {minFee.toLocaleString("fr-FR")} à {maxFee.toLocaleString("fr-FR")} FCFA. Le montant exact est
-              affiché avant la validation de la commande. La livraison est offerte à partir de{" "}
-              {settings.freeDeliveryThreshold.toLocaleString("fr-FR")} FCFA d'achat.
+              affiché avant la validation de la commande.{" "}
+              {settings.freeDeliveryThreshold > 0 && (
+                <>La livraison est offerte à partir de {settings.freeDeliveryThreshold.toLocaleString("fr-FR")} FCFA d'achat.</>
+              )}
             </p>
             <div className="overflow-x-auto">
               <table className="mt-2 w-full min-w-[320px] border-collapse text-[14px]">

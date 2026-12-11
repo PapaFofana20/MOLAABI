@@ -7,14 +7,16 @@ import { env } from "../config/env.js";
 import { supabase } from "../data/store.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { validate, refreshSchema } from "../middleware/validateMiddleware.js";
-import { issueTokenPair, revokeToken, verifyToken } from "../security/jwt.js";
-import { revoke } from "../security/tokenBlacklist.js";
+import { issueTokenPair, msFromNow, revokeToken, verifyToken } from "../security/jwt.js";
+import { revoke, revokeOnce } from "../security/tokenBlacklist.js";
 
 const router = Router();
 const { compare } = bcrypt;
 
 const REFRESH_COOKIE = "molaabi_refresh";
-const REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+// Même durée que le jeton lui-même : un cookie plus long ou plus court que le
+// JWT produisait des sessions incohérentes.
+const REFRESH_MAX_AGE_MS = msFromNow(env.refreshExpiresIn);
 const isProduction = env.nodeEnv === "production";
 
 function refreshCookieAttributes(value = "", maxAge = 0) {
@@ -182,6 +184,11 @@ router.post(
       // Le compte de secours (variables d'environnement) est toujours
       // super-administrateur : sans cette ligne, il était rétrogradé en
       // « manager » après 15 min et perdait l'accès à la gestion des comptes.
+      // Mais s'il a été retiré de la configuration, ses anciens refresh tokens
+      // ne doivent plus produire de jeton admin.
+      if (!env.adminPasswordHash) {
+        return res.status(401).json({ error: "Compte de secours désactivé" });
+      }
       role = "admin";
     } else {
       const { data: account, error: accountError } = await supabase
@@ -197,8 +204,13 @@ router.post(
 
     const user = { email: payload.email, role, adminId: payload.adminId };
 
-    // La rotation doit être persistée AVANT d'émettre un nouveau couple.
-    await revokeToken(refreshToken, "refresh");
+    // Rotation atomique : l'insertion du JTI révoqué échoue si un autre appel
+    // a déjà tourné ce même refresh token. Sans cela, deux refresh concurrents
+    // pouvaient tous deux émettre un nouveau couple de jetons.
+    const rotated = await revokeOnce(payload.jti, payload.exp * 1000);
+    if (!rotated) {
+      return res.status(401).json({ error: "Jeton de rafraîchissement déjà utilisé" });
+    }
 
     const { token, refreshToken: newRefreshToken, expiresAt } = issueTokenPair(user);
     setRefreshCookie(res, newRefreshToken);

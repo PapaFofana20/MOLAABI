@@ -3,7 +3,7 @@ import { productFrame } from "@/components/products/productFrame";
 import { Icon } from "@/components/ui/Icon";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import type { CartLine } from "@/hooks/useCart";
-import { ROUTES } from "@/utils/constants";
+import { ROUTES, MAX_ORDER_QUANTITY } from "@/utils/constants";
 import { formatCurrency } from "@/utils/formatCurrency";
 
 interface CartLineItemProps {
@@ -26,7 +26,7 @@ export function CartLineItem({ line, onQuantityChange, onRemove }: CartLineItemP
         <p className="mt-1 text-[13px] text-brown/60">{product.volume}</p>
         <p className="mt-2 text-sm text-brown/80">{formatCurrency(unitPrice)} <span className="text-brown/50">/ unité</span></p>
         <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
-          <QuantitySelector size="sm" value={quantity} max={product.stock} onChange={(v) => onQuantityChange(product.id, v)} label={`Quantité de ${product.name}`} />
+          <QuantitySelector size="sm" value={quantity} max={Math.min(MAX_ORDER_QUANTITY, product.stock)} onChange={(v) => onQuantityChange(product.id, v)} label={`Quantité de ${product.name}`} />
           <button
             type="button"
             onClick={() => onRemove(product.id)}

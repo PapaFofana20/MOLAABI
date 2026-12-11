@@ -40,6 +40,33 @@ try {
   /* stockage indisponible (navigation privée stricte) */
 }
 
+/**
+ * Marqueur de déconnexion volontaire.
+ *
+ * Un cookie httpOnly ne peut pas être effacé par JavaScript : si l'appel de
+ * déconnexion échoue (hors ligne, 5xx), le cookie resterait valide et la
+ * session se restaurerait au rechargement. Ce drapeau bloque la restauration
+ * tant qu'une connexion explicite n'a pas eu lieu.
+ */
+const LOGGED_OUT_KEY = `${STORAGE_KEYS.session}:logged-out`;
+
+function hasLoggedOutMarker(): boolean {
+  try {
+    return window.localStorage.getItem(LOGGED_OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setLoggedOutMarker(value: boolean): void {
+  try {
+    if (value) window.localStorage.setItem(LOGGED_OUT_KEY, "1");
+    else window.localStorage.removeItem(LOGGED_OUT_KEY);
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
 const REFRESH_MARGIN_MS = 60_000;
 
 /** Erreur d'authentification portant le statut HTTP (401 = session refusée). */
@@ -99,6 +126,7 @@ async function login(identifier: string, password: string): Promise<AdminSession
         : new Date(Date.now() + 15 * 60_000).toISOString(),
   };
   store.set(session);
+  setLoggedOutMarker(false);
   return session;
 }
 
@@ -109,6 +137,11 @@ async function refresh(): Promise<string> {
 
   refreshMutex = (async () => {
     try {
+      // Après une déconnexion volontaire, ne jamais ressusciter la session
+      // depuis le cookie tant qu'une connexion explicite n'a pas eu lieu.
+      if (!store.get()?.token && hasLoggedOutMarker()) {
+        throw new AuthRequestError("Session terminée", 401);
+      }
       const response = await post("/api/auth/refresh", {});
       if (!response.ok) throw new AuthRequestError("Session expirée", response.status);
       const data = (await response.json()) as LoginResponse;
@@ -144,6 +177,7 @@ async function refresh(): Promise<string> {
 /** Tente de restaurer une session à partir du cookie, une seule fois au démarrage. */
 async function bootstrap(): Promise<boolean> {
   if (store.get()?.token) return true;
+  if (hasLoggedOutMarker()) return false;
   try {
     await refresh();
     return true;
@@ -156,7 +190,9 @@ async function bootstrap(): Promise<boolean> {
 async function getAccessToken(): Promise<string | null> {
   const session = store.get();
   if (!session?.token) {
-    // Aucune session locale : le cookie peut encore permettre une restauration.
+    // Aucune session locale : le cookie peut encore permettre une restauration,
+    // sauf après une déconnexion volontaire.
+    if (hasLoggedOutMarker()) return null;
     try {
       return await refresh();
     } catch {
@@ -187,19 +223,22 @@ async function isAuthenticated(): Promise<boolean> {
 }
 
 async function logout(): Promise<void> {
+  // Effacer l'état local immédiatement : une déconnexion ne doit jamais
+  // dépendre du réseau. Le cookie httpOnly reste envoyé ci-dessous pour la
+  // révocation côté serveur.
+  setLoggedOutMarker(true);
+  store.set(null);
+  clearSensitiveStores();
   try {
     // Le cookie suffit à révoquer la session : aucun token requis.
     const response = await post("/api/auth/logout", {});
     if (!response.ok) {
       // Ne pas masquer un échec serveur : si le cookie n'a pas été effacé, la
-      // session peut se restaurer au prochain chargement.
+      // session pourrait se restaurer au prochain chargement.
       console.warn(`[Auth] Révocation serveur en échec (${response.status}).`);
     }
   } catch {
-    /* déconnexion locale toujours appliquée */
-  } finally {
-    store.set(null);
-    clearSensitiveStores();
+    /* déconnexion locale déjà appliquée */
   }
 }
 

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { ROUTES } from "@/utils/constants";
@@ -13,6 +14,9 @@ export function AdminLayout() {
   const { isAuthenticated, checking } = useAuth();
   const location = useLocation();
   const [drawer, setDrawer] = useState(false);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+
+  useFocusTrap(drawer, drawerRef, () => setDrawer(false));
 
   useEffect(() => {
     setDrawer(false);
@@ -61,7 +65,7 @@ export function AdminLayout() {
         createPortal(
           <div className="fixed inset-0 z-[90] font-admin lg:hidden">
             <div className="absolute inset-0 animate-fade-in bg-brown/50 backdrop-blur-sm" onClick={() => setDrawer(false)} aria-hidden="true" />
-            <div className="absolute inset-y-0 left-0 w-[86%] max-w-xs animate-slide-in p-3">
+            <div ref={drawerRef} tabIndex={-1} className="absolute inset-y-0 left-0 w-[86%] max-w-xs animate-slide-in p-3">
               <AdminSidebar onNavigate={() => setDrawer(false)} />
               <button
                 type="button"

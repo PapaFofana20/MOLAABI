@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { PriceTag } from "@/components/products/PriceTag";
 import { ProductGallery } from "@/components/products/ProductGallery";
@@ -11,23 +11,38 @@ import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useToast } from "@/components/ui/Toast";
-import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useProducts } from "@/hooks/useProducts";
 import { useSettings } from "@/hooks/useSettings";
-import { ROUTES } from "@/utils/constants";
+import { useStore } from "@/hooks/useStore";
+import { authService } from "@/services/authService";
+import { productService } from "@/services/productService";
+import { ROUTES, MAX_ORDER_QUANTITY } from "@/utils/constants";
 
 export default function ProductDetailsPage() {
   const { slug = "" } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { isAuthenticated } = useAuth();
+  // Simple lecture du store : pas de tentative de restauration de session sur
+  // une page publique (elle déclenchait un POST /refresh inutile par visite).
+  const session = useStore(authService.store);
+  const isAuthenticated = session !== null;
   const { getBySlug, categories, getRelated, loading } = useProducts();
   const { addItem } = useCart();
   const { settings } = useSettings();
   const [quantity, setQuantity] = useState(1);
+  const [adminPreviewSlug, setAdminPreviewSlug] = useState<string | null>(null);
 
   const product = getBySlug(slug);
+
+  // Prévisualisation admin : un brouillon ou un archivé n'est pas dans le
+  // catalogue public. On récupère la fiche administrative une seule fois par
+  // slug lorsqu'un admin ouvre un lien de prévisualisation dans un nouvel onglet.
+  useEffect(() => {
+    if (!isAuthenticated || product || !slug || adminPreviewSlug === slug) return;
+    setAdminPreviewSlug(slug);
+    void productService.fetchAdmin(slug);
+  }, [isAuthenticated, product, adminPreviewSlug, slug]);
   const isPreview = !!product && product.status !== "published" && isAuthenticated;
 
   // Sur une visite à froid (cache vide, navigation privée, lien partagé), le
@@ -109,8 +124,8 @@ export default function ProductDetailsPage() {
               <div className="mt-7">
                 <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.26em] text-brown/60">Notes & matières</p>
                 <ul className="flex flex-wrap gap-2">
-                  {product.notes.map((n) => (
-                    <li key={n} className="border border-gold/60 px-3.5 py-1.5 text-sm text-brown">{n}</li>
+                  {product.notes.map((n, index) => (
+                    <li key={`${n}-${index}`} className="border border-gold/60 px-3.5 py-1.5 text-sm text-brown">{n}</li>
                   ))}
                 </ul>
               </div>
@@ -124,7 +139,7 @@ export default function ProductDetailsPage() {
             </div>
 
             <div className="mt-8 flex flex-col gap-4 border-t border-gold/30 pt-8 sm:flex-row sm:items-center">
-              <QuantitySelector value={quantity} max={Math.max(1, product.stock)} onChange={(v) => setQuantity(Math.max(1, v))} />
+              <QuantitySelector value={quantity} max={Math.min(MAX_ORDER_QUANTITY, Math.max(1, product.stock))} onChange={(v) => setQuantity(Math.max(1, v))} />
               <Button size="lg" icon="shopping_bag" className="flex-1" disabled={soldOut} onClick={() => add()}>
                 Ajouter au panier
               </Button>

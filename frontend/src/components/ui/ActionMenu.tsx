@@ -26,6 +26,9 @@ export function ActionMenu({ items, label = "Actions" }: ActionMenuProps) {
 
   useEffect(() => {
     if (!pos) return;
+    // Le menu s'ouvre au clavier comme à la souris : le focus doit entrer
+    // dans le menu, sinon Tab repart du bouton déclencheur.
+    menuRef.current?.querySelector<HTMLElement>("button")?.focus();
     const onDown = (e: MouseEvent) => {
       if (!menuRef.current?.contains(e.target as Node) && !btnRef.current?.contains(e.target as Node)) close();
     };

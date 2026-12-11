@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { effectivePrice } from "@/services/productService";
 import { createPersistedStore } from "@/services/storage";
 import type { Product } from "@/types/product";
-import { STORAGE_KEYS } from "@/utils/constants";
+import { MAX_ORDER_QUANTITY, STORAGE_KEYS } from "@/utils/constants";
 import { useProducts } from "./useProducts";
 import { useSettings } from "./useSettings";
 import { useStore } from "./useStore";
@@ -60,7 +60,7 @@ export function useCart() {
         if (!product || product.status !== "published" || product.stock <= 0) return [];
         const requested = validQuantity(item.quantity);
         if (requested === null) return [];
-        const quantity = Math.min(requested, product.stock);
+        const quantity = Math.min(requested, product.stock, MAX_ORDER_QUANTITY);
         const unitPrice = effectivePrice(product);
         return [{ product, quantity, unitPrice, lineTotal: unitPrice * quantity }];
       }),
@@ -81,7 +81,7 @@ export function useCart() {
       const requested = validQuantity(quantity);
       if (requested === null) return "unavailable";
       const current = cartStore.get().find((i) => i.productId === product.id)?.quantity ?? 0;
-      const next = Math.min(product.stock, current + requested);
+      const next = Math.min(product.stock, current + requested, MAX_ORDER_QUANTITY);
       cartStore.set((prev) =>
         prev.some((i) => i.productId === product.id)
           ? prev.map((i) => (i.productId === product.id ? { ...i, quantity: next } : i))
@@ -101,7 +101,7 @@ export function useCart() {
         cartStore.set((prev) => prev.filter((i) => i.productId !== productId));
         return;
       }
-      const next = Math.min(requested, product.stock);
+      const next = Math.min(requested, product.stock, MAX_ORDER_QUANTITY);
       cartStore.set((prev) =>
         prev.map((i) => (i.productId === productId ? { ...i, quantity: next } : i)),
       );

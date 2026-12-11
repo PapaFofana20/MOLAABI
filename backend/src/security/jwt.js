@@ -36,12 +36,16 @@ export function issueTokenPair(user) {
 }
 
 function msFromNow(value) {
-  const match = /^(\d+)([smhd])$/.exec(String(value));
-  if (!match) return 15 * 60 * 1000;
+  const raw = String(value).trim();
+  const match = /^(\d+)([smhd])$/.exec(raw);
+  // jsonwebtoken accepte aussi un nombre de secondes sous forme de chaîne.
+  if (!match) return /^\d+$/.test(raw) ? Number(raw) * 1000 : 15 * 60 * 1000;
   const amount = Number(match[1]);
   const factor = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 }[match[2]];
   return amount * factor;
 }
+
+export { msFromNow };
 
 /** Vérifie signature, audience, émetteur, type et révocation. */
 export async function verifyToken(token, expectedType = "access") {

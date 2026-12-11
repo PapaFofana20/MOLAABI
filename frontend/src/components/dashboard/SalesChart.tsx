@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { SalesPoint } from "@/types/dashboard";
 import { PALETTE } from "@/utils/palette";
@@ -12,6 +13,9 @@ interface SalesChartProps {
 }
 
 export function SalesChart({ data, metric = "revenue", variant = "area", height = 260 }: SalesChartProps) {
+  // Identifiant unique : deux graphiques en aire sur la même page ne doivent
+  // pas partager le même dégradé SVG.
+  const gradientId = `goldFill-${useId().replace(/:/g, "")}`;
   const axis = { fill: PALETTE.brown, fillOpacity: 0.55, fontSize: 12, fontFamily: "Manrope, sans-serif" };
   const yTick = (v: number) => (metric === "revenue" ? formatCompact(v) : String(v));
 
@@ -21,7 +25,7 @@ export function SalesChart({ data, metric = "revenue", variant = "area", height 
         {variant === "area" ? (
           <AreaChart data={data} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
             <defs>
-              <linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={PALETTE.gold} stopOpacity={0.6} />
                 <stop offset="100%" stopColor={PALETTE.gold} stopOpacity={0.03} />
               </linearGradient>
@@ -35,7 +39,7 @@ export function SalesChart({ data, metric = "revenue", variant = "area", height 
               dataKey={metric}
               stroke={PALETTE.goldDeep}
               strokeWidth={2.5}
-              fill="url(#goldFill)"
+              fill={`url(#${gradientId})`}
               dot={false}
               activeDot={{ r: 6, fill: PALETTE.brown, stroke: PALETTE.ivory, strokeWidth: 2 }}
             />

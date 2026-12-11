@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useCart } from "@/hooks/useCart";
 import { useOrders } from "@/hooks/useOrders";
+import { useProducts } from "@/hooks/useProducts";
 import { useSettings } from "@/hooks/useSettings";
 import { ApiError } from "@/services/api";
 import type { PaymentMethod } from "@/types/order";
@@ -81,6 +82,7 @@ export default function CheckoutPage() {
   const cart = useCart();
   const { create } = useOrders();
   const { settings } = useSettings();
+  const { loading: productsLoading } = useProducts();
   const [values, setValues] = useState<CheckoutFormValues>(initial);
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -96,8 +98,11 @@ export default function CheckoutPage() {
   // récapitulatif n'affiche pas de montant provisoire (auparavant il montrait
   // le tarif par défaut de 3 000 FCFA, ce qui laissait croire à un prix final).
   const selectedZone = findZoneById(values.region);
+  // Même règle que le backend : un seuil à 0 signifie « pas de livraison
+  // offerte », pas « livraison gratuite pour tous ».
+  const hasFreeThreshold = settings.freeDeliveryThreshold > 0;
   const shipping = selectedZone
-    ? cart.lines.length === 0 || cart.subtotal >= settings.freeDeliveryThreshold
+    ? cart.lines.length === 0 || (hasFreeThreshold && cart.subtotal >= settings.freeDeliveryThreshold)
       ? 0
       : selectedZone.fee
     : undefined;
@@ -163,6 +168,14 @@ export default function CheckoutPage() {
       setSubmitting(false);
     }
   };
+
+  if (productsLoading && cart.lines.length === 0 && !submitting) {
+    return (
+      <Container className="py-24">
+        <p role="status" className="text-center text-sm text-brown/60">Chargement de votre panier…</p>
+      </Container>
+    );
+  }
 
   if (cart.lines.length === 0 && !submitting) {
     return (

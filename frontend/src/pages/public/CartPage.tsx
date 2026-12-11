@@ -7,10 +7,12 @@ import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
 import { useCart } from "@/hooks/useCart";
+import { useProducts } from "@/hooks/useProducts";
 import { ROUTES } from "@/utils/constants";
 
 export default function CartPage() {
   const cart = useCart();
+  const { loading } = useProducts();
   const [confirmClear, setConfirmClear] = useState(false);
 
   return (
@@ -18,7 +20,9 @@ export default function CartPage() {
       <PageHero crumb="Panier" eyebrow="Votre sélection" title="Mon panier" description={cart.count > 0 ? `${cart.count} article${cart.count > 1 ? "s" : ""} dans votre panier.` : undefined} />
       <section className="bg-ivory py-12 sm:py-16">
         <Container>
-          {cart.lines.length === 0 ? (
+          {loading && cart.lines.length === 0 ? (
+            <p role="status" className="py-16 text-center text-sm text-brown/60">Chargement de votre panier…</p>
+          ) : cart.lines.length === 0 ? (
             <EmptyState
               icon="shopping_bag"
               title="Votre panier est vide"

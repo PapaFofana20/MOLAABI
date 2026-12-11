@@ -63,6 +63,28 @@ adminProductsListRoutes.get(
   }),
 );
 
+/**
+ * Détail administratif d'un produit (tous statuts).
+ * Nécessaire à la prévisualisation d'un brouillon dans un nouvel onglet :
+ * la route publique ne renvoie que les produits publiés.
+ */
+adminProductsListRoutes.get(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const id = req.params.id;
+    if (!isValidProductId(id)) return res.status(400).json({ error: "Identifiant invalide" });
+    const column = isUuid(id) ? "id" : "slug";
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq(column, id)
+      .limit(1)
+      .maybeSingle();
+    if (error || !data) return res.status(404).json({ error: "Produit introuvable" });
+    res.json(mapProduct(data));
+  }),
+);
+
 /** Routes d'administration : protégées par authenticateToken + requireRole dans app.js. */
 export const adminProductsRoutes = Router();
 

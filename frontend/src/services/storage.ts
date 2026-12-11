@@ -65,12 +65,21 @@ export function createPersistedStore<T>(
   key: string,
   seed: () => T,
   validate?: (raw: unknown) => T | null,
+  backend: "local" | "session" = "local",
 ): PersistedStore<T> {
   const listeners = new Set<() => void>();
+  const storage = (): Storage | null => {
+    try {
+      return backend === "session" ? window.sessionStorage : window.localStorage;
+    } catch {
+      // Stockage indisponible (navigation privée stricte, politique du navigateur).
+      return null;
+    }
+  };
 
   const read = (): T => {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = storage()?.getItem(key);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
         const value = validate ? validate(parsed) : (parsed as T);
@@ -86,9 +95,18 @@ export function createPersistedStore<T>(
 
   const persist = () => {
     try {
-      localStorage.setItem(key, JSON.stringify(state));
+      const target = storage();
+      if (!target) throw new Error("stockage indisponible");
+      target.setItem(key, JSON.stringify(state));
     } catch {
-      /* quota dépassé : l'état en mémoire reste valide pour la session */
+      // Quota dépassé ou stockage refusé : l'état mémoire reste valide, mais
+      // l'utilisateur doit savoir que rien ne survivra au rechargement.
+      console.error(`[Storage] Écriture impossible pour « ${key} » : les données ne seront pas conservées.`);
+      try {
+        window.dispatchEvent(new CustomEvent("molaabi:storage-error", { detail: { key } }));
+      } catch {
+        /* environnement sans window */
+      }
     }
   };
 

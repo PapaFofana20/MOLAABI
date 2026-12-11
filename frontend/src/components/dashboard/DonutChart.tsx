@@ -32,7 +32,7 @@ export function DonutChart({ data, centerLabel, centerValue }: DonutChartProps) 
       </div>
       <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5">
         {data.map((d, i) => (
-          <li key={d.name} className="flex min-w-0 items-center gap-2 text-[13px]">
+          <li key={`${d.name}-${i}`} className="flex min-w-0 items-center gap-2 text-[13px]">
             <span className="size-3 shrink-0 rounded-full border border-gold/40" style={{ background: COLORS[i % COLORS.length] }} />
             <span className="truncate text-brown/75">{d.name}</span>
             <span className="ml-auto font-bold text-brown">{d.value}</span>

@@ -128,5 +128,12 @@ export async function apiJsonAll<T>(path: string, options: ApiFetchOptions = {})
     `[MOLAABI] ${path} : limite de pagination atteinte (${all.length} éléments). ` +
       "Certains éléments ne sont pas affichés ; prévoir une pagination serveur.",
   );
+  try {
+    window.dispatchEvent(
+      new CustomEvent("molaabi:pagination-warning", { detail: { path, count: all.length } }),
+    );
+  } catch {
+    /* environnement sans window */
+  }
   return all;
 }

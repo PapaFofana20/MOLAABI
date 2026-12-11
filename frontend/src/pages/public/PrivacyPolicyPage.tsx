@@ -102,7 +102,7 @@ export default function PrivacyPolicyPage() {
 
           <LegalSection number="07" title="Cookies et technologies de suivi.">
             <p>
-              Le site utilise le stockage local du navigateur (<code>localStorage</code>) pour assurer le bon fonctionnement technique du panier d'achat et mémoriser vos préférences de navigation. Le récapitulatif de vos commandes (nom, téléphone, adresse, articles) y est également conservé afin que vous puissiez consulter et imprimer votre reçu après la commande ; ces données restent sur votre appareil et ne sont accessibles à aucun autre visiteur du site. Le jeton de connexion de l'espace administrateur n'est jamais stocké dans le navigateur.
+              Le site utilise le stockage local du navigateur (<code>localStorage</code>) pour assurer le bon fonctionnement technique du panier d'achat et mémoriser vos préférences de navigation. Le récapitulatif de vos commandes (nom, téléphone, adresse, articles) est conservé dans le stockage de session (<code>sessionStorage</code>), effacé à la fermeture de l'onglet, afin que vous puissiez consulter et imprimer votre reçu après la commande ; ces données restent sur votre appareil. Le jeton d'accès de l'espace administrateur n'est jamais stocké dans le navigateur : la session utilise un cookie httpOnly de rafraîchissement.
             </p>
             <p>
               Aucun cookie publicitaire ou traceur tiers intrusif n'est utilisé sans votre consentement préalable.

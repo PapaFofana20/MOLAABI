@@ -81,7 +81,11 @@ export default function OrderConfirmationPage() {
             <h2 className="mb-4 flex items-center gap-2 font-serif text-2xl text-brown"><Icon name="payments" className="text-gold-deep" />Paiement</h2>
             <p className="text-[15px] text-brown/85">{PAYMENT_METHOD_LABELS[order.paymentMethod]}</p>
             <p className="mt-1 text-sm text-brown/65">
-              {order.paymentStatus === "paid" ? "Paiement simulé : reçu" : "À régler à la livraison"}
+              {order.paymentMethod === "cash_on_delivery"
+                ? "À régler à la livraison"
+                : order.paymentStatus === "paid"
+                  ? "Paiement reçu"
+                  : "Instructions de paiement communiquées par l'équipe"}
             </p>
             <p className="mt-3 text-xs text-brown/55">Passée le {formatDateTime(order.createdAt)}</p>
           </div>
@@ -90,8 +94,8 @@ export default function OrderConfirmationPage() {
         <div className="mt-6 border border-gold/40 p-7">
           <h2 className="mb-2 font-serif text-2xl text-brown">Récapitulatif</h2>
           <ul className="divide-y divide-gold/25">
-            {order.items.map((it) => (
-              <li key={it.productId} className="flex items-center gap-4 py-4">
+            {order.items.map((it, index) => (
+              <li key={`${it.productId}-${index}`} className="flex items-center gap-4 py-4">
                 <img src={it.image} alt="" className="size-16 bg-champagne object-cover" />
                 <div className="flex-1">
                   <p className="font-serif text-xl text-brown">{it.name}</p>

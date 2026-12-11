@@ -8,7 +8,7 @@ export function CategoryBars({ data }: { data: DistributionSlice[] }) {
   return (
     <ul className="space-y-4">
       {data.map((d, i) => (
-        <li key={d.name}>
+        <li key={`${d.name}-${i}`}>
           <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
             <span className="truncate font-bold">{d.name}</span>
             <span className="shrink-0 text-xs text-brown/65">

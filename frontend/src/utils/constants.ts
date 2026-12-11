@@ -14,6 +14,8 @@ export const BRAND_LOGO_URL = "/images/logo.png";
 export const IN_STOCK_QUANTITY = 999;
 export const LOW_STOCK_THRESHOLD = 5;
 export const PAGE_SIZE = 9;
+/** Plafond de quantité par article, aligné sur `orderSchema` côté backend. */
+export const MAX_ORDER_QUANTITY = 99;
 
 export const ROUTES = {
   home: "/",

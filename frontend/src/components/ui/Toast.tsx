@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "./Icon";
 
@@ -23,6 +23,31 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setItems((prev) => [...prev.slice(-2), { ...toast, id }]);
     setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), 4200);
   }, []);
+
+  // Les services (stockage, pagination) ne peuvent pas afficher d'UI :
+  // ils émettent un événement, le toast central le rend visible.
+  useEffect(() => {
+    const onStorageError = () =>
+      push({
+        title: "Stockage du navigateur saturé",
+        description: "Certaines données ne seront pas conservées après rechargement.",
+        icon: "error",
+      });
+    const onPagination = (event: Event) => {
+      const detail = (event as CustomEvent<{ path?: string; count?: number }>).detail ?? {};
+      push({
+        title: "Liste tronquée",
+        description: `${detail.path ?? "Des données"} : au-delà de ${detail.count ?? 2000} éléments, tout n'est pas affiché.`,
+        icon: "info",
+      });
+    };
+    window.addEventListener("molaabi:storage-error", onStorageError);
+    window.addEventListener("molaabi:pagination-warning", onPagination);
+    return () => {
+      window.removeEventListener("molaabi:storage-error", onStorageError);
+      window.removeEventListener("molaabi:pagination-warning", onPagination);
+    };
+  }, [push]);
 
   const value = useMemo(() => push, [push]);
 

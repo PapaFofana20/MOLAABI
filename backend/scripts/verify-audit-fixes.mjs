@@ -118,7 +118,7 @@ class Query {
     // select
     let found = rows.filter((r) => matches(r, this.filters));
     if (this.rangeN) found = found.slice(this.rangeN[0], this.rangeN[1] + 1);
-    if (this.limitN != null) found = found.slice(0, this.limitNN ?? this.limitN);
+    if (this.limitN != null) found = found.slice(0, this.limitN);
     const data = this.singleMode ? found[0] ?? null : found;
     return { data, error: null, count: found.length };
   }
@@ -278,6 +278,17 @@ console.log("\n[1] Idempotence de POST /api/orders");
   check("stock NON décrémenté deux fois", db.products[0].stock === 3, `stock=${db.products[0].stock}`);
   check("en-tête Idempotent-Replayed présent", r2.headers.get("idempotent-replayed") === "true", String(r2.headers.get("idempotent-replayed")));
   check("une seule commande en base", db.orders.length === 1, `orders=${db.orders.length}`);
+
+  // La clé seule ne doit pas suffire : un contenu différent ne rejoue pas la
+  // commande mise en cache (sinon un client verrait la commande d'un autre).
+  const r3 = await jsonRes(await fetch(`${base}/api/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify({ ...orderPayload, items: [{ productId: PRODUCT_ID, quantity: 1 }] }),
+  }));
+  check("même clé + corps différent -> 409", r3.status === 409, `status=${r3.status}`);
+  check("aucune commande supplémentaire", db.orders.length === 1, `orders=${db.orders.length}`);
+  check("stock inchangé par le rejeu refusé", db.products[0].stock === 3, `stock=${db.products[0].stock}`);
 }
 
 /* ------------------------------ Test 2 ------------------------------ */

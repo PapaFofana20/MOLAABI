@@ -27,7 +27,7 @@ const hex = (c: { r: number; g: number; b: number }) => [c.r, c.g, c.b] as [numb
 /** Charge une image en dataURL (best-effort : renvoie null en cas d'échec). */
 async function toDataUrl(url: string): Promise<{ data: string; format: "PNG" | "JPEG" } | null> {
   try {
-    const res = await fetch(url, { mode: "same-origin" });
+    const res = await fetch(url);
     if (!res.ok) return null;
     const blob = await res.blob();
     const data = await new Promise<string>((resolve, reject) => {
@@ -133,7 +133,13 @@ export async function generateReceiptPdf(order: Order, settings: ShopSettings): 
   y += 8;
 
   const rowH = 16;
+  const pageBottom = 270;
   order.items.forEach((item, i) => {
+    // Saut de page avant qu'une ligne ne dépasse le bas de la feuille A4.
+    if (y + rowH > pageBottom) {
+      doc.addPage();
+      y = 20;
+    }
     doc.setFillColor(...hex(i % 2 === 0 ? IVORY : CHAMPAGNE));
     doc.rect(MARGIN, y, CONTENT_W, rowH, "F");
     doc.setTextColor(...hex(BROWN));
@@ -150,6 +156,10 @@ export async function generateReceiptPdf(order: Order, settings: ShopSettings): 
   });
   doc.setDrawColor(...hex(GOLD));
   doc.setLineWidth(0.4);
+  if (y + 60 > pageBottom) {
+    doc.addPage();
+    y = 20;
+  }
   doc.line(MARGIN, y, PAGE_W - MARGIN, y);
   y += 8;
 

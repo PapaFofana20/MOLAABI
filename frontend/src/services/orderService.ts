@@ -4,7 +4,21 @@ import { ApiError, apiJson, apiJsonAll } from "./api";
 import { orderLoad } from "./loadingState";
 import { createPersistedStore, registerSensitiveClear } from "./storage";
 
-const store = createPersistedStore<Order[]>(STORAGE_KEYS.orders, () => []);
+// Les commandes contiennent des données personnelles : stockage de SESSION
+// (effacé à la fermeture de l'onglet) et non localStorage (persistant).
+// Migration douce : les anciennes données locales sont transférées une fois
+// vers la session courante, puis supprimées du stockage persistant.
+try {
+  const legacy = window.localStorage.getItem(STORAGE_KEYS.orders);
+  if (legacy && !window.sessionStorage.getItem(STORAGE_KEYS.orders)) {
+    window.sessionStorage.setItem(STORAGE_KEYS.orders, legacy);
+  }
+  window.localStorage.removeItem(STORAGE_KEYS.orders);
+} catch {
+  /* stockage indisponible */
+}
+
+const store = createPersistedStore<Order[]>(STORAGE_KEYS.orders, () => [], undefined, "session");
 
 const ORDER_STATUSES: OrderStatus[] = ["new", "pending", "confirmed", "preparing", "shipping", "delivered", "cancelled"];
 

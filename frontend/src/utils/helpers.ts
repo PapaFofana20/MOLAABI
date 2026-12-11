@@ -12,7 +12,13 @@ export function slugify(value: string): string {
 }
 
 export function uid(prefix: string): string {
-  return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  // crypto.randomUUID quand il est disponible : les clés d'idempotence et les
+  // slugs de repli ne doivent pas dépendre d'un PRNG prévisible.
+  const random =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID().replace(/-/g, "")
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  return `${prefix}_${random}`;
 }
 
 export function digits(value: string): string {

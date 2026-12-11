@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { hasColumn, hasTable } from "../data/schemaCaps.js";
@@ -34,6 +34,23 @@ function idempotencyKeyFrom(req) {
   const key = raw.trim();
   // Bornes larges mais strictes : évite d'écrire des clés arbitrairement longues.
   return key.length >= 8 && key.length <= 200 ? key : null;
+}
+
+/** Sérialisation stable (clés triées) : deux corps équivalents ont le même hash. */
+function stableStringify(value) {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** Empreinte du corps : une clé d'idempotence ne rejoue que la même requête. */
+function requestFingerprint(body) {
+  return createHash("sha256").update(stableStringify(body)).digest("hex");
 }
 
 /**
@@ -88,11 +105,11 @@ async function reserveIdempotent(key) {
 }
 
 /** Enregistre la réponse finale sous la clé réservée (best effort). */
-async function rememberIdempotent(key, status, body) {
+async function rememberIdempotent(key, status, body, requestHash) {
   const { error } = await supabase
     .from("idempotency_keys")
     .update({
-      response: { status, body },
+      response: { status, body, requestHash },
       // La réponse est désormais durable : on repasse au TTL long.
       expires_at: new Date(Date.now() + IDEMPOTENCY_TTL_MS).toISOString(),
     })
@@ -147,10 +164,20 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
   // Idempotence : un double-clic ou un retry réseau renvoie la commande déjà
   // créée au lieu d'en créer une seconde et de décrémenter le stock deux fois.
   const idempotencyKey = idempotencyKeyFrom(req);
+  // Empreinte calculée sur le corps validé (clés inconnues déjà retirées).
+  const fingerprint = idempotencyKey ? requestFingerprint(req.body) : null;
   let idempotencyEnabled = false;
   if (idempotencyKey && (await hasTable("idempotency_keys"))) {
     const found = await lookupIdempotent(idempotencyKey);
     if (found?.replayed && typeof found.replayed.status === "number") {
+      // Une clé ne doit jamais servir à récupérer la commande d'un autre
+      // contenu : sans cette comparaison, un rejeu avec un panier différent
+      // renvoyait la réponse mise en cache.
+      if (found.replayed.requestHash !== fingerprint) {
+        return res.status(409).json({
+          error: "Clé d'idempotence déjà utilisée pour une autre requête.",
+        });
+      }
       res.setHeader("Idempotent-Replayed", "true");
       return res.status(found.replayed.status).json(found.replayed.body);
     }
@@ -298,7 +325,7 @@ router.post("/", orderLimiter, validate(orderSchema), asyncHandler(async (req, r
   }
 
   const responseBody = mapOrder(order, orderItems);
-  if (idempotencyEnabled) await rememberIdempotent(idempotencyKey, 201, responseBody);
+  if (idempotencyEnabled) await rememberIdempotent(idempotencyKey, 201, responseBody, fingerprint);
 
   // Notification WhatsApp du gérant. Volontairement non bloquante et sans
   // influence sur le résultat : une panne du fournisseur ne doit jamais
@@ -438,17 +465,23 @@ router.patch(
           // Rollback du mouvement partiel puis du statut : on revient à l'état initial.
           for (const done of moved) {
             const undo = stockDelta > 0 ? "decrement_product_stock" : "restore_product_stock";
-            await supabase.rpc(undo, {
+            const { error: undoError } = await supabase.rpc(undo, {
               p_product_id: done.product_id,
               p_quantity: done.quantity,
               p_updated_at: patch.updated_at,
             });
+            if (undoError) {
+              console.error("[Orders] Stock rollback failed:", done.product_id, undoError.message);
+            }
           }
           // Rollback du mouvement partiel puis du statut (et de l'historique).
           await supabase
             .from("orders")
             .update({
               status: order.status,
+              // Le PATCH pouvait aussi changer le paiement : sans cette ligne,
+              // un échec de stock laissait le statut de paiement modifié.
+              payment_status: order.payment_status,
               ...(patch.history !== undefined ? { history: order.history ?? [] } : {}),
               updated_at: new Date().toISOString(),
             })

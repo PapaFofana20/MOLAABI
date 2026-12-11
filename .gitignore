@@ -7,10 +7,10 @@ dist/
 build/
 *.local
 
-# Environnement
+# Environnement (ne jamais committer de secrets ; les fichiers d'exemple sont autorisés)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # OS
 .DS_Store

@@ -49,7 +49,9 @@ export default function OrderDetailsPage() {
     try {
       await updateStatus(order.id, next);
       statusApplied = true;
-      if (refund) await updatePaymentStatus(order.id, "refunded");
+      // Rembourser uniquement ce qui a été encaissé : marquer « remboursé »
+      // un paiement encore en attente faussait les totaux.
+      if (refund && order.paymentStatus === "paid") await updatePaymentStatus(order.id, "refunded");
       setStatus(null);
       toast({ title: "Statut mis à jour", description: `${order.number} → ${ORDER_STATUS_LABELS[next]}` });
       return true;
@@ -105,8 +107,8 @@ export default function OrderDetailsPage() {
         <div className="space-y-5">
           <AdminCard title="Produits commandés" icon="shopping_bag">
             <ul className="divide-y divide-gold/20">
-              {order.items.map((it) => (
-                <li key={it.productId} className="flex items-center gap-4 py-3.5 first:pt-0">
+              {order.items.map((it, index) => (
+                <li key={`${it.productId}-${index}`} className="flex items-center gap-4 py-3.5 first:pt-0">
                   <img src={it.image} alt="" className="size-16 shrink-0 rounded-2xl bg-champagne object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{it.name}</p>
@@ -184,7 +186,7 @@ export default function OrderDetailsPage() {
       <ConfirmDialog
         open={confirmCancel}
         title="Annuler cette commande ?"
-        description="Les produits seront remis en stock et un paiement déjà reçu sera marqué comme remboursé."
+        description="Les produits seront remis en stock ; un paiement déjà encaissé sera marqué comme remboursé."
         confirmLabel="Annuler la commande"
         cancelLabel="Retour"
         loading={busy}

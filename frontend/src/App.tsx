@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { DocumentTitle } from "@/components/layout/DocumentTitle";
 import { PublicLayout } from "@/components/layout/PublicLayout";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { ToastProvider } from "@/components/ui/Toast";
 import AdminLoginPage from "@/pages/admin/AdminLoginPage";
 import AdminUsersPage from "@/pages/admin/AdminUsersPage";
@@ -39,7 +40,8 @@ export default function App() {
     <BrowserRouter>
       <DocumentTitle />
       <ToastProvider>
-        <Routes>
+        <ErrorBoundary>
+          <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<HomePage />} />
             <Route path="boutique" element={<ShopPage />} />
@@ -73,6 +75,7 @@ export default function App() {
             <Route path="administrateurs" element={<AdminUsersPage />} />
           </Route>
         </Routes>
+        </ErrorBoundary>
       </ToastProvider>
     </BrowserRouter>
   );

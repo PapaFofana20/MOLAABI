@@ -130,8 +130,8 @@ export default function OrderReceiptPage() {
                 </tr>
               </thead>
               <tbody>
-                {order.items.map((item, i) => (
-                  <tr key={item.productId} className={cn(i % 2 === 0 ? "bg-ivory" : "bg-champagne/50")}>
+                {order.items.map((item, index) => (
+                  <tr key={`${item.productId}-${index}`} className={cn(index % 2 === 0 ? "bg-ivory" : "bg-champagne/50")}>
                     <td className="flex items-center gap-3 px-4 py-3 text-brown">
                       {item.image && (
                         <img src={item.image} alt="" className="size-10 bg-champagne object-cover print:hidden" />

@@ -24,6 +24,13 @@ function scheduleTokenCleanup() {
     } catch (error) {
       console.error("[Idempotency] Scheduled cleanup failed:", error?.message ?? error);
     }
+    // Même oubli pour la file de notifications : purge des lignes traitées.
+    try {
+      const { error } = await supabase.rpc("cleanup_order_notifications");
+      if (error) console.error("[WhatsApp] Scheduled cleanup failed:", error.message);
+    } catch (error) {
+      console.error("[WhatsApp] Scheduled cleanup failed:", error?.message ?? error);
+    }
   };
   // Premier passage différé : ne pas ralentir le démarrage.
   const timer = setInterval(run, CLEANUP_INTERVAL_MS);

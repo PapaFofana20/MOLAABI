@@ -265,10 +265,17 @@ export async function processPendingNotifications() {
 
   // Récupérer les commandes concernées en une requête.
   const ids = [...new Set(due.map((r) => r.order_id))];
-  const { data: orders } = await supabase
+  const { data: orders, error: ordersError } = await supabase
     .from("orders")
     .select("*, order_items(*)")
     .in("id", ids);
+
+  if (ordersError) {
+    // Ne jamais confondre « lecture impossible » avec « commande supprimée » :
+    // les lignes restent pending et seront reprises au prochain passage.
+    console.error("[WhatsApp] Lecture des commandes impossible :", ordersError.message);
+    return { processed: 0, sent: 0 };
+  }
 
   const { mapOrder } = await import("../mappers/index.js");
   const byId = new Map((orders || []).map((o) => [o.id, mapOrder(o, o.order_items || [])]));

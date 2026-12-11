@@ -50,18 +50,34 @@ const publicReadLimiter = rateLimit({
   message: { error: "Trop de requêtes. Réessayez dans un instant." },
 });
 
+// Sonde de disponibilité : elle interroge réellement la base à chaque appel.
+// Sans plafond, elle servait d'amplificateur de requêtes DB gratuit.
+const healthLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Trop de requêtes." },
+});
+
+/** Les réponses authentifiées contiennent des données personnelles : aucun cache. */
+function noStore(_req, res, next) {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+}
+
 // Routes publiques
-app.use("/api/health", healthRoutes);
-app.use("/api/auth", authRoutes);
+app.use("/api/health", healthLimiter, healthRoutes);
+app.use("/api/auth", noStore, authRoutes);
 app.use("/api/categories", publicReadLimiter, categoriesRoutes);
 app.use("/api/products", publicReadLimiter, publicProductsRoutes);
-app.use("/api/orders", ordersRoutes);
+app.use("/api/orders", noStore, ordersRoutes);
 app.use("/api/settings", publicReadLimiter, settingsRoutes);
 
 // Routes administratives : authentification + contrôle de rôle
-app.use("/api/auth/admin", authenticateToken, requireSuperAdmin, adminUsersRoutes);
-app.use("/api/admin/products", authenticateToken, requireAdminRole, adminProductsListRoutes);
-app.use("/api/products", authenticateToken, requireAdminRole, adminProductsRoutes);
+app.use("/api/auth/admin", noStore, authenticateToken, requireSuperAdmin, adminUsersRoutes);
+app.use("/api/admin/products", noStore, authenticateToken, requireAdminRole, adminProductsListRoutes);
+app.use("/api/products", authenticateToken, requireAdminRole, noStore, adminProductsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -110,7 +110,11 @@ export function normalizeCategory(raw: unknown): Category | null {
   };
 }
 
-export const categoryStore = createPersistedStore<Category[]>(STORAGE_KEYS.categories, () => seedCategories);
+export const categoryStore = createPersistedStore<Category[]>(STORAGE_KEYS.categories, () =>
+  // Aucune catégorie fictive en production : mieux vaut une liste vide qu'un
+  // catalogue de démonstration avec des identifiants absents de la base.
+  import.meta.env.DEV ? seedCategories : [],
+);
 
 let loadPromise: Promise<void> | null = null;
 
@@ -126,7 +130,7 @@ export function loadProducts(force = false): Promise<void> {
         // `apiJsonAll` parcourt toutes les pages : un appel unique était
         // silencieusement plafonné à 50 produits publiés côté backend.
         apiJsonAll<unknown>("/api/products", { auth: false }),
-        apiJsonAll<unknown>("/api/categories", { auth: false }),
+        apiJson<unknown[]>("/api/categories", { auth: false }),
       ]);
       if (Array.isArray(products)) {
         const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
@@ -136,7 +140,7 @@ export function loadProducts(force = false): Promise<void> {
         const normalized = categories.map(normalizeCategory).filter((c): c is Category => c !== null);
         // Les catégories de démonstration ne doivent pas cohabiter avec celles
         // de la base : on remplace intégralement ce jeu de données.
-        categoryStore.set(normalized.length ? normalized : seedCategories);
+        categoryStore.set(normalized.length ? normalized : import.meta.env.DEV ? seedCategories : []);
       }
       productLoad.set({ loading: false, loaded: true, error: null });
     } catch (error) {
@@ -166,7 +170,7 @@ export function loadAdminProducts(force = false): Promise<void> {
     try {
       const [products, categories] = await Promise.all([
         apiJsonAll<unknown>("/api/admin/products", { auth: true }),
-        apiJsonAll<unknown>("/api/categories", { auth: false }),
+        apiJson<unknown[]>("/api/categories", { auth: false }),
       ]);
       if (Array.isArray(products)) {
         const normalized = products.map(normalizeProduct).filter((p): p is Product => p !== null);
@@ -177,7 +181,7 @@ export function loadAdminProducts(force = false): Promise<void> {
         const normalized = categories.map(normalizeCategory).filter((c): c is Category => c !== null);
         // Les catégories de démonstration ne doivent pas cohabiter avec celles
         // de la base : on remplace intégralement ce jeu de données.
-        categoryStore.set(normalized.length ? normalized : seedCategories);
+        categoryStore.set(normalized.length ? normalized : import.meta.env.DEV ? seedCategories : []);
       }
       adminLoad.set({ loading: false, loaded: true, error: null });
     } catch (error) {
@@ -314,6 +318,23 @@ export const productService = {
   async remove(id: string): Promise<void> {
     await apiJson<void>(`/api/products/${encodeURIComponent(id)}`, { method: "DELETE" });
     store.set((prev) => prev.filter((p) => p.id !== id));
+  },
+
+  /**
+   * Récupère une fiche par id ou slug, tous statuts (admin uniquement).
+   * Utilisé pour prévisualiser un brouillon dans un nouvel onglet, où le
+   * catalogue public ne contient que les produits publiés.
+   */
+  async fetchAdmin(idOrSlug: string): Promise<Product | null> {
+    try {
+      const raw = await apiJson<unknown>(`/api/admin/products/${encodeURIComponent(idOrSlug)}`, { auth: true });
+      const product = normalizeProduct(raw);
+      if (product) store.set((prev) => [product, ...prev.filter((p) => p.id !== product.id)]);
+      return product;
+    } catch {
+      // 404/403/réseau : la page affiche simplement « produit indisponible ».
+      return null;
+    }
   },
 
   async duplicate(id: string): Promise<Product | undefined> {

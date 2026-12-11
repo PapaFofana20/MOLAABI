@@ -38,11 +38,25 @@ export default function InventoryPage() {
   const out = active.filter((p) => p.stock === 0);
   const rows = filter === "all" ? active : filter === "available" ? available : out;
 
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
   const update = async (id: string, inStock: boolean) => {
-    await productService.setStock(id, inStock ? IN_STOCK_QUANTITY : 0);
-    toast({
-      title: inStock ? "Produit remis en stock" : "Produit passé en rupture",
-    });
+    if (updatingId) return;
+    setUpdatingId(id);
+    try {
+      await productService.setStock(id, inStock ? IN_STOCK_QUANTITY : 0);
+      toast({
+        title: inStock ? "Produit remis en stock" : "Produit passé en rupture",
+      });
+    } catch (error) {
+      toast({
+        title: "Mise à jour impossible",
+        description: error instanceof Error ? error.message : "Le stock n'a pas été modifié.",
+        icon: "error",
+      });
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
   return (
@@ -87,7 +101,7 @@ export default function InventoryPage() {
         ) : (
           <ul className="space-y-3">
             {rows.map((p) => (
-              <StockRow key={p.id} product={p} categoryName={categories.find((c) => c.id === p.categoryId)?.name} onChange={update} />
+              <StockRow key={p.id} product={p} categoryName={categories.find((c) => c.id === p.categoryId)?.name} onChange={update} busy={updatingId === p.id} />
             ))}
           </ul>
         )}

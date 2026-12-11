@@ -21,7 +21,7 @@ export function ProductCard({ product, categoryName, className }: ProductCardPro
   const toast = useToast();
   const soldOut = product.stock <= 0;
   const sale = isOnSale(product);
-  const discount = sale ? Math.round((1 - effectivePrice(product) / product.price) * 100) : 0;
+  const discount = sale && product.price > 0 ? Math.round((1 - effectivePrice(product) / product.price) * 100) : 0;
   const link = ROUTES.product(product.slug);
 
   const handleAdd = () => {
@@ -68,7 +68,7 @@ export function ProductCard({ product, categoryName, className }: ProductCardPro
           ) : (
             <>
               {product.isNew && <Badge tone="dark">Nouveau</Badge>}
-              {sale && <Badge tone="gold">−{discount}%</Badge>}
+              {sale && discount > 0 && <Badge tone="gold">−{discount}%</Badge>}
             </>
           )}
         </div>

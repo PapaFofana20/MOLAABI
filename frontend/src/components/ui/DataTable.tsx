@@ -37,6 +37,9 @@ export function DataTable<T>({ rows, columns, rowKey, actions, onRowClick, capti
     onClick: onRowClick ? () => onRowClick(row) : undefined,
     onKeyDown: clickable
       ? (e: KeyboardEvent<HTMLElement>) => {
+          // Ne réagir qu'aux touches pressées sur la ligne elle-même : sinon
+          // Entrée sur le menu d'actions ouvrait la page au lieu du menu.
+          if (e.target !== e.currentTarget) return;
           if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
             e.preventDefault();
             onRowClick?.(row);

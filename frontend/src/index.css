@@ -40,7 +40,11 @@
   font-style: normal;
   font-weight: 100 700;
   font-display: block;
-  src: url("/fonts/material-symbols-outlined.woff2") format("woff2");
+  /* Sous-ensemble généré depuis Google Fonts avec TOUTES les icônes utilisées
+     par l'application. Toute nouvelle icône doit être ajoutée à cette liste et
+     le fichier régénéré, sinon elle s'affiche en toutes lettres.
+     Le paramètre de version force le renouvellement du cache navigateur. */
+  src: url("/fonts/material-symbols-outlined.woff2?v=20261211") format("woff2");
 }
 
 /* ------------------------------------------------------------------
@@ -173,8 +177,8 @@
   white-space: nowrap;
   word-wrap: normal;
   direction: ltr;
-  font-feature-settings: "liga";
-  -webkit-font-feature-settings: "liga";
+  font-feature-settings: "liga", "rlig";
+  -webkit-font-feature-settings: "liga", "rlig";
   -webkit-font-smoothing: antialiased;
   font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
 }
