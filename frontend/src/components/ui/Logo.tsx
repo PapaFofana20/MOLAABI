@@ -46,7 +46,11 @@ export function Logo({ tone = "dark", size = "md", to = ROUTES.home, className }
   const inner = (
     <img
       src={src}
-      alt={settings.shopName}
+      // Dans un lien déjà nommé (« MOLAABI — accueil »), le texte alternatif
+      // serait redondant et s'afficherait avant le chargement de l'image :
+      // on ne le conserve que pour les logos autonomes (splash, connexion,
+      // reçu, menu mobile).
+      alt={to === null ? settings.shopName : ""}
       className={cn(
         "w-auto max-w-full object-contain",
         imageSize,

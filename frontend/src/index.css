@@ -1,6 +1,49 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
+   POLICES AUTO-HÉBERGÉES (public/fonts)
+   Plus aucun appel à Google Fonts : les woff2 sont servis par le site.
+   Les polices de texte s'affichent en « swap » ; la police d'icônes en
+   « block » pour que les noms d'icônes (ligatures) n'apparaissent jamais
+   en texte avant le chargement du glyphe.
+------------------------------------------------------------------- */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/jost.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url("/fonts/material-symbols-outlined.woff2") format("woff2");
+}
+
+/* ------------------------------------------------------------------
    DESIGN TOKENS — palette officielle (5 couleurs + blanc « paper »)
    Toute couleur de l'application dérive de ces variables
    (avec variations d'opacité uniquement).
