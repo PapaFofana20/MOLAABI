@@ -41,21 +41,21 @@ export function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-t from-ivory via-ivory/10 to-transparent lg:bg-gradient-to-r lg:from-ivory/85 lg:via-ivory/30 lg:to-transparent" />
       </div>
 
-      <Container className="relative flex min-h-[700px] flex-col justify-end pb-12 pt-[330px] lg:min-h-[520px] lg:justify-center lg:py-8">
+      <Container className="relative flex min-h-[700px] flex-col justify-end pb-10 pt-[300px] lg:min-h-[500px] lg:justify-center lg:py-6">
         <div className="max-w-[50rem]">
-          <Reveal className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
+          <Reveal className="mb-4 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">
             <span className="h-px w-10 bg-gold-deep/70" />
             Parfums &amp; encens
           </Reveal>
-          <Reveal className="mb-6" delay={80}>
+          <Reveal className="mb-5" delay={80}>
             <h1 id="hero-title" className="font-serif text-[3rem] font-bold leading-[1.1] text-brown sm:text-[4.8rem] lg:text-[5.8rem]">
               Là où la douceur<br/>devient senteur.
             </h1>
           </Reveal>
-          <Reveal className="mt-6 max-w-md text-base leading-relaxed text-brown/80 sm:text-lg" delay={160} blur={false}>
+          <Reveal className="mt-5 max-w-md text-base leading-relaxed text-brown/80 sm:text-lg" delay={160} blur={false}>
             Découvrez MOLAABI, un univers dédié aux senteurs, à l'élégance et à l'art de sublimer votre intérieur. Des créations pensées pour éveiller vos sens et apporter une touche de douceur à chaque instant.
           </Reveal>
-          <Reveal className="mt-9 flex flex-wrap items-center gap-4" delay={240}>
+          <Reveal className="mt-8 flex flex-wrap items-center gap-4" delay={240}>
             <Button
               to={ROUTES.shop}
               variant="dark"
