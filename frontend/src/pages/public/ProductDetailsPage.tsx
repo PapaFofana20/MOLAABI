@@ -119,7 +119,7 @@ export default function ProductDetailsPage() {
             <div className="mt-8 flex items-center gap-2.5 text-sm">
               <Icon name={soldOut ? "block" : "check_circle"} filled className="text-[20px] text-gold-deep" />
               <span className="font-medium text-brown">
-                {soldOut ? "Actuellement épuisé" : "En stock — expédié sous 24 à 48 h"}
+                {soldOut ? "Actuellement épuisé" : "En stock — livraison sous 24 h à Dakar"}
               </span>
             </div>
 

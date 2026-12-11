@@ -12,7 +12,7 @@ import { ROUTES } from "@/utils/constants";
 const points = [
   { icon: "redeem", text: "À partir de 2 produits choisis librement" },
   { icon: "sell", text: "Le prix est la somme des créations sélectionnées" },
-  { icon: "local_shipping", text: "Livraison suivie à Dakar et en régions" },
+  { icon: "local_shipping", text: "Livraison sous 24 h à Dakar" },
 ];
 
 const slides = IMAGES.customCoffretSlides;

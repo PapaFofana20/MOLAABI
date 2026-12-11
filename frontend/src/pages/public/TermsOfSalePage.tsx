@@ -97,11 +97,7 @@ export default function TermsOfSalePage() {
           </LegalSection>
 
           <LegalSection number="07" title="Livraison : zones, délais et frais">
-            <p>MOLAABI assure la livraison sur l'ensemble du territoire sénégalais :</p>
-            <ul className="list-disc space-y-1.5 pl-5">
-              <li><strong>Dakar :</strong> délai indicatif de 24 à 48 heures ouvrées.</li>
-              <li><strong>Autres régions du Sénégal :</strong> délai indicatif de 3 à 5 jours ouvrés.</li>
-            </ul>
+            <p>MOLAABI livre ses commandes à Dakar sous 24 heures.</p>
             {/* La grille est générée depuis la source de vérité des tarifs :
                 un montant écrit en dur finissait par contredire la somme
                 réellement facturée dans le tunnel de commande. */}

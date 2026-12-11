@@ -56,7 +56,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc space-y-1.5 pl-5">
               <li><strong>Données d'identification :</strong> prénom, nom.</li>
               <li><strong>Données de contact :</strong> numéro de téléphone, adresse e-mail (facultative lors de la commande, obligatoire pour la lettre d'information ou le formulaire de contact).</li>
-              <li><strong>Données de livraison :</strong> région, ville, adresse postale complète et instructions de livraison.</li>
+              <li><strong>Données de livraison :</strong> zone de livraison, ville, adresse postale complète et instructions de livraison.</li>
               <li><strong>Données de commande :</strong> produits sélectionnés, quantités, montants, mode de paiement choisi et historique des commandes.</li>
               <li><strong>Données techniques locales :</strong> panier d'achat et préférences de session enregistrés localement dans votre navigateur.</li>
             </ul>
@@ -66,7 +66,7 @@ export default function PrivacyPolicyPage() {
             <p>Vos données personnelles sont collectées pour les finalités déterminées, explicites et légitimes suivantes :</p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li>Traitement, validation, préparation et suivi de vos commandes.</li>
-              <li>Organisation de la livraison à Dakar et dans les régions du Sénégal.</li>
+              <li>Organisation de la livraison à Dakar.</li>
               <li>Gestion de la relation client, des demandes de renseignements et des réclamations.</li>
               <li>Envoi de la lettre d'information (offres privées et nouveautés), uniquement si vous y avez consenti. Le formulaire actuel est une démonstration : aucune adresse n'est enregistrée.</li>
               <li>Respect des obligations légales, comptables et fiscales applicables au Sénégal.</li>

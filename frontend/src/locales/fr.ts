@@ -9,7 +9,7 @@ export const navLinks = [
 ];
 
 export const benefits = [
-  { icon: "local_shipping", title: "Livraison soignée", text: "Dakar sous 24–48 h, régions sous 5 jours" },
+  { icon: "local_shipping", title: "Livraison soignée", text: "Livraison sous 24 h à Dakar" },
   { icon: "diamond", title: "Sélection premium", text: "Des créations choisies avec exigence" },
   { icon: "verified", title: "Qualité garantie", text: "Matières nobles, authenticité certifiée" },
   { icon: "checkroom", title: "Paiement à la livraison", text: "Sans compte à créer" },
@@ -71,7 +71,7 @@ export const infoModals = {
   delivery: {
     title: "Livraison & retours",
     paragraphs: [
-      "Livraison à Dakar et sa banlieue sous 24 à 48 h ouvrées. Expédition vers les autres régions du Sénégal sous 3 à 5 jours ouvrés.",
+      "Livraison sous 24 h à Dakar.",
       "Les frais de livraison sont calculés au panier et offerts au-delà du seuil indiqué en boutique.",
       "Un produit non ouvert peut être retourné sous 7 jours après réception. Contactez notre service client pour organiser le retour.",
     ],

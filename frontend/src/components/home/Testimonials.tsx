@@ -26,7 +26,7 @@ export function Testimonials() {
     {
       icon: "local_shipping",
       title: "Livraison suivie",
-      quote: `Dakar sous 24 à 48 h, régions sous 5 jours. ${zoneCount} zones desservies, de ${minFee.toLocaleString("fr-FR")} à ${maxFee.toLocaleString("fr-FR")} FCFA.`,
+      quote: `Livraison sous 24 h à Dakar. ${zoneCount} zones desservies, de ${minFee.toLocaleString("fr-FR")} à ${maxFee.toLocaleString("fr-FR")} FCFA.`,
     },
     {
       icon: "verified_user",
