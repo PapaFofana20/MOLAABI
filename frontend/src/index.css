@@ -380,9 +380,50 @@
   }
 }
 
-/* Halo ivoire derrière le logo : le motif s'efface sous le logo, qui garde
-   un fond net. Il est dimensionné en pourcentage du logo, donc identique
-   quelle que soit la taille de l'écran. */
+/* ------------------------------------------------------------------
+   Arches du splash : tuile vectorielle sans couture d'arches
+   concentriques dorées sur ivoire, répétée sur toute la surface.
+   La tuile est mise à l'échelle selon la largeur de l'écran : le motif
+   reste fin et régulier du mobile à l'ordinateur, sans déformation ni
+   coupure maladroite. Le léger débord (-4 %) évite tout bord visible
+   pendant la dérive.
+------------------------------------------------------------------- */
+.splash-line {
+  inset: -4%;
+  background-image: url("/images/splash-line.svg");
+  background-position: center;
+  background-repeat: repeat;
+  background-size: 170px auto;
+  animation: line-drift 38s ease-in-out infinite alternate;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@media (max-width: 1024px) {
+  .splash-line {
+    background-size: 145px auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .splash-line {
+    background-size: 120px auto;
+  }
+}
+
+@keyframes line-drift {
+  from {
+    transform: translate3d(-1%, -0.6%, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(1%, 0.6%, 0) scale(1.05);
+  }
+}
+
+/* Halo derrière le logo : même ivoire que le fond du motif, pour que
+   l'arche s'efface sous le logo sans créer de disque visible. Il est
+   dimensionné en pourcentage du logo, donc identique quelle que soit
+   la taille de l'écran. */
 .splash-logo-halo {
   position: absolute;
   inset: -32%;
@@ -390,9 +431,9 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    var(--color-ivory) 0%,
-    var(--color-ivory) 45%,
-    color-mix(in srgb, var(--color-ivory) 70%, transparent) 68%,
+    #fdfcf8 0%,
+    #fdfcf8 62%,
+    rgba(253, 252, 248, 0.86) 80%,
     transparent 100%
   );
 }
@@ -407,7 +448,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .motif-drift {
+  .motif-drift,
+  .splash-line {
     animation: none !important;
     transform: none !important;
   }

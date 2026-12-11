@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
-import { TextileMotif } from "@/components/ui/TextileMotif";
 import { lockBodyScroll, unlockBodyScroll } from "@/utils/helpers";
 
 type Phase = "visible" | "fading" | "hidden";
@@ -14,10 +13,11 @@ type Phase = "visible" | "fading" | "hidden";
  * splash disparaissait dès la deuxième visite et ne revenait qu'en fermant
  * l'onglet. Comportement voulu ici : toujours afficher.
  *
- * Le fond reprend les motifs du tissu de référence (diagonales croisées et
- * losanges) dans les seules teintes de la charte. Le logo reste au premier
- * plan sur un halo ivoire, qui efface le motif juste derrière lui : le motif
- * ne passe jamais par-dessus, le logo reste net et lisible.
+ * Le fond est une tuile d'arches concentriques imbriquées, répétée sur
+ * ivoire : des contours dorés très fins, dans les seules teintes de
+ * la charte. Le logo reste au premier plan sur un halo ivoire, qui efface
+ * les arches juste derrière lui : le décor ne passe jamais par-dessus,
+ * le logo reste net et lisible.
  *
  * Le splash reste décoratif : il n'empêche jamais l'accès au contenu, se
  * ferme au clic, et respecte `prefers-reduced-motion` en s'effaçant sans
@@ -79,7 +79,10 @@ export function SplashScreen() {
         phase === "fading" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <TextileMotif />
+      {/* Tuile d'arches concentriques répétée sur tout l'écran, avec un
+          léger mouvement lent. Le halo ivoire ci-dessous garde le logo
+          lisible. */}
+      <div className="splash-line pointer-events-none absolute inset-0" aria-hidden="true" />
 
       {/* Diaphragme champagne sur les bords : cadre la scène sans la fermer. */}
       <div className="splash-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
