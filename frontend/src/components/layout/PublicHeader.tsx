@@ -17,7 +17,7 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-gold/25 bg-ivory/92 backdrop-blur-md">
-      <Container className="grid h-[72px] grid-cols-[1fr_auto_1fr] items-center sm:h-[88px]">
+      <Container className="grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center">
           <button
             type="button"
@@ -48,7 +48,7 @@ export function PublicHeader() {
         </div>
 
         {/* Logo un peu plus compact, à l'échelle de la nouvelle hauteur. */}
-        <Logo size="sm" className="[&>img]:h-14 sm:[&>img]:h-16" />
+        <Logo size="sm" className="[&>img]:h-14" />
 
         <div className="flex items-center justify-end gap-1.5 sm:gap-2.5">
           <button
