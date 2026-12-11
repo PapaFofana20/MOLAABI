@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import { IMAGES } from "@/assets/images";
 import { Container } from "@/components/ui/Container";
 import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
-import { cn } from "@/utils/cn";
 
 const partners = [
   { name: "haské", logo: IMAGES.partners.haske, width: 895, height: 186 },
@@ -48,18 +47,13 @@ function cellStyle(width: number, height: number): CSSProperties {
   return { "--cell": `${mobileWidth + MOBILE_GAP}px` } as CSSProperties;
 }
 
-// Largeur d'un groupe sur mobile = somme des cellules + padding gauche (8vw).
-// Les deux groupes sont identiques pour boucler sans saut visuel.
-const MOBILE_PADDING_LEFT_VW = 8;
-const MOBILE_GROUP_WIDTH = (() => {
-  const cellsWidth = partners.reduce((total, partner) => {
-    const ratio = partner.width / partner.height;
-    return total + Math.round(logoHeight(ratio, MOBILE_SQUARE) * ratio) + MOBILE_GAP;
-  }, 0);
-  // 8vw à 375px = 30px ; on arrondit au px pour la keyframe CSS.
-  const paddingLeftPx = Math.round(375 * MOBILE_PADDING_LEFT_VW / 100);
-  return cellsWidth + paddingLeftPx;
-})();
+// Largeur d'un groupe sur mobile = somme exacte des cellules, en pixels.
+// Aucun padding en vw : la largeur d'un groupe ne dépend donc pas de celle de
+// l'écran, et le décalage de la boucle tombe juste sur tous les mobiles.
+const MOBILE_GROUP_WIDTH = partners.reduce((total, partner) => {
+  const ratio = partner.width / partner.height;
+  return total + Math.round(logoHeight(ratio, MOBILE_SQUARE) * ratio) + MOBILE_GAP;
+}, 0);
 
 // Deux groupes identiques défilent en continu. La piste a la largeur de l'écran
 // (jamais celle de son contenu) et recule exactement d'un groupe, en pixels :
@@ -68,17 +62,17 @@ const MOBILE_GROUP_WIDTH = (() => {
 // ou sur un navigateur qui gère mal les très larges éléments animés (Safari sur iPhone).
 function LogoGroup({ clone = false }: { clone?: boolean }) {
   return (
-    <div className={cn("marquee-group", "pl-[8vw]")} aria-hidden={clone ? true : undefined}>
+    <div className="marquee-group" aria-hidden={clone ? true : undefined}>
       {partners.map((partner) => (
         <div key={partner.name} className="marquee-cell" style={cellStyle(partner.width, partner.height)}>
+          {/* Logos légers et visibles en continu : on les charge tout de suite
+              pour éviter qu'un clone n'apparaisse en retard au milieu d'un cycle. */}
           <img
             src={partner.logo}
             alt={clone ? "" : partner.name}
             width={partner.width}
             height={partner.height}
-            loading="lazy"
-            decoding="async"
-            fetchPriority="low"
+            loading="eager"
             draggable={false}
             className="partner-logo shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100"
             style={logoStyle(partner.width, partner.height)}
