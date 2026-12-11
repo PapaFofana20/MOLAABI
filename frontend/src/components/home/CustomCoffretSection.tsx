@@ -24,18 +24,17 @@ const slides = IMAGES.customCoffretSlides;
  */
 export function CustomCoffretSection() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
 
-  // Rotation toutes les 3 s. Suspendue au survol et au focus, et désactivée
-  // pour qui préfère réduire les animations.
+  // Rotation toutes les 3 s, jamais suspendue : elle continue même pendant
+  // le survol de l'image ou le focus clavier, et reste désactivée pour qui
+  // préfère réduire les animations.
   useEffect(() => {
-    if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setActive((index) => (index + 1) % slides.length);
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, []);
 
   return (
     <section
@@ -97,14 +96,11 @@ export function CustomCoffretSection() {
             to={ROUTES.customCoffret}
             aria-label="Composer un coffret personnalisé"
             className="group block border border-gold/50 bg-ivory p-2.5 shadow-soft transition-colors hover:border-gold-deep sm:p-3"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onFocus={() => setPaused(true)}
-            onBlur={() => setPaused(false)}
           >
             {/* Fondu enchaîné : les visuels sont superposés, seul l'actif est
-                opaque. La rotation s'arrête au survol, au focus clavier, et
-                reste immobile si l'utilisateur refuse les animations. */}
+                opaque. La rotation continue même au survol ou au focus
+                clavier, et reste immobile si l'utilisateur refuse les
+                animations. */}
             <div className="relative aspect-[4/5] overflow-hidden bg-champagne">
               {IMAGES.customCoffretSlides.map((src, index) => (
                 <img
