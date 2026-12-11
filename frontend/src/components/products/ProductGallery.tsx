@@ -93,7 +93,10 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
       {hasThumbs && (
         // Mobile : bande de vignettes défilable horizontalement, sans élargir
         // la page (c'était la cause du débordement avec beaucoup de coloris).
-        <div className="no-scrollbar order-2 -mx-5 flex gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 lg:order-1 lg:flex-col lg:overflow-visible lg:pb-0">
+        // Le pt-1 lève le haut des vignettes sous le bord de la zone
+        // défilante : sans lui, le liseré doré de la vignette active (et le
+        // focus visible) était rogné. Le mt-2 écarte la bande de l'image.
+        <div className="no-scrollbar order-2 -mx-5 mt-2 flex gap-3 overflow-x-auto px-5 pb-1 pt-1 sm:mx-0 sm:px-0 lg:order-1 lg:mt-0 lg:flex-col lg:overflow-visible lg:pb-0 lg:pt-0">
           {list.map((src, i) => (
             <button
               key={`${src}-${i}`}

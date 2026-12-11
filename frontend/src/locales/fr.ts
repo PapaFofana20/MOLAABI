@@ -12,7 +12,7 @@ export const benefits = [
   { icon: "local_shipping", title: "Livraison soignée", text: "Livraison sous 24 h à Dakar" },
   { icon: "diamond", title: "Sélection premium", text: "Des créations choisies avec exigence" },
   { icon: "verified", title: "Qualité garantie", text: "Matières nobles, authenticité certifiée" },
-  { icon: "checkroom", title: "Paiement à la livraison", text: "Sans compte à créer" },
+  { icon: "payments", title: "Paiement à la livraison", text: "Vous réglez à la réception de votre commande" },
 ];
 
 export const promoCards = [

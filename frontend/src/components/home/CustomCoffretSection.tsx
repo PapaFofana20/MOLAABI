@@ -95,7 +95,7 @@ export function CustomCoffretSection() {
           <Link
             to={ROUTES.customCoffret}
             aria-label="Composer un coffret personnalisé"
-            className="group block border border-gold/50 bg-ivory p-2.5 shadow-soft transition-colors hover:border-gold-deep sm:p-3"
+            className="block border border-gold/50 bg-ivory p-2.5 shadow-soft transition-colors hover:border-gold-deep sm:p-3"
           >
             {/* Fondu enchaîné : les visuels sont superposés, seul l'actif est
                 opaque. La rotation continue même au survol ou au focus
@@ -110,7 +110,9 @@ export function CustomCoffretSection() {
                   loading={index === 0 ? "eager" : "lazy"}
                   decoding="async"
                   className={cn(
-                    "absolute inset-0 size-full object-cover transition-all duration-700 ease-out group-hover:scale-105",
+                    // Aucun zoom au survol : seul le fondu enchaîné du
+                    // carrousel anime l'image.
+                    "absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out",
                     index === active ? "opacity-100" : "opacity-0",
                   )}
                 />
