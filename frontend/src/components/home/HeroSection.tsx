@@ -33,7 +33,7 @@ export function HeroSection() {
             src={src}
             alt=""
             fetchPriority={index === 0 ? "high" : "auto"}
-            className={`absolute inset-0 size-full object-cover object-[74%_center] transition-opacity duration-1000 ease-in-out lg:object-[center_35%] ${
+            className={`absolute inset-0 size-full object-cover object-[74%_center] transition-opacity duration-1000 ease-in-out lg:object-[center_15%] ${
               index === activeIndex ? "opacity-100" : "opacity-0"
             }`}
           />
