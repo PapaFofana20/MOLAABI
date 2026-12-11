@@ -150,6 +150,7 @@ const check = (name, ok, detail = "") => {
 };
 
 const { notifyNewOrder, processPendingNotifications } = await import("../src/services/orderNotifications.js");
+const { env } = await import("../src/config/env.js");
 
 const orderId = randomUUID();
 const sampleOrder = {
@@ -161,6 +162,25 @@ const sampleOrder = {
 };
 db.orders.push({ ...sampleOrder, order_number: sampleOrder.number, customer_first_name: "Awa", customer_last_name: "Diop", customer_phone: "+221771234567", delivery_address: "Rue 10", delivery_city: "Dakar", delivery_region: "Dakar", payment_method: "wave", status: "new", payment_status: "pending" });
 db.order_items.push({ id: randomUUID(), order_id: orderId, product_id: randomUUID(), name: "Oud Royal", quantity: 2, unit_price: 25000, image: null });
+
+/* 0. Sans configuration -> aucune ligne en file, aucun appel réseau */
+console.log("\n[0] CallMeBot non configuré -> aucune mise en file");
+{
+  const saved = { phone: env.whatsappAlertPhone, apikey: env.whatsappAlertApikey };
+  env.whatsappAlertPhone = null;
+  env.whatsappAlertApikey = null;
+
+  const beforeCalls = callmebotCalls.length;
+  const beforeRows = db.order_notifications.length;
+  const r = await notifyNewOrder({ ...sampleOrder, id: randomUUID() });
+
+  check("motif = non-configuré", r.reason === "non-configuré", JSON.stringify(r));
+  check("aucune ligne créée en file", db.order_notifications.length === beforeRows, `count=${db.order_notifications.length}`);
+  check("aucun appel réseau", callmebotCalls.length === beforeCalls, `${callmebotCalls.length - beforeCalls}`);
+
+  env.whatsappAlertPhone = saved.phone;
+  env.whatsappAlertApikey = saved.apikey;
+}
 
 /* 1. Premier envoi en échec -> replanifié */
 console.log("\n[1] Échec du premier envoi -> replanification");

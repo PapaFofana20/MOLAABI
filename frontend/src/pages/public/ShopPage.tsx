@@ -118,7 +118,7 @@ export default function ShopPage() {
                 value={state.query}
                 onChange={(e) => setFilter({ q: e.target.value })}
                 placeholder="Rechercher un parfum, une note…"
-                className="w-full border border-gold/60 bg-ivory py-3 pl-12 pr-4 text-sm text-brown outline-none transition-colors focus:border-gold-deep"
+                className="w-full border border-gold/60 bg-ivory py-3 pl-12 pr-4 text-[16px] text-brown outline-none transition-colors focus:border-gold-deep lg:text-sm"
               />
             </div>
             {/* z-30 indispensable : chaque élément de la barre et chaque carte

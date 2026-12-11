@@ -4,12 +4,17 @@ import { Icon } from "./Icon";
 
 type Variant = "public" | "admin";
 
+/**
+ * 16 px minimum sous `lg` : iOS Safari zoome automatiquement la page quand un
+ * champ texte est focalisé avec une police plus petite. Le design d'origine
+ * (15 px public, 14 px admin) reprend à partir des grands écrans.
+ */
 const control = (variant: Variant, invalid?: boolean) =>
   cn(
     "w-full border bg-ivory text-brown transition-colors duration-200",
     "focus:border-gold-deep focus:outline-none focus:ring-1 focus:ring-gold-deep",
     "disabled:bg-champagne/60 disabled:text-brown/60",
-    variant === "public" ? "rounded-none px-4 py-3.5 text-[15px]" : "rounded-2xl px-4 py-3 text-sm font-medium",
+    variant === "public" ? "rounded-none px-4 py-3.5 text-[16px] lg:text-[15px]" : "rounded-2xl px-4 py-3 text-[16px] font-medium lg:text-sm",
     invalid ? "border-brown ring-1 ring-brown" : "border-gold/55 hover:border-gold-deep/70",
   );
 

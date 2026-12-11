@@ -7,9 +7,9 @@ import { formatPageTitle, getPageLabel } from "@/utils/pageTitle";
 
 const PAGE_DESCRIPTIONS: Record<string, string> = {
   [ROUTES.home]:
-    "MOLAABI — Maison de parfums de luxe, encens naturels et rituels parfumés à Dakar, Sénégal. Livraison sous 24 h à Dakar.",
+    "MOLAABI — Maison de parfums de luxe, encens naturels et rituels parfumés à Dakar, Sénégal. Livraison sous 24 h.",
   [ROUTES.shop]:
-    "Découvrez la boutique MOLAABI : parfums d'exception, encens, encensoirs artisanaux, coffrets et parfums d'intérieur, livrés à Dakar sous 24 h.",
+    "Découvrez la boutique MOLAABI : parfums d'exception, encens, encensoirs artisanaux, coffrets et parfums d'intérieur, livrés sous 24 h.",
   [ROUTES.customCoffret]:
     "Composez votre coffret MOLAABI sur mesure : choisissez librement vos parfums, encens et objets parmi les produits disponibles.",
   [ROUTES.about]:

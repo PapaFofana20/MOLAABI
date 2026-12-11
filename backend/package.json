@@ -8,7 +8,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "check:db": "node scripts/check-db.mjs",
-    "test": "node scripts/verify-audit-fixes.mjs && node scripts/verify-notifications.mjs",
+    "test": "node scripts/verify-audit-fixes.mjs && node scripts/verify-schema-caps.mjs && node scripts/verify-notifications.mjs",
     "test:syntax": "node --check src/server.js && node --check src/app.js"
   },
   "dependencies": {

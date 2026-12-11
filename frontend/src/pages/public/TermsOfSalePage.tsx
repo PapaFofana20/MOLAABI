@@ -97,7 +97,7 @@ export default function TermsOfSalePage() {
           </LegalSection>
 
           <LegalSection number="07" title="Livraison : zones, délais et frais">
-            <p>MOLAABI livre ses commandes à Dakar sous 24 heures.</p>
+            <p>MOLAABI livre ses commandes sous 24 heures.</p>
             {/* La grille est générée depuis la source de vérité des tarifs :
                 un montant écrit en dur finissait par contredire la somme
                 réellement facturée dans le tunnel de commande. */}

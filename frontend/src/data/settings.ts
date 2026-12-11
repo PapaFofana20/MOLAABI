@@ -17,7 +17,7 @@ export const defaultSettings: ShopSettings = {
   deliveryFee: 2500,
   freeDeliveryThreshold: 50000,
   deliveryInfo:
-    "Livraison sous 24 h à Dakar. Livraison offerte dès 50 000 FCFA d'achat.",
+    "Livraison sous 24 h. Livraison offerte dès 50 000 FCFA d'achat.",
   paymentMethods: {
     wave: false,
     orange_money: false,

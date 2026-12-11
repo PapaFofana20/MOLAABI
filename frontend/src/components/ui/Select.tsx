@@ -341,7 +341,7 @@ export function Select({
                   onKeyDown={onListKeyDown}
                   placeholder="Rechercher…"
                   aria-label="Rechercher dans la liste"
-                  className="w-full bg-transparent text-sm text-brown outline-none placeholder:text-brown/40"
+                  className="w-full bg-transparent text-[16px] text-brown outline-none placeholder:text-brown/40 lg:text-sm"
                 />
               </div>
             )}

@@ -236,7 +236,7 @@ export function ImageManager({ images, onChange, error }: ImageManagerProps) {
                   onChange={(e) => setUrl(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addUrl())}
                   placeholder="https://…"
-                  className="min-w-0 flex-1 rounded-full border border-gold/55 bg-ivory px-4 py-2.5 text-sm outline-none focus:border-gold-deep"
+                  className="min-w-0 flex-1 rounded-full border border-gold/55 bg-ivory px-4 py-2.5 text-[16px] outline-none focus:border-gold-deep lg:text-sm"
                 />
                 <Button variant="soft" shape="pill" size="sm" onClick={addUrl}>Ajouter</Button>
               </div>

@@ -37,7 +37,7 @@ export function ExperienceSection() {
     {
       icon: "local_shipping",
       title: "Recevez sous 24 heures",
-      text: `Votre commande vous parvient à Dakar sous 24 h, dans ${zoneCount} quartiers desservis — livraison offerte dès ${freeFrom} d'achat.`,
+      text: `Votre commande vous parvient sous 24 h, dans ${zoneCount} quartiers desservis — livraison offerte dès ${freeFrom} d'achat.`,
     },
   ];
 

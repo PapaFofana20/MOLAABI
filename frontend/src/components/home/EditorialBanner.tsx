@@ -28,7 +28,7 @@ export function EditorialBanner() {
             Ressentir le luxe
           </Reveal>
           <Reveal className="mb-6" delay={80}>
-            <h2 className="font-serif text-5xl leading-[1.02] sm:text-6xl lg:text-7xl text-white">
+            <h2 className="font-serif text-5xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl text-white">
               Des créations pensées pour éveiller vos sens.
             </h2>
           </Reveal>

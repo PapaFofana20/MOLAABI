@@ -5,10 +5,10 @@ import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { cn } from "@/utils/cn";
 
 const partners = [
-  { name: "haské", logo: IMAGES.partners.haske, width: 1367, height: 284 },
-  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, width: 1220, height: 759 },
-  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, width: 1219, height: 1089 },
-  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, width: 1530, height: 527 },
+  { name: "haské", logo: IMAGES.partners.haske, width: 895, height: 186 },
+  { name: "Sablux Immobilier", logo: IMAGES.partners.sablux, width: 518, height: 322 },
+  { name: "Mitrelli Energy", logo: IMAGES.partners.mitreli, width: 432, height: 386 },
+  { name: "Groupe Bank of Africa", logo: IMAGES.partners.bankOfAfrica, width: 697, height: 240 },
 ];
 
 // Égaliser la HAUTEUR ne suffit pas : un logo très large (haské, 4.8:1) occupe
@@ -70,7 +70,9 @@ function LogoGroup({ clone = false }: { clone?: boolean }) {
             alt={clone ? "" : partner.name}
             width={partner.width}
             height={partner.height}
+            loading="lazy"
             decoding="async"
+            fetchPriority="low"
             draggable={false}
             className="partner-logo shrink-0 object-contain opacity-70 transition-opacity duration-300 hover:opacity-100"
             style={logoStyle(partner.width, partner.height)}

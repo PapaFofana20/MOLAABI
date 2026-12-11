@@ -9,7 +9,7 @@ export const navLinks = [
 ];
 
 export const benefits = [
-  { icon: "local_shipping", title: "Livraison soignée", text: "Livraison sous 24 h à Dakar" },
+  { icon: "local_shipping", title: "Livraison soignée", text: "Livraison sous 24 h" },
   { icon: "diamond", title: "Sélection premium", text: "Des créations choisies avec exigence" },
   { icon: "verified", title: "Qualité garantie", text: "Matières nobles, authenticité certifiée" },
   { icon: "payments", title: "Paiement à la livraison", text: "Vous réglez à la réception de votre commande" },
@@ -71,7 +71,7 @@ export const infoModals = {
   delivery: {
     title: "Livraison & retours",
     paragraphs: [
-      "Livraison sous 24 h à Dakar.",
+      "Livraison sous 24 h.",
       "Les frais de livraison sont calculés au panier et offerts au-delà du seuil indiqué en boutique.",
       "Un produit non ouvert peut être retourné sous 7 jours après réception. Contactez notre service client pour organiser le retour.",
     ],

@@ -56,7 +56,7 @@ export function NewsletterForm({ tone = "light", className }: NewsletterFormProp
           placeholder="Votre adresse e-mail"
           aria-invalid={status === "error"}
           className={cn(
-            "min-w-0 flex-1 border px-5 py-3.5 text-sm outline-none transition-colors focus:border-gold-deep",
+            "min-w-0 flex-1 border px-5 py-3.5 text-[16px] outline-none transition-colors focus:border-gold-deep lg:text-sm",
             dark ? "border-gold/40 bg-transparent text-ivory placeholder:text-ivory/45" : "border-gold/60 bg-ivory text-brown",
           )}
         />

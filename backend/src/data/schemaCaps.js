@@ -52,6 +52,15 @@ export async function hasColumn(table, column) {
   return present;
 }
 
+/**
+ * Codes qui prouvent l'absence d'une table :
+ *  - `42P01`    : undefined_table, renvoyé directement par Postgres ;
+ *  - `PGRST205` : table absente du schema cache PostgREST, code renvoyé par
+ *                 Supabase quand la table n'est pas exposée à l'API.
+ * Ne pas y ajouter `42501` : droits manquants, mais table bien présente.
+ */
+const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
+
 /** Vérifie qu'une table optionnelle existe et est lisible. */
 export async function hasTable(table) {
   const key = `table:${table}`;
@@ -59,12 +68,13 @@ export async function hasTable(table) {
   if (cached !== null) return cached;
 
   const { error } = await supabase.from(table).select("*").limit(1);
-  // Seul `42P01` prouve que la table n'existe pas ; `42501` signifie que les
-  // droits manquent mais que la table est bien là.
-  const present = !error || error.code !== "42P01";
-  if (!present) {
+  // Seuls les codes listés ci-dessus prouvent l'absence ; toute autre erreur
+  // (réseau, droits) ne doit pas désactiver la fonctionnalité.
+  const missing = Boolean(error) && MISSING_TABLE_CODES.has(error.code);
+  const present = !missing;
+  if (missing) {
     writeCached(key, false);
-    console.warn(`[SchemaCaps] Table ${table} absente — appliquer la migration 20261208000001.`);
+    console.warn(`[SchemaCaps] Table ${table} absente — appliquer la migration qui la crée.`);
   } else if (error) {
     console.warn(`[SchemaCaps] Vérification de la table ${table} impossible (${error.code ?? "?"}) : fonctionnalité maintenue.`);
   } else {

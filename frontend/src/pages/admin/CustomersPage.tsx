@@ -67,7 +67,7 @@ export default function CustomersPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Rechercher par nom, téléphone ou e-mail…"
-            className="w-full rounded-full border border-gold/50 bg-ivory py-3 pl-12 pr-4 text-sm font-medium outline-none focus:border-gold-deep"
+            className="w-full rounded-full border border-gold/50 bg-ivory py-3 pl-12 pr-4 text-[16px] font-medium outline-none focus:border-gold-deep lg:text-sm"
           />
         </div>
         {loading ? (

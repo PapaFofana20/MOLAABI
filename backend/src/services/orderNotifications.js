@@ -148,6 +148,13 @@ async function sendWhatsApp(order) {
  * envoi direct sans file, pour ne rien casser.
  */
 export async function notifyNewOrder(order) {
+  // Sans les variables CallMeBot, on ne met RIEN en file : les lignes
+  // `pending` accumulées alors seraient toutes envoyées en rafale au gérant
+  // le jour où la configuration est ajoutée.
+  if (!env.whatsappAlertPhone || !env.whatsappAlertApikey) {
+    return { sent: false, reason: "non-configuré" };
+  }
+
   // Envoi direct si la file n'est pas disponible : dégradation propre.
   if (!(await hasTable("order_notifications"))) {
     return sendWhatsApp(order);

@@ -19,7 +19,7 @@ export const IMAGES = {
   collections: {
     senteurs: "/images/collections/senteurs.jpg",
     accessoires: "/images/collections/accessoires.jpg",
-    coffrets: "/images/collections/coffrets.jpg",
+    coffrets: "/images/collections/coffrets.webp",
     /** Visuels des quatre sous-catégories de la collection « Senteurs ». */
     senteursSubcategories: {
       brumes: "/images/collections/senteurs/brumes-parfumees.jpg",
@@ -48,10 +48,10 @@ export const IMAGES = {
   editorial: "/images/editorial.jpg",
   editorialHome: "/images/editorial-home.jpg",
   partners: {
-    haske: "/images/partners/haske.png",
-    sablux: "/images/partners/sablux.png",
-    mitreli: "/images/partners/mitreli-energy.png",
-    bankOfAfrica: "/images/partners/bank-of-africa.png",
+    haske: "/images/partners/haske.webp",
+    sablux: "/images/partners/sablux.webp",
+    mitreli: "/images/partners/mitreli-energy.webp",
+    bankOfAfrica: "/images/partners/bank-of-africa.webp",
   },
   about: "/images/about.jpg",
   perfumeA: "/images/perfume-a.jpg",

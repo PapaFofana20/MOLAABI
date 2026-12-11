@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { ROUTES } from "@/utils/constants";
 
 const inputClass =
-  "w-full rounded-xl border bg-ivory px-4 py-2.5 text-[13px] font-medium text-brown transition-colors duration-200 hover:border-gold-deep focus:border-gold-deep focus:outline-none focus:ring-1 focus:ring-gold-deep";
+  "w-full rounded-xl border bg-ivory px-4 py-2.5 text-[16px] font-medium text-brown transition-colors duration-200 hover:border-gold-deep focus:border-gold-deep focus:outline-none focus:ring-1 focus:ring-gold-deep lg:text-[13px]";
 
 /** Icônes SVG locales : aucune dépendance à une police d'icônes externe. */
 function EyeIcon({ off = false }: { off?: boolean }) {

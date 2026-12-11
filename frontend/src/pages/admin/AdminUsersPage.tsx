@@ -125,15 +125,15 @@ export default function AdminUsersPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.18em] text-brown/70">Nom complet</label>
-              <input name="name" value={form.name} onChange={handleChange} minLength={2} required className="w-full rounded-full border border-gold/55 bg-ivory px-4 py-3 text-[15px]" placeholder="Ex. Amadou Diallo" />
+              <input name="name" value={form.name} onChange={handleChange} minLength={2} required className="w-full rounded-full border border-gold/55 bg-ivory px-4 py-3 text-[16px] lg:text-[15px]" placeholder="Ex. Amadou Diallo" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.18em] text-brown/70">E-mail</label>
-              <input name="email" type="email" value={form.email} onChange={handleChange} required className="w-full rounded-full border border-gold/55 bg-ivory px-4 py-3 text-[15px]" placeholder="prenom.nom@exemple.com" />
+              <input name="email" type="email" value={form.email} onChange={handleChange} required className="w-full rounded-full border border-gold/55 bg-ivory px-4 py-3 text-[16px] lg:text-[15px]" placeholder="prenom.nom@exemple.com" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.18em] text-brown/70">Mot de passe (10 caractères minimum)</label>
-              <input name="password" type="password" value={form.password} onChange={handleChange} minLength={10} required className="w-full rounded-full border border-gold/55 bg-ivory px-4 py-3 text-[15px]" />
+              <input name="password" type="password" value={form.password} onChange={handleChange} minLength={10} required className="w-full rounded-full border border-gold/55 bg-ivory px-4 py-3 text-[16px] lg:text-[15px]" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.18em] text-brown/70">Rôle</label>
