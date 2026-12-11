@@ -54,7 +54,7 @@ export function CustomCoffretSection() {
           <Reveal delay={80}>
             <h2
               id="custom-coffret-home-title"
-              className="font-serif text-4xl leading-[1.08] text-brown sm:text-5xl lg:text-[3.4rem]"
+              className="font-serif text-4xl font-bold leading-[1.08] text-brown sm:text-5xl lg:text-[3.4rem]"
             >
               Composez votre coffret personnalisé.
             </h2>
