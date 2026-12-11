@@ -62,7 +62,7 @@ export const IMAGES = {
   resin: "/images/resin.jpg",
   promo1: "/images/promo1.jpg",
   promo2: "/images/promo2.jpg",
-  promo3: "/images/promo3.jpg",
+  promo3: "/images/promo3.webp",
 } as const;
 
 export interface LibraryImage {
