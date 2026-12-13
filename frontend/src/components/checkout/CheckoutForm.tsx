@@ -36,7 +36,7 @@ interface CheckoutFormProps {
 function Section({ number, title, children }: { number: string; title: string; children: ReactNode }) {
   return (
     <section className="border-b border-gold/30 pb-10 last:border-0">
-      <h2 className="mb-7 flex items-baseline gap-4 font-serif text-3xl text-brown sm:text-4xl">
+      <h2 className="mb-7 flex items-baseline gap-4 font-serif text-3xl font-bold text-brown sm:text-4xl">
         <span className="text-lg text-gold-deep">{number}</span>
         {title}
       </h2>

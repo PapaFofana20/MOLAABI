@@ -24,7 +24,7 @@ export function SectionHeading({ eyebrow, title, description, align = "center", 
           {align === "center" && <span className={cn("h-px w-10 sm:w-16", dark ? "bg-gold" : "bg-gold-deep/60")} />}
         </div>
       )}
-      <Tag className={cn("font-serif text-4xl font-normal leading-[1.08] sm:text-5xl lg:text-[3.5rem]", dark ? "text-ivory" : "text-brown")}>
+      <Tag className={cn("font-serif text-4xl font-bold leading-[1.08] sm:text-5xl lg:text-[3.5rem]", dark ? "text-ivory" : "text-brown")}>
         {title}
       </Tag>
       {inverse && eyebrow && (

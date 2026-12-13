@@ -121,7 +121,7 @@ export default function CustomCoffretPage() {
             <div className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-gold/30 pb-4">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold-deep">La sélection</p>
-                <h2 id="custom-coffret-title" className="mt-2 font-serif text-3xl text-brown sm:text-4xl">
+                <h2 id="custom-coffret-title" className="mt-2 font-serif text-3xl font-bold text-brown sm:text-4xl">
                   Les produits disponibles
                 </h2>
               </div>

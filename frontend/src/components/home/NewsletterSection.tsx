@@ -17,7 +17,7 @@ export function NewsletterSection() {
       <Container className="relative z-10">
         <StaggeredReveal as="div" className="mx-auto max-w-2xl text-center" staggerDelay={110}>
           <Logo to={null} size="lg" className="mb-5" />
-          <h2 id="newsletter-title" className="font-serif text-4xl text-brown sm:text-5xl">
+          <h2 id="newsletter-title" className="font-serif text-4xl font-bold text-brown sm:text-5xl">
             Entrez dans le cercle privilégié de MOLAABI.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-base text-brown/75">

@@ -54,7 +54,7 @@ export default function OrderConfirmationPage() {
           <p className="mt-8 animate-fade-up text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep" style={{ animationDelay: "0.15s" }}>
             Commande confirmée
           </p>
-          <h1 className="mt-3 animate-fade-up font-serif text-5xl text-brown sm:text-6xl" style={{ animationDelay: "0.25s" }}>
+          <h1 className="mt-3 animate-fade-up font-serif text-5xl font-bold text-brown sm:text-6xl" style={{ animationDelay: "0.25s" }}>
             Votre commande a bien été reçue&nbsp;!
           </h1>
           <p className="mt-4 max-w-lg animate-fade-up text-brown/75" style={{ animationDelay: "0.35s" }}>

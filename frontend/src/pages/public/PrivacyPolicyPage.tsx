@@ -7,7 +7,7 @@ import { ROUTES } from "@/utils/constants";
 function LegalSection({ number, title, children }: { number: string; title: string; children: React.ReactNode }) {
   return (
     <section className="border-b border-gold/30 py-10 first:pt-0 last:border-0">
-      <h2 className="mb-5 flex items-baseline gap-4 font-serif text-2xl text-brown sm:text-3xl">
+      <h2 className="mb-5 flex items-baseline gap-4 font-serif text-2xl font-bold text-brown sm:text-3xl">
         <span className="text-base text-gold-deep">{number}</span>
         {title}
       </h2>

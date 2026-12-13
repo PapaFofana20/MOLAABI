@@ -26,7 +26,7 @@ export default function ContactPage() {
       <section className="bg-ivory py-14 sm:py-20">
         <Container className="grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <StaggeredReveal as="div" className="space-y-6" staggerDelay={100}>
-            <h2 className="mb-8 font-serif text-4xl text-brown">Écrivez-nous.</h2>
+            <h2 className="mb-8 font-serif text-4xl font-bold text-brown">Écrivez-nous.</h2>
             <ContactForm />
           </StaggeredReveal>
 

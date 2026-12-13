@@ -173,8 +173,8 @@ export default function AboutPage() {
             {about.steps.map((s, i) => (
               <li key={s.title} className="relative border-t border-gold-deep/50 pt-6">
                 <span className="absolute -top-3 left-0 bg-paper pr-3 text-xs tracking-[0.2em] text-gold-deep">0{i + 1}</span>
-                <Icon name={s.icon} className="text-[160px] text-gold-deep" weight={200} />
-                <h3 className="mt-4 font-serif text-2xl text-brown">{s.title}</h3>
+                <Icon name={s.icon} className="text-[80px] text-gold-deep" weight={200} />
+                <h3 className="mt-4 font-serif text-2xl font-bold text-brown">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-brown/70">{s.text}</p>
               </li>
             ))}
@@ -189,7 +189,7 @@ export default function AboutPage() {
         <Container className="max-w-3xl">
           <StaggeredReveal as="div" className="space-y-5" staggerDelay={100}>
             <Icon name="format_quote" filled className="text-[48px] text-gold" />
-            <p className="mt-4 font-serif text-3xl italic leading-snug sm:text-5xl">« Le plus beau des parfums est celui dont on se souvient sans qu'il ait besoin de s'annoncer. »</p>
+            <p className="mt-4 font-serif text-3xl font-bold italic leading-snug sm:text-5xl lg:text-6xl">« Le plus beau des parfums est celui dont on se souvient sans qu'il ait besoin de s'annoncer. »</p>
             <p className="mt-6 text-xs uppercase tracking-[0.3em] text-gold">La maison MOLAABI</p>
             <div className="mt-10 flex flex-wrap justify-center gap-4">
               <Button to={ROUTES.shop} variant="light" size="lg">Découvrir la boutique</Button>

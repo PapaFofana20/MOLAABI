@@ -93,7 +93,7 @@ export function PartnerLogos() {
             Partenaires & confiance
             <span className="h-px w-10 bg-gold-deep/70" />
           </p>
-          <h2 id="partners-title" className="font-serif text-4xl font-normal leading-tight text-brown sm:text-5xl">
+          <h2 id="partners-title" className="font-serif text-4xl font-bold leading-tight text-brown sm:text-5xl">
             Ils nous font confiance
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brown/75">

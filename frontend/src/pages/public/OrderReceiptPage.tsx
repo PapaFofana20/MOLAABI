@@ -61,7 +61,7 @@ export default function OrderReceiptPage() {
       <Container className="max-w-3xl">
         <div className="no-print mb-10 flex flex-col items-center text-center">
           <p className="text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">Reçu de commande</p>
-          <h1 className="mt-3 font-serif text-4xl text-brown sm:text-5xl">{order.number}</h1>
+          <h1 className="mt-3 font-serif text-4xl font-bold text-brown sm:text-5xl">{order.number}</h1>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button icon="download" loading={downloading} onClick={download}>
               Télécharger mon reçu
