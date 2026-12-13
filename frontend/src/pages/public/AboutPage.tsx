@@ -119,7 +119,7 @@ export default function AboutPage() {
       {/* Univers */}
       <section className="bg-champagne/55 py-20 sm:py-28">
         <Container className="space-y-24 sm:space-y-32">
-          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace." image={IMAGES.aboutParfums} imageAlt="Encens Snow Flakes de MOLAABI sur un piédestal de pierre, accompagné d'une rose blanche" reverse>
+          <Split eyebrow="L'univers des parfums" title="Des compositions qui laissent une trace." image={IMAGES.aboutParfums} imageAlt="Trois pots d'encens MOLAABI, So'Charm, So'Tahara et Snow Flakes, disposés sur un fond de pierre claire" reverse>
             <StaggeredReveal as="div" className="space-y-5" staggerDelay={100}>
               <p className="text-gold-deep">
                 L'ART DES SENTEURS

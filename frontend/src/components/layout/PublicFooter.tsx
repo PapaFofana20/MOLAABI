@@ -88,7 +88,7 @@ export function PublicFooter() {
               </p>
               <div className="flex items-center gap-1.5">
                 {/* Même police, taille et couleur que la ligne de copyright. */}
-                <span className="text-xs text-ivory/60">BY</span>
+                <span className="text-xs font-bold text-ivory/60">BY</span>
                 <img
                   src="/images/BluePixel-logo.png"
                   alt="Blue Pixel"
