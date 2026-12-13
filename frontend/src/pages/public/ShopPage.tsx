@@ -142,7 +142,13 @@ export default function ShopPage() {
 
           <div className="grid gap-12 lg:grid-cols-[250px_1fr] xl:grid-cols-[270px_1fr]">
             <aside className="hidden lg:block" aria-label="Filtres">
-              <div className="sticky top-28">{filtersPanel}</div>
+              {/* Colonne de filtres avec son propre défilement : sur ordinateur,
+                  elle reste visible sous l'en-tête et défile indépendamment de
+                  la liste des produits (overscroll-contain évite d'entraîner
+                  la page quand on arrive en bas des filtres). */}
+              <div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain pr-2 [scrollbar-gutter:stable]">
+                {filtersPanel}
+              </div>
             </aside>
 
             <div>
