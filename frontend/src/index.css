@@ -44,7 +44,7 @@
      par l'application. Toute nouvelle icône doit être ajoutée à cette liste et
      le fichier régénéré, sinon elle s'affiche en toutes lettres.
      Le paramètre de version force le renouvellement du cache navigateur. */
-  src: url("/fonts/material-symbols-outlined.woff2?v=20261211") format("woff2");
+  src: url("/fonts/material-symbols-outlined.woff2?v=20261212") format("woff2");
 }
 
 /* ------------------------------------------------------------------

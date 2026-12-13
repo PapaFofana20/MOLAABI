@@ -9,7 +9,7 @@ import { PartnerLogos } from "@/components/home/PartnerLogos";
 import { PromoCards } from "@/components/home/PromoCards";
 import { SocialSection } from "@/components/home/SocialSection";
 import { SplashScreen } from "@/components/home/SplashScreen";
-import { ExperienceSection } from "@/components/home/ExperienceSection";
+import { OlfactoryUniverseSection } from "@/components/home/OlfactoryUniverseSection";
 
 export default function HomePage() {
   return (
@@ -22,8 +22,8 @@ export default function HomePage() {
       <FeaturedProducts />
       <CustomCoffretSection />
       <EditorialBanner />
+      <OlfactoryUniverseSection />
       <PartnerLogos />
-      <ExperienceSection />
       <SocialSection />
       <NewsletterSection />
     </>

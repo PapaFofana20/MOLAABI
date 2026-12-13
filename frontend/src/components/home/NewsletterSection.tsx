@@ -1,8 +1,7 @@
 import { Container } from "@/components/ui/Container";
-import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/ui/Logo";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import { StaggeredReveal } from "@/components/ui/Reveal";
-import { TextileMotif } from "@/components/ui/TextileMotif";
 
 export function NewsletterSection() {
   return (
@@ -10,14 +9,14 @@ export function NewsletterSection() {
       className="relative overflow-hidden border-t border-gold/30 bg-champagne py-20 sm:py-24"
       aria-labelledby="newsletter-title"
     >
-      {/* Même motif textile que le splash, adapté au fond champagne : fils
-          ivoire et losanges dorés, toujours dans la charte. Il reste derrière
-          le contenu (z-10 sur le Container). */}
-      <TextileMotif variant="champagne" />
+      {/* Motif d'arches du splash, repris ici en arrière-plan discret :
+          même tuile vectorielle, simplement atténuée pour ne pas gêner
+          la lecture. Il reste derrière le contenu (z-10 sur le Container). */}
+      <div aria-hidden="true" className="splash-line pointer-events-none absolute opacity-30" />
 
       <Container className="relative z-10">
         <StaggeredReveal as="div" className="mx-auto max-w-2xl text-center" staggerDelay={110}>
-          <Icon name="mail" weight={200} className="mb-5 text-gold-deep" style={{ fontSize: "80px" }} />
+          <Logo to={null} size="lg" className="mb-5" />
           <h2 id="newsletter-title" className="font-serif text-4xl text-brown sm:text-5xl">
             Entrez dans le cercle privilégié de MOLAABI.
           </h2>

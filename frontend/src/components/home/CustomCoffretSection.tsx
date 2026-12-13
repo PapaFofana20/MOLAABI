@@ -119,18 +119,6 @@ export function CustomCoffretSection() {
               ))}
             </div>
           </Link>
-
-          <div className="mt-5 flex justify-center gap-2" aria-hidden="true">
-            {IMAGES.customCoffretSlides.map((src, index) => (
-              <span
-                key={src}
-                className={cn(
-                  "h-px transition-all duration-500",
-                  index === active ? "w-10 bg-gold-deep" : "w-5 bg-gold/50",
-                )}
-              />
-            ))}
-          </div>
         </Reveal>
       </Container>
     </section>

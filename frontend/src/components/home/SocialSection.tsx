@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { Icon } from "@/components/ui/Icon";
 import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SocialIcon, type SocialNetwork } from "@/components/ui/SocialIcon";
@@ -10,13 +11,25 @@ interface SocialLink {
   href: string;
 }
 
+/** Identifiant lisible déduit de l'URL du profil (ex. « @molaabi.co »). */
+function profileHandle(url: string): string | null {
+  try {
+    const segment = new URL(url).pathname.split("/").filter(Boolean).pop();
+    if (!segment) return null;
+    const handle = decodeURIComponent(segment).replace(/^@/, "").trim();
+    return handle ? `@${handle}` : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Réseaux sociaux de la maison.
  *
- * Ils n'étaient qu'une rangée d'icônes dans le pied de page, faciles à
- * manquer. Cette section leur donne un titre, un texte d'invitation et le logo
- * officiel de chaque réseau, avec son nom en dessous — sans cadre ni pastille,
- * pour rester dans l'épure de la charte.
+ * Les profils sont présentés comme de petites cartes éditoriales : icône
+ * cerclée, nom en serif et identifiant réel déduit de l'URL enregistrée.
+ * Au survol, la carte s'inverse en brun profond, comme les boutons de la
+ * maison. Aucun lien n'est affiché si les paramètres sont vides.
  */
 export function SocialSection() {
   const { settings } = useSettings();
@@ -36,40 +49,47 @@ export function SocialSection() {
   if (links.length === 0) return null;
 
   return (
-    <section className="border-t border-gold/25 bg-ivory py-20 sm:py-24" aria-labelledby="social-title">
+    <section className="border-t border-gold/25 bg-paper py-20 sm:py-24" aria-labelledby="social-title">
       <Container>
         <Reveal id="social-title">
           <SectionHeading
             eyebrow="Réseaux sociaux"
-            title="Suivez-nous sur nos réseaux sociaux."
+            title="Un peu de MOLAABI, chaque jour."
             description="Nos nouvelles créations, les coulisses du showroom et nos rituels du quotidien : rejoignez la communauté MOLAABI et partagez avec nous vos instants parfumés."
           />
         </Reveal>
 
-        <StaggeredReveal
-          as="ul"
-          className="mt-14 flex flex-wrap items-start justify-center gap-x-10 gap-y-12 sm:gap-x-24"
-          staggerDelay={120}
-        >
-          {links.map((link) => (
-            <li key={link.network}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${link.name} (nouvel onglet)`}
-                className="group flex flex-col items-center gap-4 text-gold-deep transition-colors duration-300 hover:text-brown"
-              >
-                <SocialIcon
-                  network={link.network}
-                  className="size-9 transition-colors duration-300 sm:size-11 lg:size-16"
-                />
-                <span className="font-serif text-xl leading-none transition-colors duration-300 sm:text-2xl">
-                  {link.name}
-                </span>
-              </a>
-            </li>
-          ))}
+        <StaggeredReveal as="ul" className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3 sm:gap-5" staggerDelay={120}>
+          {links.map((link) => {
+            const handle = profileHandle(link.href);
+            return (
+              <li key={link.network}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${link.name} (nouvel onglet)`}
+                  className="group relative flex h-full flex-col items-center justify-center gap-5 border border-gold/35 bg-champagne/30 px-6 py-9 text-center transition-colors duration-300 hover:border-gold-deep hover:bg-brown"
+                >
+                  <span className="flex size-20 items-center justify-center rounded-full border border-gold/40 bg-ivory text-gold-deep transition-colors duration-300 group-hover:border-gold group-hover:bg-gold group-hover:text-brown">
+                    <SocialIcon network={link.network} className="size-10" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-serif text-[1.7rem] leading-none text-brown transition-colors duration-300 group-hover:text-ivory">
+                      {link.name}
+                    </span>
+                    <span className="mt-2 block truncate text-[10.5px] font-medium uppercase tracking-[0.22em] text-brown/50 transition-colors duration-300 group-hover:text-ivory/65">
+                      {handle ?? "Suivre la maison"}
+                    </span>
+                  </span>
+                  <Icon
+                    name="north_east"
+                    className="absolute right-4 top-4 text-[18px] text-gold-deep transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold"
+                  />
+                </a>
+              </li>
+            );
+          })}
         </StaggeredReveal>
       </Container>
     </section>

@@ -47,6 +47,13 @@ export const IMAGES = {
   ],
   editorial: "/images/editorial.jpg",
   editorialHome: "/images/editorial-home.jpg",
+  /** Visuels du carrousel éditorial « L'art de parfumer vos instants ». */
+  carousel: {
+    soCharm: "/images/carousel/so-charm.jpg",
+    goldenSpice: "/images/carousel/golden-spice.jpg",
+    snowFlakes: "/images/carousel/snow-flakes.jpg",
+    lotusFleur: "/images/carousel/lotus-fleur.jpg",
+  },
   partners: {
     haske: "/images/partners/haske.webp",
     sablux: "/images/partners/sablux.webp",
