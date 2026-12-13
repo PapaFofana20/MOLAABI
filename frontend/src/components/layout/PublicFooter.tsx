@@ -18,11 +18,6 @@ export function PublicFooter() {
 
   return (
     <footer className="relative overflow-hidden bg-brown text-ivory">
-      <Icon
-        name="spa"
-        weight={100}
-        className="pointer-events-none absolute -bottom-10 -left-8 text-[260px] text-gold/10"
-      />
       <Container className="relative pb-8 pt-16 lg:pt-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">

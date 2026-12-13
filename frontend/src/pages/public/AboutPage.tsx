@@ -1,11 +1,9 @@
 import { IMAGES } from "@/assets/images";
-import { ProductGrid } from "@/components/products/ProductGrid";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal, StaggeredReveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { useProducts } from "@/hooks/useProducts";
 import { useStore } from "@/hooks/useStore";
 import { about } from "@/locales/fr";
 import { categoryStore } from "@/services/productService";
@@ -40,11 +38,9 @@ function Split({ eyebrow, title, image, imageAlt, reverse, children }: SplitProp
 }
 
 export default function AboutPage() {
-  const { published } = useProducts();
   const categories = useStore(categoryStore);
   const incenseId = findCategoryId(categories, "encens");
   const incenseHref = incenseId ? `${ROUTES.shop}?categorie=${encodeURIComponent(incenseId)}` : ROUTES.shop;
-  const picks = published.filter((p) => p.isBestSeller && p.stock > 0).slice(0, 4);
 
   return (
     <>
@@ -160,26 +156,6 @@ export default function AboutPage() {
               <Button to={incenseHref} variant="secondary" iconRight="arrow_forward">Découvrir les encens</Button>
             </StaggeredReveal>
           </Split>
-        </Container>
-      </section>
-
-      {/* Sélection */}
-      <section className="bg-paper py-20 sm:py-28" aria-labelledby="selection-title">
-        <Container>
-          <Reveal id="selection-title">
-            <SectionHeading eyebrow="Notre sélection" title="De la matière à l'écrin." description="Chaque produit suit le même parcours exigeant avant de vous parvenir." />
-          </Reveal>
-          <StaggeredReveal as="ol" className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" staggerDelay={100}>
-            {about.steps.map((s, i) => (
-              <li key={s.title} className="relative border-t border-gold-deep/50 pt-6">
-                <span className="absolute -top-3 left-0 bg-paper pr-3 text-xs tracking-[0.2em] text-gold-deep">0{i + 1}</span>
-                <Icon name={s.icon} className="text-[80px] text-gold-deep" weight={200} />
-                <h3 className="mt-4 font-serif text-2xl font-bold text-brown">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-brown/70">{s.text}</p>
-              </li>
-            ))}
-          </StaggeredReveal>
-          {picks.length > 0 && <ProductGrid products={picks} className="mt-20" staggered staggerDelay={100} />}
         </Container>
       </section>
 
