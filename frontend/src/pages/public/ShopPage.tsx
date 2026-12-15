@@ -11,16 +11,22 @@ import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { StaggeredReveal } from "@/components/ui/Reveal";
 import { ProductCardSkeleton } from "@/components/ui/Skeleton";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useProducts } from "@/hooks/useProducts";
 import { useShopFilters } from "@/hooks/useShopFilters";
 import { productSelectors } from "@/services/productService";
-import { PAGE_SIZE, ROUTES } from "@/utils/constants";
+import { MOBILE_PAGE_SIZE, PAGE_SIZE, ROUTES } from "@/utils/constants";
 import { useNavigate } from "react-router-dom";
+
+/** Sous 768 px, la grille passe à 2 colonnes : on affiche 10 produits (5 rangées). */
+const MOBILE_QUERY = "(max-width: 767px)";
 
 export default function ShopPage() {
   const { published, categories, loading, error: loadError } = useProducts();
   const { state, setFilter, reset, activeCount } = useShopFilters();
-  const [visible, setVisible] = useState(PAGE_SIZE);
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const pageSize = isMobile ? MOBILE_PAGE_SIZE : PAGE_SIZE;
+  const [visible, setVisible] = useState(pageSize);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -51,7 +57,7 @@ export default function ShopPage() {
     return map;
   }, [published]);
 
-  useEffect(() => setVisible(PAGE_SIZE), [state.query, categoryKey, state.collection, state.sort, state.price]);
+  useEffect(() => setVisible(pageSize), [state.query, categoryKey, state.collection, state.sort, state.price, pageSize]);
 
   const shown = filtered.slice(0, visible);
   const activeCategory = categories.find((c) => c.id === state.category);
@@ -180,7 +186,7 @@ export default function ShopPage() {
                       <div className="h-px bg-gold-deep transition-all duration-500" style={{ width: `${(shown.length / filtered.length) * 100}%` }} />
                     </div>
                     {shown.length < filtered.length && (
-                      <Button variant="secondary" size="lg" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+                      <Button variant="secondary" size="lg" onClick={() => setVisible((v) => v + pageSize)}>
                         Voir plus
                       </Button>
                     )}

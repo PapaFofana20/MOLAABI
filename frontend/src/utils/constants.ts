@@ -14,6 +14,11 @@ export const BRAND_LOGO_URL = "/images/logo.png";
 export const IN_STOCK_QUANTITY = 999;
 export const LOW_STOCK_THRESHOLD = 5;
 export const PAGE_SIZE = 9;
+/**
+ * Produits affichés d'abord sur mobile : la grille y est en 2 colonnes,
+ * donc 10 articles = 5 rangées pleines (9 laisserait une rangée incomplète).
+ */
+export const MOBILE_PAGE_SIZE = 10;
 /** Plafond de quantité par article, aligné sur `orderSchema` côté backend. */
 export const MAX_ORDER_QUANTITY = 99;
 /**
