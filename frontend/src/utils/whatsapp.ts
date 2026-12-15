@@ -8,7 +8,7 @@ import { formatCurrency } from "./formatCurrency";
  * Aucune passerelle n'est nécessaire : le client ouvre WhatsApp avec un
  * message déjà rédigé, adressé au gérant, et n'a plus qu'à l'envoyer.
  * Toute la logique de formatage vit ici pour rester testable et cohérente
- * entre la page de confirmation et le reçu.
+ * entre la redirection après commande et le reçu.
  */
 
 /** wa.me n'accepte que des chiffres : ni « + », ni espaces, ni tirets. */

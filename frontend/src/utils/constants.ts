@@ -38,7 +38,6 @@ export const ROUTES = {
   product: (slug: string) => `/produit/${slug}`,
   collection: (slug: string) => `/categorie/${slug}`,
   customCoffret: "/coffrets-personnalises",
-  confirmation: (number: string) => `/commande/confirmation/${number}`,
   receipt: (number: string) => `/commande/${number}/recu`,
   admin: {
     login: "/admin/login",

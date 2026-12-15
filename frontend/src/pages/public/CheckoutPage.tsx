@@ -17,7 +17,8 @@ import { ApiError } from "@/services/api";
 import type { PaymentMethod } from "@/types/order";
 import { ROUTES } from "@/utils/constants";
 import { findZoneById } from "@/utils/deliveryZones";
-import { isEmail, isPhone, uid } from "@/utils/helpers";
+import { isPhone, uid } from "@/utils/helpers";
+import { buildOrderWhatsAppUrl } from "@/utils/whatsapp";
 
 const FORM_ID = "checkout-form";
 
@@ -25,17 +26,15 @@ const initial: CheckoutFormValues = {
   firstName: "",
   lastName: "",
   phone: "",
-  email: "",
   region: "",
   city: "",
   address: "",
-  instructions: "",
   paymentMethod: "wave",
   website: "",
 };
 
 const FORM_KEYS: (keyof CheckoutFormValues)[] = [
-  "firstName", "lastName", "phone", "email", "region", "city", "address", "instructions", "paymentMethod", "website",
+  "firstName", "lastName", "phone", "region", "city", "address", "paymentMethod", "website",
 ];
 
 function validate(v: CheckoutFormValues, available: PaymentMethod[]): CheckoutErrors {
@@ -45,14 +44,12 @@ function validate(v: CheckoutFormValues, available: PaymentMethod[]): CheckoutEr
   if (v.lastName.trim().length < 2) e.lastName = "Veuillez renseigner votre nom.";
   else if (v.lastName.trim().length > 80) e.lastName = "80 caractères maximum.";
   if (!isPhone(v.phone)) e.phone = "Numéro de téléphone invalide (9 à 15 chiffres).";
-  if (v.email.trim() && !isEmail(v.email)) e.email = "Adresse e-mail invalide.";
   if (!v.region) e.region = "Sélectionnez votre zone de livraison.";
   else if (!findZoneById(v.region)) e.region = "Zone de livraison inconnue.";
   if (v.city.trim().length < 2) e.city = "Indiquez votre ville ou commune.";
   else if (v.city.trim().length > 80) e.city = "80 caractères maximum.";
   if (v.address.trim().length < 5) e.address = "Indiquez une adresse de livraison précise.";
   else if (v.address.trim().length > 300) e.address = "300 caractères maximum.";
-  if (v.instructions.trim().length > 500) e.instructions = "500 caractères maximum.";
   if (!available.includes(v.paymentMethod)) e.paymentMethod = "Choisissez un moyen de paiement.";
   return e;
 }
@@ -138,13 +135,11 @@ export default function CheckoutPage() {
             firstName: current.firstName.trim(),
             lastName: current.lastName.trim(),
             phone: current.phone.trim(),
-            email: current.email.trim() || undefined,
           },
           delivery: {
             region: current.region,
             city: current.city.trim(),
             address: current.address.trim(),
-            instructions: current.instructions.trim() || undefined,
           },
           paymentMethod: current.paymentMethod,
           website: current.website,
@@ -152,8 +147,16 @@ export default function CheckoutPage() {
         cart.lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })) as Parameters<typeof create>[1],
         idempotencyKey,
       );
-      navigate(ROUTES.confirmation(order.number));
       cart.clear();
+      // Envoi direct au gérant : la commande est déjà enregistrée côté serveur,
+      // WhatsApp ne sert qu'à prévenir. Pas d'étape de confirmation intermédiaire.
+      const whatsappUrl = buildOrderWhatsAppUrl(order);
+      if (whatsappUrl) {
+        window.location.assign(whatsappUrl);
+        return;
+      }
+      // Numéro WhatsApp indisponible : le reçu reste consultable.
+      navigate(ROUTES.receipt(order.number));
     } catch (error) {
       const mapped = backendErrors(error);
       if (Object.keys(mapped).length) setErrors(mapped);
@@ -222,8 +225,8 @@ export default function CheckoutPage() {
               total={total}
               remainingForFreeShipping={remainingForFreeShipping}
             >
-              <Button type="submit" form={FORM_ID} size="lg" fullWidth loading={submitting} icon="lock">
-                Confirmer la commande
+              <Button type="submit" form={FORM_ID} size="lg" fullWidth loading={submitting} iconRight="arrow_forward">
+                Passer ma commande
               </Button>
               <Button to={ROUTES.cart} variant="ghost" fullWidth icon="arrow_back">Modifier le panier</Button>
               <p className="flex items-start gap-2 pt-1 text-xs leading-relaxed text-brown/60">

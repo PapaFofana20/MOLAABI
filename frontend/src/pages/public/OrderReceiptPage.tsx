@@ -175,8 +175,8 @@ export default function OrderReceiptPage() {
         </article>
 
         <div className="no-print mt-8 flex justify-center">
-          <Button variant="ghost" iconRight="arrow_forward" to={ROUTES.confirmation(order.number)}>
-            Retour à la confirmation
+          <Button variant="ghost" iconRight="arrow_forward" to={ROUTES.shop}>
+            Retour à la boutique
           </Button>
         </div>
       </Container>

@@ -1,19 +1,23 @@
 import type { ReactNode } from "react";
-import { TextArea, TextInput } from "@/components/ui/FormField";
+import { TextInput } from "@/components/ui/FormField";
 import { Select } from "@/components/ui/Select";
 import type { PaymentMethod } from "@/types/order";
 import { DELIVERY_ZONES, findZoneById } from "@/utils/deliveryZones";
 import { PaymentMethodPicker } from "./PaymentMethodPicker";
 
+/**
+ * Champs strictement nécessaires pour livrer et recontacter le client :
+ * identité, téléphone, zone, ville et adresse. L'e-mail et les instructions
+ * de livraison sont facultatifs côté backend et ont été retirés du parcours
+ * pour raccourcir la commande ; le client peut les préciser sur WhatsApp.
+ */
 export interface CheckoutFormValues {
   firstName: string;
   lastName: string;
   phone: string;
-  email: string;
   region: string;
   city: string;
   address: string;
-  instructions: string;
   paymentMethod: PaymentMethod;
   /** Champ piège invisible anti-robot (doit rester vide). */
   website: string;
@@ -78,8 +82,7 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
         <div className="grid gap-5 sm:grid-cols-2">
           <TextInput label="Prénom" name="firstName" autoComplete="given-name" maxLength={80} value={values.firstName} error={errors.firstName} onChange={(e) => onChange("firstName", e.target.value)} />
           <TextInput label="Nom" name="lastName" autoComplete="family-name" maxLength={80} value={values.lastName} error={errors.lastName} onChange={(e) => onChange("lastName", e.target.value)} />
-          <TextInput label="Téléphone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} placeholder="+221 77 000 00 00" value={values.phone} error={errors.phone} onChange={(e) => onChange("phone", e.target.value)} />
-          <TextInput label="Adresse e-mail" name="email" type="email" autoComplete="email" maxLength={160} optional placeholder="vous@exemple.com" value={values.email} error={errors.email} onChange={(e) => onChange("email", e.target.value)} />
+          <TextInput fieldClassName="sm:col-span-2" label="Téléphone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} placeholder="+221 77 000 00 00" value={values.phone} error={errors.phone} onChange={(e) => onChange("phone", e.target.value)} />
         </div>
       </Section>
 
@@ -102,7 +105,6 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
           />
           <TextInput label="Ville ou commune" name="city" autoComplete="address-level2" maxLength={80} value={values.city} error={errors.city} onChange={(e) => onChange("city", e.target.value)} />
           <TextInput fieldClassName="sm:col-span-2" label="Adresse de livraison" name="address" autoComplete="street-address" maxLength={300} placeholder="Quartier, rue, repère…" value={values.address} error={errors.address} onChange={(e) => onChange("address", e.target.value)} />
-          <TextArea fieldClassName="sm:col-span-2" label="Instructions de livraison" name="instructions" optional rows={3} maxLength={500} className="min-h-24" placeholder="Étage, code d'accès, horaire souhaité…" value={values.instructions} error={errors.instructions} onChange={(e) => onChange("instructions", e.target.value)} />
         </div>
         {/* Rappel des quartiers couverts par la zone choisie : évite les erreurs
             de saisie et les appels au service client pour se situer. */}
@@ -117,7 +119,10 @@ export function CheckoutForm({ id, values, errors, availableMethods, onChange, o
       </Section>
 
       <Section number="03" title="Paiement">
-        <PaymentMethodPicker value={values.paymentMethod} available={availableMethods} onChange={(m) => onChange("paymentMethod", m)} />
+        {/* Un seul moyen disponible : le choix n'apporte rien au client. */}
+        {availableMethods.length > 1 && (
+          <PaymentMethodPicker value={values.paymentMethod} available={availableMethods} onChange={(m) => onChange("paymentMethod", m)} />
+        )}
         {errors.paymentMethod && <p role="alert" className="mt-3 text-xs font-semibold text-brown">{errors.paymentMethod}</p>}
         <p className="mt-4 text-[13px] leading-relaxed text-brown/60">
           {/* Aucun prestataire de paiement n'est branché : ne jamais laisser
