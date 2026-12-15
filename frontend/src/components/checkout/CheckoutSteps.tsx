@@ -1,8 +1,8 @@
 import { cn } from "@/utils/cn";
 
-const steps = ["Panier", "Informations"];
+const steps = ["Panier", "Informations", "Confirmation"];
 
-export function CheckoutSteps({ current }: { current: 0 | 1 }) {
+export function CheckoutSteps({ current }: { current: 0 | 1 | 2 }) {
   return (
     <ol className="mt-8 flex items-center gap-3 text-xs uppercase tracking-[0.18em]" aria-label="Étapes de commande">
       {steps.map((label, i) => (

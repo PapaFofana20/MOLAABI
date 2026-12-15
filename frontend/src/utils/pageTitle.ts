@@ -38,6 +38,7 @@ export function getPageLabel(pathname: string): string {
 
   if (path.startsWith("/produit/")) return "Produit";
   if (path.startsWith("/categorie/")) return "Collection";
+  if (path.startsWith("/commande/confirmation/")) return "Commande confirmée";
   // /commande/<numero>/recu : sans cette branche, l'onglet affichait
   // « Page introuvable » sur un reçu pourtant valide.
   if (/^\/commande\/[^/]+\/recu$/.test(path)) return "Reçu";

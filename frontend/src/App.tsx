@@ -24,6 +24,7 @@ import ContactPage from "@/pages/public/ContactPage";
 import CustomCoffretPage from "@/pages/public/CustomCoffretPage";
 import HomePage from "@/pages/public/HomePage";
 import NotFoundPage from "@/pages/public/NotFoundPage";
+import OrderConfirmationPage from "@/pages/public/OrderConfirmationPage";
 import OrderReceiptPage from "@/pages/public/OrderReceiptPage";
 import PrivacyPolicyPage from "@/pages/public/PrivacyPolicyPage";
 import ProductDetailsPage from "@/pages/public/ProductDetailsPage";
@@ -51,6 +52,7 @@ export default function App() {
             <Route path="coffrets-personnalises" element={<CustomCoffretPage />} />
             <Route path="panier" element={<CartPage />} />
             <Route path="commande" element={<CheckoutPage />} />
+            <Route path="commande/confirmation/:orderNumber" element={<OrderConfirmationPage />} />
             <Route path="commande/:orderNumber/recu" element={<OrderReceiptPage />} />
             <Route path="politique-de-confidentialite" element={<PrivacyPolicyPage />} />
             <Route path="conditions-generales-de-vente" element={<TermsOfSalePage />} />

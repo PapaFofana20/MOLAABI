@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { OrderSummary } from "@/components/cart/OrderSummary";
 import { CheckoutForm, type CheckoutErrors, type CheckoutFormValues } from "@/components/checkout/CheckoutForm";
@@ -18,9 +18,19 @@ import type { PaymentMethod } from "@/types/order";
 import { ROUTES } from "@/utils/constants";
 import { findZoneById } from "@/utils/deliveryZones";
 import { isPhone, uid } from "@/utils/helpers";
+import { rememberPendingConfirmation, takePendingConfirmation } from "@/utils/orderFlow";
 import { buildOrderWhatsAppUrl } from "@/utils/whatsapp";
 
 const FORM_ID = "checkout-form";
+
+/**
+ * WhatsApp n'existe comme application que sur mobile ; sur ordinateur,
+ * `wa.me` ouvre WhatsApp Web dans un onglet. Sert uniquement à choisir la
+ * stratégie d'ouverture, jamais à bloquer la commande.
+ */
+function isMobileDevice(): boolean {
+  return /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
+}
 
 const initial: CheckoutFormValues = {
   firstName: "",
@@ -87,6 +97,26 @@ export default function CheckoutPage() {
   // réseau rejoue la même clé et ne crée pas de commande en double.
   const [idempotencyKey] = useState(() => `order_${uid("k")}`);
 
+  // Retour du détour WhatsApp : la commande vient d'être passée, on affiche sa
+  // confirmation (animation + reçu) une seule fois. `pageshow` couvre le retour
+  // arrière / bfcache, `visibilitychange` le retour depuis l'application mobile.
+  useEffect(() => {
+    const resume = () => {
+      const pending = takePendingConfirmation();
+      if (pending) navigate(ROUTES.confirmation(pending), { replace: true });
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") resume();
+    };
+    resume();
+    window.addEventListener("pageshow", resume);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pageshow", resume);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [navigate]);
+
   const available = (Object.keys(settings.paymentMethods) as PaymentMethod[]).filter((m) => settings.paymentMethods[m]);
   const method = available.includes(values.paymentMethod) ? values.paymentMethod : available[0];
 
@@ -128,6 +158,11 @@ export default function CheckoutPage() {
       return;
     }
     setSubmitting(true);
+    // Onglet WhatsApp pré-ouvert sur ordinateur : un `window.open` après un
+    // `await` serait bloqué par le navigateur. Sur mobile, WhatsApp s'ouvre
+    // dans l'onglet courant.
+    const mobile = isMobileDevice();
+    const waTab = mobile ? null : window.open("", "_blank");
     try {
       const order = await create(
         {
@@ -148,16 +183,33 @@ export default function CheckoutPage() {
         idempotencyKey,
       );
       cart.clear();
-      // Envoi direct au gérant : la commande est déjà enregistrée côté serveur,
-      // WhatsApp ne sert qu'à prévenir. Pas d'étape de confirmation intermédiaire.
+      // La commande est déjà enregistrée côté serveur : WhatsApp ne sert qu'à
+      // prévenir le gérant. Aucun client ne doit y être obligé.
       const whatsappUrl = buildOrderWhatsAppUrl(order);
-      if (whatsappUrl) {
+      if (whatsappUrl && waTab) {
+        // Ordinateur : WhatsApp s'ouvre à côté, le site affiche la confirmation.
+        // Un client sans WhatsApp ferme l'onglet : sa commande est enregistrée
+        // et son reçu reste téléchargeable.
+        try {
+          waTab.location.href = whatsappUrl;
+        } catch {
+          // Onglet devenu inaccessible : la commande reste valide, on continue.
+          waTab.close();
+        }
+        navigate(ROUTES.confirmation(order.number), { replace: true });
+        return;
+      }
+      if (whatsappUrl && mobile) {
+        // Mobile : redirection directe ; la confirmation s'affichera au retour.
+        rememberPendingConfirmation(order.number);
         window.location.assign(whatsappUrl);
         return;
       }
-      // Numéro WhatsApp indisponible : le reçu reste consultable.
-      navigate(ROUTES.receipt(order.number));
+      waTab?.close();
+      navigate(ROUTES.confirmation(order.number), { replace: true });
     } catch (error) {
+      // L'onglet WhatsApp pré-ouvert ne doit pas rester vide en cas d'échec.
+      waTab?.close();
       const mapped = backendErrors(error);
       if (Object.keys(mapped).length) setErrors(mapped);
       toast({
