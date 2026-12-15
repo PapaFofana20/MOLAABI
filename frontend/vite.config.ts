@@ -22,7 +22,16 @@ const securityHeaders = {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), viteSingleFile()],
+  // `vite-plugin-singlefile` force `base: "./"` par défaut (pour que le fichier
+  // unique soit ouvrable n'importe où). Sur une application à routage côté
+  // client, c'est piégeux : une URL relative comme `./fonts/jost.woff2` est
+  // résolue par rapport à la route courante. Depuis `/admin/login`, le
+  // navigateur demandait `/admin/fonts/jost.woff2` (404), d'où des icônes
+  // affichées en toutes lettres et des polices de repli jusqu'au rafraîchissement
+  // (depuis `/admin`, `./fonts` retombait par hasard sur `/fonts`).
+  // Le site étant servi à la racine du domaine (voir `public/_redirects`),
+  // on rétablit une base absolue : les assets restent valides sur TOUTES les routes.
+  plugins: [react(), tailwindcss(), viteSingleFile({ overrideConfig: { base: "/" } })],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
