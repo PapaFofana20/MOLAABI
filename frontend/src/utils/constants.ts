@@ -16,6 +16,15 @@ export const LOW_STOCK_THRESHOLD = 5;
 export const PAGE_SIZE = 9;
 /** Plafond de quantité par article, aligné sur `orderSchema` côté backend. */
 export const MAX_ORDER_QUANTITY = 99;
+/**
+ * Numéro WhatsApp qui reçoit les commandes, au format international sans
+ * espaces ni « + » (exigé par les liens wa.me).
+ *
+ * C'est un simple lien `wa.me` : le client ouvre WhatsApp avec le message de
+ * sa commande déjà rédigé et l'envoie lui-même. Aucune passerelle, aucune API,
+ * aucun service tiers.
+ */
+export const ORDER_WHATSAPP_NUMBER = "221785689988";
 
 export const ROUTES = {
   home: "/",

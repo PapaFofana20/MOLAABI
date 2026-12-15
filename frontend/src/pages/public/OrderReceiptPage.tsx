@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+import { OrderWhatsAppButton } from "@/components/checkout/OrderWhatsAppButton";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -69,6 +70,7 @@ export default function OrderReceiptPage() {
             <Button variant="secondary" icon="print" onClick={() => window.print()}>
               Imprimer
             </Button>
+            <OrderWhatsAppButton order={order} size="md" variant="secondary" />
           </div>
         </div>
 

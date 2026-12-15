@@ -16,6 +16,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
   fullWidth?: boolean;
   to?: string;
+  /** Lien externe (ex. wa.me) : rendu en `<a target="_blank">` plutôt qu'un bouton. */
+  href?: string;
   children?: ReactNode;
 }
 
@@ -44,6 +46,7 @@ export function Button({
   loading,
   fullWidth,
   to,
+  href,
   className,
   children,
   disabled,
@@ -73,6 +76,19 @@ export function Button({
       <Link to={to} className={classes} onClick={rest.onClick as never}>
         {content}
       </Link>
+    );
+  }
+  if (href && !disabled) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={classes}
+        onClick={rest.onClick as never}
+      >
+        {content}
+      </a>
     );
   }
   return (

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+import { OrderWhatsAppButton } from "@/components/checkout/OrderWhatsAppButton";
 import { CheckoutSteps } from "@/components/checkout/CheckoutSteps";
 import { Button } from "@/components/ui/Button";
 import { Confetti } from "@/components/ui/Confetti";
@@ -113,6 +114,7 @@ export default function OrderConfirmationPage() {
         </div>
 
         <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <OrderWhatsAppButton order={order} variant="dark" />
           <Button to={ROUTES.shop} size="lg" iconRight="arrow_forward">Continuer mes achats</Button>
           <Button icon="download" size="lg" loading={downloading} onClick={downloadReceipt}>Télécharger mon reçu</Button>
           <Button to={ROUTES.receipt(order.number)} variant="secondary" size="lg" icon="receipt_long">Voir mon reçu</Button>
