@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { OrderStatusBadge, PaymentMethodLabel, PaymentStatusBadge } from "@/components/admin-orders/OrderBadges";
 import { OrderTimeline } from "@/components/admin-orders/OrderTimeline";
 import { AdminCard } from "@/components/ui/AdminCard";
@@ -19,13 +19,16 @@ import { formatDateTime } from "@/utils/formatDate";
 
 export default function OrderDetailsPage() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
   const toast = useToast();
-  const { getById, updateStatus, updatePaymentStatus } = useOrders();
+  const { getById, updateStatus, updatePaymentStatus, remove } = useOrders();
   const order = getById(id);
   const [status, setStatus] = useState<OrderStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   if (!order) {
     return (
@@ -87,6 +90,20 @@ export default function OrderDetailsPage() {
     }
   };
 
+  const deleteOrder = async () => {
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      await remove(order.id);
+      toast({ title: "Commande supprimée", description: order.number });
+      navigate(ROUTES.admin.orders, { replace: true });
+    } catch (error) {
+      showError(error, "Suppression impossible");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <>
       <Link to={ROUTES.admin.orders} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brown/70 hover:text-gold-deep">
@@ -99,6 +116,9 @@ export default function OrderDetailsPage() {
           <>
             <OrderStatusBadge status={order.status} />
             <PaymentStatusBadge status={order.paymentStatus} />
+            <Button variant="secondary" shape="pill" icon="delete" onClick={() => setConfirmDelete(true)}>
+              Supprimer
+            </Button>
           </>
         }
       />
@@ -195,6 +215,19 @@ export default function OrderDetailsPage() {
           const ok = await apply("cancelled", true);
           if (ok) setConfirmCancel(false);
         }}
+      />
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Supprimer cette commande ?"
+        description={`La commande ${order.number} sera définitivement supprimée. Le stock de ses articles sera restitué, sauf si elle est annulée ou livrée. Cette action est irréversible.`}
+        confirmLabel="Supprimer"
+        cancelLabel="Annuler"
+        loading={deleting}
+        onCancel={() => {
+          if (!deleting) setConfirmDelete(false);
+        }}
+        onConfirm={deleteOrder}
       />
     </>
   );

@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { OrderStatusBadge, PaymentMethodLabel, PaymentStatusBadge } from "@/components/admin-orders/OrderBadges";
 import { AdminCard } from "@/components/ui/AdminCard";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
 import { useOrders } from "@/hooks/useOrders";
 import type { Order, OrderStatus } from "@/types/order";
 import { cn } from "@/utils/cn";
@@ -32,10 +34,13 @@ const PAGE = 15;
 
 export default function OrdersPage() {
   const navigate = useNavigate();
-  const { orders, loading, error: loadError } = useOrders();
+  const toast = useToast();
+  const { orders, loading, error: loadError, remove } = useOrders();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE);
+  const [toDelete, setToDelete] = useState<Order | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: orders.length };
@@ -49,6 +54,24 @@ export default function OrdersPage() {
       .filter((o) => (filter === "all" ? true : o.status === filter))
       .filter((o) => (q ? `${o.number} ${o.customer.firstName} ${o.customer.lastName} ${o.customer.phone}`.toLowerCase().includes(q) : true));
   }, [orders, filter, query]);
+
+  const confirmDelete = async () => {
+    if (!toDelete || deleting) return;
+    setDeleting(true);
+    try {
+      await remove(toDelete.id);
+      toast({ title: "Commande supprimée", description: toDelete.number });
+      setToDelete(null);
+    } catch (error) {
+      toast({
+        title: "Suppression impossible",
+        description: error instanceof Error ? error.message : "Réessayez plus tard.",
+        icon: "error",
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const columns: Column<Order>[] = [
     {
@@ -134,7 +157,23 @@ export default function OrdersPage() {
           <EmptyState tone="admin" icon="receipt_long" title="Aucune commande" description={`Aucune commande « ${filter === "all" ? "" : ORDER_STATUS_LABELS[filter]} » ne correspond à votre recherche.`} />
         ) : (
           <>
-            <DataTable caption="Liste des commandes" rows={rows.slice(0, visible)} columns={columns} rowKey={(o) => o.id} onRowClick={(o) => navigate(ROUTES.admin.order(o.id))} />
+            <DataTable
+              caption="Liste des commandes"
+              rows={rows.slice(0, visible)}
+              columns={columns}
+              rowKey={(o) => o.id}
+              onRowClick={(o) => navigate(ROUTES.admin.order(o.id))}
+              actions={(o) => (
+                <button
+                  type="button"
+                  onClick={() => setToDelete(o)}
+                  aria-label={`Supprimer la commande ${o.number}`}
+                  className="inline-flex size-9 items-center justify-center rounded-full text-brown/45 transition-colors hover:bg-error-100 hover:text-error-800"
+                >
+                  <Icon name="delete" className="text-[20px]" />
+                </button>
+              )}
+            />
             <div className="mt-6 flex flex-col items-center gap-3">
               <p className="text-xs text-brown/55">{Math.min(visible, rows.length)} sur {rows.length} commandes</p>
               {visible < rows.length && <Button variant="soft" shape="pill" onClick={() => setVisible((v) => v + PAGE)}>Voir plus</Button>}
@@ -142,6 +181,23 @@ export default function OrdersPage() {
           </>
         )}
       </AdminCard>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Supprimer cette commande ?"
+        description={
+          toDelete
+            ? `La commande ${toDelete.number} sera définitivement supprimée. Le stock de ses articles sera restitué, sauf si elle est annulée ou livrée. Cette action est irréversible.`
+            : ""
+        }
+        confirmLabel="Supprimer"
+        cancelLabel="Annuler"
+        loading={deleting}
+        onCancel={() => {
+          if (!deleting) setToDelete(null);
+        }}
+        onConfirm={confirmDelete}
+      />
     </>
   );
 }

@@ -31,6 +31,7 @@ export function useOrders() {
     create: orderService.create,
     updateStatus: orderService.updateStatus,
     updatePaymentStatus: orderService.updatePaymentStatus,
+    remove: orderService.remove,
   };
 }
 

@@ -500,4 +500,94 @@ router.patch(
   }),
 );
 
+/**
+ * Suppression définitive d'une commande (administration).
+ *
+ * Le stock est restitué sauf si la commande était déjà annulée (l'annulation
+ * l'a déjà fait) ou livrée (la vente est acquise : supprimer la trace ne doit
+ * pas réapprovisionner). Si la suppression échoue, les restitutions sont
+ * compensées pour ne jamais gonfler le stock.
+ */
+router.delete(
+  "/:id",
+  authenticateToken,
+  requireAdminRole,
+  asyncHandler(async (req, res) => {
+    if (!isValidOrderId(req.params.id)) return res.status(400).json({ error: "Identifiant invalide" });
+    const column = isUuid(req.params.id) ? "id" : "order_number";
+    const { data: order, error: fetchError } = await supabase
+      .from("orders")
+      .select("*")
+      .eq(column, req.params.id)
+      .limit(1)
+      .maybeSingle();
+    if (fetchError || !order) return res.status(404).json({ error: "Commande introuvable" });
+
+    const { data: items, error: itemsError } = await supabase
+      .from("order_items")
+      .select("*")
+      .eq("order_id", order.id);
+    if (itemsError) {
+      console.error("[Orders] Cannot read items before delete:", itemsError.message);
+      return res.status(500).json({ error: "Impossible de lire les articles de la commande." });
+    }
+
+    const now = new Date().toISOString();
+    const restoreStock = order.status !== "cancelled" && order.status !== "delivered";
+    const restored = [];
+
+    /** Annule les restitutions déjà faites (échec en cours de route). */
+    const compensateStock = async () => {
+      for (const done of restored) {
+        const { error: undoError } = await supabase.rpc("decrement_product_stock", {
+          p_product_id: done.product_id,
+          p_quantity: done.quantity,
+          p_updated_at: now,
+        });
+        if (undoError) console.error("[Orders] Stock rollback failed:", done.product_id, undoError.message);
+      }
+    };
+
+    // Restitution d'abord : elle est réversible tant que la commande existe.
+    if (restoreStock) {
+      for (const item of items || []) {
+        const { error: stockError } = await supabase.rpc("restore_product_stock", {
+          p_product_id: item.product_id,
+          p_quantity: item.quantity,
+          p_updated_at: now,
+        });
+        if (stockError) {
+          await compensateStock();
+          console.error("[Orders] Cannot restore stock before delete:", stockError.message);
+          return res.status(500).json({ error: "Erreur lors de la restitution du stock." });
+        }
+        restored.push(item);
+      }
+    }
+
+    // La commande d'abord : avec une FK en cascade les articles suivent. Sans
+    // cascade (schéma initial non versionné), la FK bloque (23503) : on
+    // supprime alors les articles puis on réessaie.
+    const deleteOrder = () => supabase.from("orders").delete().eq("id", order.id).select("id");
+    let { data: deleted, error: deleteError } = await deleteOrder();
+    if (deleteError && deleteError.code === "23503") {
+      await supabase.from("order_items").delete().eq("order_id", order.id);
+      ({ data: deleted, error: deleteError } = await deleteOrder());
+    }
+    if (deleteError) {
+      await compensateStock();
+      console.error("[Orders] Delete failed:", deleteError.message);
+      return res.status(500).json({ error: "Impossible de supprimer la commande." });
+    }
+    if (!deleted || deleted.length === 0) {
+      await compensateStock();
+      return res.status(404).json({ error: "Commande introuvable" });
+    }
+    // Nettoyage des articles restés orphelins si la base n'a ni FK ni cascade.
+    await supabase.from("order_items").delete().eq("order_id", order.id);
+
+    return res.status(204).end();
+  }),
+);
+
 export default router;

@@ -5,6 +5,7 @@
  * exerce les VRAIS handlers Express :
  *  - idempotence de POST /api/orders (double-clic / rejeu)
  *  - verrou optimiste de PATCH /api/orders/:id/status (annulation concurrente)
+ *  - suppression d'une commande DELETE /api/orders/:id (stock restitué)
  *  - garde-fou du dernier administrateur
  *
  * Ce script ne touche PAS la base de production.
@@ -416,6 +417,41 @@ console.log("\n[6] Validation des entrées");
     }),
   }));
   check("productId non-UUID -> 400 (plus de 500)", bad.status === 400, `status=${bad.status}`);
+}
+
+/* ------------------------------ Test 7 ------------------------------ */
+console.log("\n[7] Suppression d'une commande (DELETE /api/orders/:id)");
+{
+  const { issueTokenPair } = await import("../src/security/jwt.js");
+  const admin = db.admin_users[0];
+  const { token } = issueTokenPair({ email: admin.email, role: "admin", adminId: admin.id });
+
+  db.products[0].stock = 50;
+  const created = await jsonRes(await fetch(`${base}/api/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": "test-delete-0001" },
+    body: JSON.stringify({ ...orderPayload, items: [{ productId: PRODUCT_ID, quantity: 3 }] }),
+  }));
+  check("commande à supprimer créée", created.status === 201, `status=${created.status}`);
+  const orderId = created.body.id;
+
+  const anonymous = await fetch(`${base}/api/orders/${orderId}`, { method: "DELETE" });
+  check("suppression refusée sans jeton (401)", anonymous.status === 401, `status=${anonymous.status}`);
+
+  const del = await jsonRes(await fetch(`${base}/api/orders/${orderId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  }));
+  check("suppression réussie (204)", del.status === 204, `status=${del.status}`);
+  check("commande retirée de la base", !db.orders.some((o) => o.id === orderId), `orders=${db.orders.length}`);
+  check("articles retirés", !db.order_items.some((i) => i.order_id === orderId), `items=${db.order_items.length}`);
+  check("stock restitué", db.products[0].stock === 50, `attendu 50, obtenu ${db.products[0].stock}`);
+
+  const again = await jsonRes(await fetch(`${base}/api/orders/${orderId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  }));
+  check("seconde suppression -> 404", again.status === 404, `status=${again.status}`);
 }
 
 /* ------------------------------ Résumé ------------------------------ */

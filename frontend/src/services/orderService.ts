@@ -216,4 +216,14 @@ export const orderService = {
     const normalized = normalizeOrder(updated);
     if (normalized) store.set((prev) => prev.map((o) => (o.id === id ? normalized : o)));
   },
+
+  /**
+   * Suppression définitive d'une commande (administration).
+   * Le backend restitue le stock des articles non annulés/non livrés ; on ne
+   * retire la commande du store qu'après une réponse 204 réussie.
+   */
+  async remove(id: string): Promise<void> {
+    await apiJson<void>(`/api/orders/${encodeURIComponent(id)}`, { method: "DELETE" });
+    store.set((prev) => prev.filter((o) => o.id !== id));
+  },
 };
