@@ -94,7 +94,7 @@ export function PartnerLogos() {
             <span className="h-px w-10 bg-gold-deep/70" />
           </p>
           <h2 id="partners-title" className="font-serif text-4xl font-bold leading-tight text-brown sm:text-5xl">
-            Ils nous font confiance
+            Ils nous font confiance.
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brown/75">
             De la banque à l&apos;immobilier, des groupes qui partagent notre exigence choisissent MOLAABI pour offrir à leurs clients
