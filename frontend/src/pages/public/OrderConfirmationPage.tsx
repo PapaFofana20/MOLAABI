@@ -97,7 +97,7 @@ export default function OrderConfirmationPage() {
           <ul className="divide-y divide-gold/25">
             {order.items.map((it, index) => (
               <li key={`${it.productId}-${index}`} className="flex items-center gap-4 py-4">
-                <img src={it.image} alt="" className="size-16 bg-champagne object-cover" />
+                {it.image && <img src={it.image} alt="" className="size-16 bg-champagne object-cover" />}
                 <div className="flex-1">
                   <p className="font-serif text-xl text-brown">{it.name}</p>
                   <p className="text-sm text-brown/60">{it.quantity} × {formatCurrency(it.unitPrice)}</p>

@@ -8,7 +8,11 @@ export function slugify(value: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+|-+$/g, "")
+    // Même borne que le backend (productSchema.slug) : un nom très long ne
+    // doit pas produire un slug rejeté en 400 à l'enregistrement.
+    .slice(0, 120)
+    .replace(/-+$/g, "");
 }
 
 export function uid(prefix: string): string {

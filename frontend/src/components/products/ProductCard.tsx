@@ -42,17 +42,19 @@ export function ProductCard({ product, categoryName, className }: ProductCardPro
         )}
         aria-label={`Voir ${product.name}`}
       >
-        <img
-          src={product.images[0]}
-          alt={product.name}
-          loading="lazy"
-          decoding="async"
-          className={cn(
-            "absolute inset-0 size-full object-cover transition-all duration-700 ease-out group-hover:scale-105",
-            product.images[1] && "group-hover:opacity-0",
-            soldOut && "opacity-70",
-          )}
-        />
+        {product.images[0] && (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+            className={cn(
+              "absolute inset-0 size-full object-cover transition-all duration-700 ease-out group-hover:scale-105",
+              product.images[1] && "group-hover:opacity-0",
+              soldOut && "opacity-70",
+            )}
+          />
+        )}
         {product.images[1] && (
           <img
             src={product.images[1]}

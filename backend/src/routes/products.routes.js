@@ -92,12 +92,14 @@ adminProductsRoutes.post(
   "/",
   validate(productSchema),
   asyncHandler(async (req, res) => {
-    // Slug : fourni par le client, sinon dérivé du nom. La contrainte UNIQUE de la
-    // table reste le filet de sécurité (409 explicite ci-dessous).
-    const baseSlug = req.body.slug || slugify(req.body.name);
-    let slug = baseSlug || `produit-${randomUUID().slice(0, 8)}`;
+    // Slug : fourni par le client, sinon dérivé du nom, toujours normalisé.
+    // Un slug libre (accents, espaces, « _ ») serait introuvable par la route
+    // publique GET /api/products/:id, qui n'accepte que [a-z0-9-]. La contrainte
+    // UNIQUE de la table reste le filet de sécurité (409 explicite ci-dessous).
+    let slug = slugify(req.body.slug || req.body.name) || `produit-${randomUUID().slice(0, 8)}`;
     const { data: existing } = await supabase.from("products").select("id").eq("slug", slug).maybeSingle();
-    if (existing) slug = `${slug}-${randomUUID().slice(0, 6)}`;
+    // 113 + « - » + 6 = 120 : le slug suffixé reste sous la borne lue par la route publique.
+    if (existing) slug = `${slug.slice(0, 113)}-${randomUUID().slice(0, 6)}`;
 
     const row = {
       ...toProductRow({ ...req.body, slug }),
@@ -121,6 +123,12 @@ adminProductsRoutes.put(
     if (!isValidProductId(id)) return res.status(400).json({ error: "Identifiant invalide" });
     const column = isUuid(id) ? "id" : "slug";
     const patch = { ...toProductRow(req.body, true), updated_at: new Date().toISOString() };
+    // Même normalisation qu'à la création : un slug modifié doit rester
+    // adressable par la route publique.
+    if (patch.slug !== undefined) {
+      patch.slug = slugify(patch.slug);
+      if (!patch.slug) return res.status(400).json({ error: "Slug invalide" });
+    }
     const { data, error } = await supabase
       .from("products")
       .update(patch)

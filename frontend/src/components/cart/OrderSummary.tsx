@@ -31,7 +31,7 @@ export function OrderSummary({ lines, subtotal, shipping, total, remainingForFre
           {lines.map((l) => (
             <li key={l.product.id} className="flex items-center gap-4 py-4">
               <div className={`relative size-16 shrink-0 ${productFrame}`}>
-                <img src={l.product.images[0]} alt="" className="size-full object-cover" />
+                {l.product.images[0] && <img src={l.product.images[0]} alt="" className="size-full object-cover" />}
                 <span className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-brown text-[11px] text-ivory">{l.quantity}</span>
               </div>
               <div className="min-w-0 flex-1">

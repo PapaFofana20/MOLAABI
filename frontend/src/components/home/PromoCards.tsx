@@ -17,7 +17,7 @@ export function PromoCards() {
             <li key={card.title}>
               <Link
                 to={card.to}
-                className="group relative block w-full h-full aspect-none overflow-hidden bg-transparent"
+                className="group relative block h-full w-full overflow-hidden bg-transparent"
               >
                 <img
                   src={card.image}

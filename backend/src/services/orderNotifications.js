@@ -169,7 +169,11 @@ export async function notifyNewOrder(order) {
       status: "pending",
       attempts: 0,
       max_attempts: MAX_ATTEMPTS,
-      next_attempt_at: new Date(now).toISOString(),
+      // Bail de 2 minutes : pendant l'envoi immédiat (jusqu'à 8 s), le worker
+      // périodique ne doit pas lire cette ligne et envoyer un second message.
+      // En cas d'échec immédiat, attemptNotification replanifie de toute façon
+      // à +1 min ; en cas de crash, le worker reprend après le bail.
+      next_attempt_at: new Date(now + 2 * 60_000).toISOString(),
     })
     .select("id, attempts, max_attempts")
     .maybeSingle();
@@ -196,10 +200,13 @@ async function attemptNotification(id, order) {
   const result = await sendWhatsApp(order);
 
   if (result.sent) {
-    await supabase
+    const { error: sentError } = await supabase
       .from("order_notifications")
       .update({ status: "sent", sent_at: new Date().toISOString(), updated_at: new Date().toISOString(), last_error: null })
       .eq("id", id);
+    // Sans ce contrôle, une écriture perdue laissait la ligne `pending` :
+    // le worker renverrait le message une seconde fois.
+    if (sentError) console.error("[WhatsApp] Enregistrement du succès impossible :", sentError.message);
     return result;
   }
 
@@ -214,16 +221,17 @@ async function attemptNotification(id, order) {
   const maxAttempts = Number(row?.max_attempts) || MAX_ATTEMPTS;
 
   if (attempts >= maxAttempts) {
-    await supabase
+    const { error: failedError } = await supabase
       .from("order_notifications")
       .update({ status: "failed", attempts, last_error: result.reason, updated_at: new Date().toISOString() })
       .eq("id", id);
+    if (failedError) console.error("[WhatsApp] Enregistrement de l'abandon impossible :", failedError.message);
     console.error(`[WhatsApp] Notification ${id} abandonnée après ${attempts} tentatives : ${result.reason}`);
     return result;
   }
 
   const delay = Math.min(BASE_DELAY_MS * 2 ** (attempts - 1), MAX_DELAY_MS);
-  await supabase
+  const { error: retryError } = await supabase
     .from("order_notifications")
     .update({
       status: "pending",
@@ -233,6 +241,7 @@ async function attemptNotification(id, order) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
+  if (retryError) console.error("[WhatsApp] Replanification impossible :", retryError.message);
 
   console.log(
     `[WhatsApp] Notification ${id} replanifiée dans ${Math.round(delay / 1000)} s (tentative ${attempts}/${maxAttempts}).`,

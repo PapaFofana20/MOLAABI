@@ -58,7 +58,7 @@ export default function OrderReceiptPage() {
   ].filter(Boolean);
 
   return (
-    <section className="bg-ivory py-14 sm:py-20 print:bg-white print:py-0">
+    <section className="bg-ivory py-14 sm:py-20 print:bg-paper print:py-0">
       <Container className="max-w-3xl">
         <div className="no-print mb-10 flex flex-col items-center text-center">
           <p className="text-[11px] font-medium uppercase tracking-[0.32em] text-gold-deep">Reçu de commande</p>
@@ -75,7 +75,7 @@ export default function OrderReceiptPage() {
         </div>
 
         {/* Reçu — seul bloc conservé à l'impression */}
-        <article className="receipt-sheet border border-gold/40 bg-white shadow-soft print:border-0 print:shadow-none">
+        <article className="receipt-sheet border border-gold/40 bg-paper shadow-soft print:border-0 print:shadow-none">
           <header className="flex flex-wrap items-start justify-between gap-6 border-b border-gold/40 px-8 py-8">
             <Logo to={null} size="md" />
             <div className="text-right text-sm leading-relaxed text-brown/75">
@@ -124,7 +124,7 @@ export default function OrderReceiptPage() {
           <div className="px-8 py-6">
             <table className="w-full text-[15px]">
               <thead>
-                <tr className="bg-brown text-ivory print:text-white">
+                <tr className="bg-brown text-ivory print:text-ivory">
                   <th className="px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wider">Produit</th>
                   <th className="px-2 py-2.5 text-center text-xs font-medium uppercase tracking-wider">Qté</th>
                   <th className="px-2 py-2.5 text-right text-xs font-medium uppercase tracking-wider">Prix unitaire</th>

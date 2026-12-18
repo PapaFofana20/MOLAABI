@@ -31,7 +31,8 @@ export default function ProductsPage() {
   // Administration : charger TOUS les statuts, pas seulement les produits publiés.
   // L'état de chargement est `adminLoad` (et non `productLoad`, réservé à la boutique).
   const load = useStore(adminLoad);
-  const loading = load.loading || !load.loaded;
+  // Une erreur n'est pas un chargement sans fin (voir hooks/useProducts).
+  const loading = load.loading || (!load.loaded && !load.error);
   const loadError = load.error;
   useEffect(() => {
     void productService.loadAdminProducts();
@@ -180,7 +181,7 @@ export default function ProductsPage() {
                 label={`Actions pour ${p.name}`}
                 items={[
                   { label: "Modifier", icon: "edit", onClick: () => navigate(ROUTES.admin.editProduct(p.id)) },
-                  { label: "Prévisualiser", icon: "visibility", onClick: () => window.open(`${window.location.origin}${ROUTES.product(p.slug)}`, "_blank", "noopener,noreferrer") },
+                  { label: "Prévisualiser", icon: "visibility", onClick: () => window.open(`${window.location.origin}${ROUTES.product(p.slug)}?preview=1`, "_blank", "noopener,noreferrer") },
                   {
                     label: "Dupliquer",
                     icon: "content_copy",

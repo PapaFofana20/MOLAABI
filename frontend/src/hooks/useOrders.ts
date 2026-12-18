@@ -23,7 +23,9 @@ export function useOrders() {
 
   return {
     orders,
-    loading: load.loading || !load.loaded,
+    // Même règle que useProducts : une erreur de chargement n'est pas un
+    // chargement sans fin.
+    loading: load.loading || (!load.loaded && !load.error),
     error: load.error,
     reload: orderService.reloadOrders,
     getById,

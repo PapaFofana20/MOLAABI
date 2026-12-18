@@ -36,7 +36,11 @@ async function toDataUrl(url: string): Promise<{ data: string; format: "PNG" | "
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     });
-    return { data, format: data.startsWith("data:image/png") ? "PNG" : "JPEG" };
+    // Ne jamais étiqueter un WebP/SVG en JPEG : jsPDF échouerait au rendu.
+    // Le logo est optionnel, on l'omet simplement s'il n'est pas supporté.
+    if (data.startsWith("data:image/png")) return { data, format: "PNG" };
+    if (data.startsWith("data:image/jpeg") || data.startsWith("data:image/jpg")) return { data, format: "JPEG" };
+    return null;
   } catch {
     return null;
   }

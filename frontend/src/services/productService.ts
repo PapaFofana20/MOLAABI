@@ -341,7 +341,9 @@ export const productService = {
     const source = store.get().find((p) => p.id === id);
     if (!source) return undefined;
     const name = `${source.name} (copie)`;
-    return this.create({
+    // `productService.create` plutôt que `this.create` : la méthode est aussi
+    // exposée détachée par le hook useProducts(), où `this` serait undefined.
+    return productService.create({
       name,
       shortDescription: source.shortDescription,
       description: source.description,

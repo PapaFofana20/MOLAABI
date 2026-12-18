@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { PriceTag } from "@/components/products/PriceTag";
 import { ProductGallery } from "@/components/products/ProductGallery";
 import { ProductGrid } from "@/components/products/ProductGrid";
@@ -32,8 +32,27 @@ export default function ProductDetailsPage() {
   const { settings } = useSettings();
   const [quantity, setQuantity] = useState(1);
   const [adminPreviewSlug, setAdminPreviewSlug] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  // Prévisualisation d'un brouillon ouverte dans un NOUVEL onglet depuis
+  // l'administration : la session vit en mémoire, donc elle y est vide et seul
+  // le cookie httpOnly subsiste. On ne tente la restauration que si le lien
+  // porte explicitement ?preview=1, pour ne pas déclencher un POST /refresh
+  // inutile à chaque visite publique.
+  const previewRequested = searchParams.get("preview") === "1";
+  const [previewChecked, setPreviewChecked] = useState(false);
 
   const product = getBySlug(slug);
+
+  useEffect(() => {
+    if (!previewRequested || isAuthenticated || previewChecked || product) return;
+    let active = true;
+    void authService.bootstrap().finally(() => {
+      if (active) setPreviewChecked(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [previewRequested, isAuthenticated, previewChecked, product]);
 
   // Prévisualisation admin : un brouillon ou un archivé n'est pas dans le
   // catalogue public. On récupère la fiche administrative une seule fois par
@@ -48,7 +67,8 @@ export default function ProductDetailsPage() {
   // Sur une visite à froid (cache vide, navigation privée, lien partagé), le
   // catalogue est encore en cours de chargement : sans ce garde-fou, une URL
   // produit valide affichait « Ce produit n'est pas disponible ».
-  if (loading && !product) {
+  const previewPending = previewRequested && !isAuthenticated && !previewChecked && !product;
+  if ((loading || previewPending) && !product) {
     return (
       <Container className="py-24">
         <div role="status" aria-live="polite" className="mx-auto max-w-xl space-y-4">

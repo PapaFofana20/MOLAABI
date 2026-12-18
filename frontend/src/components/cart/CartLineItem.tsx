@@ -17,7 +17,7 @@ export function CartLineItem({ line, onQuantityChange, onRemove }: CartLineItemP
   return (
     <li className="grid grid-cols-[96px_1fr] gap-4 py-6 sm:grid-cols-[130px_1fr_auto] sm:gap-6">
       <Link to={ROUTES.product(product.slug)} className={`block aspect-[4/5] overflow-hidden ${productFrame}`}>
-        <img src={product.images[0]} alt={product.name} loading="lazy" className="size-full object-cover" />
+        {product.images[0] && <img src={product.images[0]} alt={product.name} loading="lazy" className="size-full object-cover" />}
       </Link>
       <div className="flex min-w-0 flex-col">
         <Link to={ROUTES.product(product.slug)} className="font-serif text-2xl leading-tight text-brown hover:text-gold-deep">

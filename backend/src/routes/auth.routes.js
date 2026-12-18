@@ -94,10 +94,12 @@ function requireTrustedOrigin(req, res, next) {
 }
 
 // Hash factice initialisé paresseusement pour une comparaison en temps constant.
+// Même coût (12) que les hash réellement stockés : un coût différent rendait la
+// réponse mesurablement plus rapide quand l'e-mail n'existait pas (énumération).
 let dummyHashPromise = null;
 function getDummyHash() {
   if (!dummyHashPromise) {
-    dummyHashPromise = bcrypt.hash(randomBytes(32).toString("hex"), 10);
+    dummyHashPromise = bcrypt.hash(randomBytes(32).toString("hex"), 12);
   }
   return dummyHashPromise;
 }

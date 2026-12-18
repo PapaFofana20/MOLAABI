@@ -34,7 +34,7 @@ export function useFocusTrap(
 
     // Focus initial : premier élément interactif, sinon le conteneur lui-même.
     const initial = container?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? container;
-    window.setTimeout(() => initial?.focus?.(), 0);
+    const focusTimer = window.setTimeout(() => initial?.focus?.(), 0);
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -67,6 +67,7 @@ export function useFocusTrap(
 
     document.addEventListener("keydown", onKeyDown, true);
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKeyDown, true);
       previous?.focus?.();
     };

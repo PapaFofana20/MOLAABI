@@ -24,7 +24,8 @@ export default function InventoryPage() {
   const products = useStore(productService.store);
   const categories = useStore(productService.categoryStore);
   const load = useStore(adminLoad);
-  const loading = load.loading || !load.loaded;
+  // Une erreur n'est pas un chargement sans fin (voir hooks/useProducts).
+  const loading = load.loading || (!load.loaded && !load.error);
   const toast = useToast();
   const [filter, setFilter] = useState<Filter>("all");
 

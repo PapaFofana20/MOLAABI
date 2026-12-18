@@ -22,7 +22,7 @@ import { useNavigate } from "react-router-dom";
 const MOBILE_QUERY = "(max-width: 767px)";
 
 export default function ShopPage() {
-  const { published, categories, loading, error: loadError } = useProducts();
+  const { published, categories, loading, error: loadError, reload } = useProducts();
   const { state, setFilter, reset, activeCount } = useShopFilters();
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const pageSize = isMobile ? MOBILE_PAGE_SIZE : PAGE_SIZE;
@@ -159,8 +159,11 @@ export default function ShopPage() {
 
             <div>
               {loadError && (
-                <p role="alert" className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
-                  Le catalogue est momentanément indisponible. Réessayez dans quelques instants.
+                <p role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                  <span>Le catalogue est momentanément indisponible. Réessayez dans quelques instants.</span>
+                  <button type="button" onClick={() => void reload()} className="shrink-0 font-bold underline">
+                    Réessayer
+                  </button>
                 </p>
               )}
               {loading ? (

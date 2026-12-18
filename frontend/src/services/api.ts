@@ -22,12 +22,6 @@ export interface ApiFetchOptions extends Omit<RequestInit, "headers"> {
   idempotencyKey?: string;
 }
 
-/** Détermine si une méthode HTTP est sûre à réessayer automatiquement. */
-function isIdempotentMethod(method?: string): boolean {
-  const m = (method || "GET").toUpperCase();
-  return ["GET", "HEAD", "OPTIONS"].includes(m);
-}
-
 /** Réponse 401 synthétique : jamais de replay anonyme d'une requête authentifiée. */
 function unauthorizedResponse(): Response {
   return new Response(JSON.stringify({ error: "Session expirée" }), {
@@ -53,8 +47,12 @@ export async function apiFetch(path: string, options: ApiFetchOptions = {}): Pro
   let token = auth ? await authService.getAccessToken() : null;
   let response = await send(token);
 
-  // Ne réessayer que sur une méthode sans effet de bord (M-04).
-  const shouldRetry = auth && retryOnUnauthorized && response.status === 401 && !!token && isIdempotentMethod(init.method);
+  // Un 401 est renvoyé par le middleware d'authentification AVANT que le
+  // handler n'agisse : la requête n'a eu aucun effet de bord, quel que soit
+  // le verbe. On peut donc rejouer aussi un POST/PUT/PATCH/DELETE après
+  // rafraîchissement (l'ancienne restriction aux méthodes idempotentes
+  // faisait échouer ces actions dès que le jeton expirait).
+  const shouldRetry = auth && retryOnUnauthorized && response.status === 401 && !!token;
 
   if (shouldRetry) {
     try {
@@ -62,7 +60,9 @@ export async function apiFetch(path: string, options: ApiFetchOptions = {}): Pro
       token = await authService.refresh();
       response = await send(token);
     } catch {
-      await authService.logout();
+      // Un échec transitoire (réseau, 5xx) ne doit pas détruire la session :
+      // refresh() ne vide le store que sur un refus explicite (401/403).
+      if (authService.store.get() === null) await authService.logout();
       return unauthorizedResponse();
     }
     if (response.status === 401) {

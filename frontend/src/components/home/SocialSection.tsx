@@ -24,6 +24,22 @@ function profileHandle(url: string): string | null {
 }
 
 /**
+ * N'accepte qu'une URL http(s).
+ *
+ * Défense en profondeur : le backend valide déjà les liens sociaux à
+ * l'écriture, mais une valeur `javascript:…` héritée d'anciennes données ne
+ * doit jamais atterrir dans le `href` d'un lien.
+ */
+function safeExternalUrl(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Réseaux sociaux de la maison.
  *
  * Les profils sont présentés comme de petites cartes éditoriales : icône
@@ -35,15 +51,18 @@ export function SocialSection() {
   const { settings } = useSettings();
 
   const links: SocialLink[] = [];
-  if (settings.instagram) {
-    links.push({ network: "instagram", name: "Instagram", href: settings.instagram });
+  const instagram = safeExternalUrl(settings.instagram);
+  const tiktok = safeExternalUrl(settings.tiktok);
+  const facebook = safeExternalUrl(settings.facebook);
+  if (instagram) {
+    links.push({ network: "instagram", name: "Instagram", href: instagram });
   }
   // Ordre voulu : Instagram, TikTok au centre, Facebook.
-  if (settings.tiktok) {
-    links.push({ network: "tiktok", name: "TikTok", href: settings.tiktok });
+  if (tiktok) {
+    links.push({ network: "tiktok", name: "TikTok", href: tiktok });
   }
-  if (settings.facebook) {
-    links.push({ network: "facebook", name: "Facebook", href: settings.facebook });
+  if (facebook) {
+    links.push({ network: "facebook", name: "Facebook", href: facebook });
   }
 
   if (links.length === 0) return null;

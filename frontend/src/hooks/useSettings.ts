@@ -13,7 +13,7 @@ export function useSettings() {
 
   return {
     settings,
-    loading: load.loading || !load.loaded,
+    loading: load.loading || (!load.loaded && !load.error),
     error: load.error,
     reload: settingsService.reloadSettings,
     update: settingsService.update,

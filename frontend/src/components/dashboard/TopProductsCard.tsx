@@ -13,7 +13,7 @@ export function TopProductsCard({ products, className }: { products: TopProduct[
           {products.map((p, i) => (
             <li key={p.productId}>
               <div className="flex items-center gap-3">
-                <img src={p.image} alt="" className="size-11 shrink-0 rounded-2xl bg-champagne object-cover" />
+                {p.image && <img src={p.image} alt="" className="size-11 shrink-0 rounded-2xl bg-champagne object-cover" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-brown">{p.name}</p>
                   <p className="text-xs text-brown/60">{formatCurrency(p.revenue)}</p>

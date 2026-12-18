@@ -465,13 +465,19 @@ router.patch(
           // Rollback du mouvement partiel puis du statut : on revient à l'état initial.
           for (const done of moved) {
             const undo = stockDelta > 0 ? "decrement_product_stock" : "restore_product_stock";
-            const { error: undoError } = await supabase.rpc(undo, {
+            const { data: undoOk, error: undoError } = await supabase.rpc(undo, {
               p_product_id: done.product_id,
               p_quantity: done.quantity,
               p_updated_at: patch.updated_at,
             });
-            if (undoError) {
-              console.error("[Orders] Stock rollback failed:", done.product_id, undoError.message);
+            // decrement_product_stock renvoie false SANS erreur si le stock est
+            // insuffisant : sans ce test, un rollback raté passait inaperçu.
+            if (undoError || undoOk === false) {
+              console.error(
+                "[Orders] Stock rollback failed:",
+                done.product_id,
+                undoError?.message ?? "stock insuffisant",
+              );
             }
           }
           // Rollback du mouvement partiel puis du statut (et de l'historique).
@@ -539,12 +545,19 @@ router.delete(
     /** Annule les restitutions déjà faites (échec en cours de route). */
     const compensateStock = async () => {
       for (const done of restored) {
-        const { error: undoError } = await supabase.rpc("decrement_product_stock", {
+        const { data: undoOk, error: undoError } = await supabase.rpc("decrement_product_stock", {
           p_product_id: done.product_id,
           p_quantity: done.quantity,
           p_updated_at: now,
         });
-        if (undoError) console.error("[Orders] Stock rollback failed:", done.product_id, undoError.message);
+        // false sans erreur = stock insuffisant : la compensation n'a pas eu lieu.
+        if (undoError || undoOk === false) {
+          console.error(
+            "[Orders] Stock rollback failed:",
+            done.product_id,
+            undoError?.message ?? "stock insuffisant",
+          );
+        }
       }
     };
 

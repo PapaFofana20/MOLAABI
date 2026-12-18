@@ -25,7 +25,9 @@ export function useProducts() {
     products,
     published,
     categories,
-    loading: load.loading || !load.loaded,
+    // Après une erreur, `loaded` reste faux : sans exclure le cas d'erreur,
+    // la page restait en squelette de chargement indéfiniment.
+    loading: load.loading || (!load.loaded && !load.error),
     error: load.error,
     reload: productService.reloadProducts,
     getById,

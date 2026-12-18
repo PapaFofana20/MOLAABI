@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { useOrders } from "@/hooks/useOrders";
 import { orderService } from "@/services/orderService";
@@ -21,7 +22,7 @@ export default function OrderDetailsPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { getById, updateStatus, updatePaymentStatus, remove } = useOrders();
+  const { getById, updateStatus, updatePaymentStatus, remove, loading, error: loadError } = useOrders();
   const order = getById(id);
   const [status, setStatus] = useState<OrderStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,8 +32,18 @@ export default function OrderDetailsPage() {
   const [deleting, setDeleting] = useState(false);
 
   if (!order) {
+    // Accès direct par URL : la liste est encore en cours de chargement.
+    // Afficher « introuvable » immédiatement serait mensonger.
+    if (loading) {
+      return (
+        <div className="space-y-5" role="status" aria-label="Chargement de la commande">
+          <Skeleton className="h-10 w-64 rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-[1.75rem]" />
+        </div>
+      );
+    }
     return (
-      <EmptyState tone="admin" icon="receipt_long" title="Commande introuvable" description="Cette commande n'existe pas." action={<Button shape="pill" to={ROUTES.admin.orders}>Retour aux commandes</Button>} />
+      <EmptyState tone="admin" icon="receipt_long" title="Commande introuvable" description={loadError ?? "Cette commande n'existe pas."} action={<Button shape="pill" to={ROUTES.admin.orders}>Retour aux commandes</Button>} />
     );
   }
 
@@ -129,7 +140,7 @@ export default function OrderDetailsPage() {
             <ul className="divide-y divide-gold/20">
               {order.items.map((it, index) => (
                 <li key={`${it.productId}-${index}`} className="flex items-center gap-4 py-3.5 first:pt-0">
-                  <img src={it.image} alt="" className="size-16 shrink-0 rounded-2xl bg-champagne object-cover" />
+                  {it.image && <img src={it.image} alt="" className="size-16 shrink-0 rounded-2xl bg-champagne object-cover" />}
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{it.name}</p>
                     <p className="text-xs text-brown/60">{it.quantity} × {formatCurrency(it.unitPrice)}</p>

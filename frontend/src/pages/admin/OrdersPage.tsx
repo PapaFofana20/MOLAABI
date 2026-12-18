@@ -35,7 +35,7 @@ const PAGE = 15;
 export default function OrdersPage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const { orders, loading, error: loadError, remove } = useOrders();
+  const { orders, loading, error: loadError, remove, reload } = useOrders();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE);
@@ -112,7 +112,18 @@ export default function OrdersPage() {
 
   return (
     <>
-      <PageHeader title="Commandes" description="Suivez, confirmez et expédiez les commandes de vos clients." />
+      <PageHeader
+        title="Commandes"
+        description="Suivez, confirmez et expédiez les commandes de vos clients."
+        actions={
+          // La liste n'est chargée qu'une fois par session : sans ce bouton,
+          // une commande reçue après l'ouverture du back-office restait
+          // invisible jusqu'au rechargement complet de la page.
+          <Button variant="secondary" shape="pill" icon="refresh" onClick={() => void reload()} disabled={loading}>
+            Rafraîchir
+          </Button>
+        }
+      />
       <AdminCard>
         {loadError && (
           <p role="alert" className="mb-5 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>

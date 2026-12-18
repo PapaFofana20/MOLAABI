@@ -31,7 +31,7 @@ export function StockRow({ product, categoryName, onChange, busy }: StockRowProp
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-4">
-        <img src={product.images[0]} alt="" className="size-16 shrink-0 rounded-2xl bg-champagne object-cover" />
+        {product.images[0] && <img src={product.images[0]} alt="" className="size-16 shrink-0 rounded-2xl bg-champagne object-cover" />}
         <div className="min-w-0 flex-1">
           <Link to={ROUTES.admin.editProduct(product.id)} className="block truncate font-bold hover:text-gold-deep">{product.name}</Link>
           <p className="truncate text-xs text-brown/55">{product.sku}{categoryName && ` · ${categoryName}`}</p>
