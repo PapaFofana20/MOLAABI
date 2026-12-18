@@ -18,17 +18,19 @@ export function EditorialBanner() {
         src={IMAGES.editorialHome}
         alt=""
         loading="lazy"
-        className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] opacity-60 lg:opacity-100"
+        className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center]"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ivory via-ivory/90 to-transparent lg:from-ivory/95 lg:via-ivory/60 lg:to-transparent" />
       <Container className="relative py-16 sm:py-24 lg:py-32">
-        <div className="max-w-xl">
+        {/* L'opacité ne s'applique qu'au bloc de texte (fond ivoire translucide)
+            pour garder le titre lisible : la photographie reste pleinement
+            visible autour, au lieu d'être lavée par un voile sur toute la section. */}
+        <div className="max-w-xl bg-ivory/75 p-6 backdrop-blur-[2px] sm:p-8">
           <Reveal as="p" className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-gold">
             <span className="h-px w-10 bg-gold" />
             Ressentir le luxe
           </Reveal>
           <Reveal className="mb-6" delay={80}>
-            <h2 className="font-serif text-5xl font-bold leading-[1.02] text-ivory sm:text-6xl lg:text-7xl">
+            <h2 className="font-serif text-5xl font-bold leading-[1.02] text-brown sm:text-6xl lg:text-7xl">
               Des créations pensées pour éveiller vos sens.
             </h2>
           </Reveal>
